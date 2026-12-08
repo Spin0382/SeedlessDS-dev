@@ -40,6 +40,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -177,8 +178,8 @@ fun ExternalIdleInfo() {
         modifier = Modifier.fillMaxSize(),
     ) {
         SeedlessLogo(width = 84.dp)
-        Spacer(Modifier.height(16.dp))
-        SeedlessWordmark(fontSize = 34.sp)
+        Spacer(Modifier.height(Spacing.l))
+        SeedlessWordmark(fontSize = MaterialTheme.typography.displayLarge.fontSize)
     }
 }
 
@@ -196,6 +197,7 @@ fun ExternalLibraryGameInfo(
     continueSlot: Int?,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
+    val scheme = MaterialTheme.colorScheme
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().background(gameGradient(title)).scanlines(0.03f))
         val backdropUrl = coverUrl ?: raIconUrl
@@ -231,24 +233,23 @@ fun ExternalLibraryGameInfo(
                 modifier = Modifier
                     .width(210.dp)
                     .aspectRatio(DsBoxArtAspectRatio)
-                    .shadow(14.dp, RoundedCornerShape(12.dp))
-                    .clip(RoundedCornerShape(12.dp))
-                    .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(12.dp)),
+                    .shadow(14.dp, MaterialTheme.shapes.small)
+                    .clip(MaterialTheme.shapes.small)
+                    .border(1.dp, scheme.outlineVariant, MaterialTheme.shapes.small),
             ) { GameArt(title, icon, Modifier.fillMaxSize(), coverUrl = coverUrl, raIconUrl = raIconUrl) }
             Spacer(Modifier.width(28.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = platformLabel.uppercase(),
-                        color = Color.White,
-                        fontFamily = SeedlessMono,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 0.6.sp,
+                        color = scheme.onSurface,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontFamily = SeedlessMono, fontSize = 9.sp, letterSpacing = 0.6.sp,
+                        ),
                         modifier = Modifier
-                            .clip(RoundedCornerShape(5.dp))
-                            .background(Color.White.copy(alpha = 0.14f))
-                            .padding(horizontal = 9.dp, vertical = 3.dp),
+                            .clip(MaterialTheme.shapes.extraSmall)
+                            .background(scheme.surfaceContainerHigh)
+                            .padding(horizontal = Spacing.s, vertical = Spacing.xs),
                     )
                     if (favorite) {
                         Icon(
@@ -260,18 +261,15 @@ fun ExternalLibraryGameInfo(
                     if (hasAchievements) {
                         Icon(
                             Icons.Rounded.EmojiEvents, null,
-                            tint = SeedlessColors.gold,
+                            tint = scheme.tertiary,
                             modifier = Modifier.padding(start = 8.dp).size(15.dp),
                         )
                     }
                 }
                 Text(
                     text = title,
-                    color = Color.White,
-                    fontFamily = SpaceGrotesk,
-                    fontSize = 27.sp,
-                    lineHeight = 31.sp,
-                    fontWeight = FontWeight.Bold,
+                    color = scheme.onSurface,
+                    style = MaterialTheme.typography.displaySmall.copy(fontSize = 27.sp, lineHeight = 31.sp),
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 12.dp),
@@ -283,9 +281,8 @@ fun ExternalLibraryGameInfo(
                         if (continueSlot != null) append(uiContext.getString(R.string.external_continue_from_slot, continueSlot + 1))
                         if (playTimeLabel != null) append(uiContext.getString(R.string.external_detail_suffix, playTimeLabel))
                     },
-                    color = Color.White.copy(alpha = 0.6f),
-                    fontFamily = SeedlessMono,
-                    fontSize = 11.sp,
+                    color = scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
                     modifier = Modifier.padding(top = 10.dp),
                 )
                 Row(
@@ -308,35 +305,32 @@ fun ExternalCrumbInfo(
     icon: ImageVector? = null,
     accent: Color? = null,
 ) {
-    val colors = seedless
-    val tint = accent ?: colors.green
+    val scheme = MaterialTheme.colorScheme
+    val tint = accent ?: scheme.secondary
     Column(
         verticalArrangement = Arrangement.Center,
         modifier = Modifier.fillMaxSize().padding(start = 48.dp, end = 48.dp, bottom = 34.dp),
     ) {
         Text(
             text = crumb.uppercase(),
-            color = Color.White.copy(alpha = 0.4f),
-            fontFamily = SeedlessMono,
-            fontSize = 10.sp,
-            letterSpacing = 0.9.sp,
+            color = scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontFamily = SeedlessMono, fontSize = 10.sp, letterSpacing = 0.9.sp,
+            ),
         )
         Spacer(Modifier.height(18.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
                 Box(
-                    Modifier.size(52.dp).clip(RoundedCornerShape(13.dp)).background(tint.copy(alpha = 0.16f)),
+                    Modifier.size(52.dp).clip(MaterialTheme.shapes.small).background(tint.copy(alpha = 0.16f)),
                     contentAlignment = Alignment.Center,
                 ) { Icon(icon, null, tint = tint, modifier = Modifier.size(27.dp)) }
                 Spacer(Modifier.width(18.dp))
             }
             Text(
                 text = title,
-                color = Color.White,
-                fontFamily = SpaceGrotesk,
-                fontSize = 26.sp,
-                lineHeight = 31.sp,
-                fontWeight = FontWeight.Bold,
+                color = scheme.onSurface,
+                style = MaterialTheme.typography.displaySmall.copy(fontSize = 26.sp, lineHeight = 31.sp),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -344,10 +338,8 @@ fun ExternalCrumbInfo(
         if (!description.isNullOrBlank()) {
             Text(
                 text = description,
-                color = Color.White.copy(alpha = 0.62f),
-                fontFamily = Manrope,
-                fontSize = 14.sp,
-                lineHeight = 21.sp,
+                color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 21.sp),
                 maxLines = 4,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 18.dp),
@@ -358,25 +350,23 @@ fun ExternalCrumbInfo(
 
 @Composable
 private fun ExternalButtonHint(button: String, label: String) {
+    val scheme = MaterialTheme.colorScheme
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
-            modifier = Modifier.size(21.dp).border(1.5.dp, Color.White.copy(alpha = 0.55f), CircleShape),
+            modifier = Modifier.size(21.dp).border(1.5.dp, scheme.outline, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = button,
-                color = Color.White.copy(alpha = 0.8f),
-                fontSize = 11.sp,
-                lineHeight = 11.sp,
-                fontWeight = FontWeight.Bold,
+                color = scheme.onSurface,
+                style = MaterialTheme.typography.labelSmallEmphasized.copy(lineHeight = 11.sp),
             )
         }
         Text(
             text = label,
-            color = Color.White.copy(alpha = 0.55f),
-            fontFamily = SeedlessMono,
-            fontSize = 11.sp,
-            modifier = Modifier.padding(start = 8.dp),
+            color = scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
+            modifier = Modifier.padding(start = Spacing.s),
         )
     }
 }
@@ -391,7 +381,7 @@ fun ExternalAchievementInfo(
     progress: String?,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -402,9 +392,9 @@ fun ExternalAchievementInfo(
     ) {
         if (badgeUrl.isNullOrBlank()) {
             Box(
-                Modifier.size(96.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.06f)),
+                Modifier.size(96.dp).clip(MaterialTheme.shapes.small).background(scheme.surfaceContainerLow),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Rounded.EmojiEvents, null, tint = SeedlessColors.gold, modifier = Modifier.size(46.dp)) }
+            ) { Icon(Icons.Rounded.EmojiEvents, null, tint = scheme.tertiary, modifier = Modifier.size(46.dp)) }
         } else {
             AsyncImage(
                 model = badgeUrl,
@@ -412,18 +402,15 @@ fun ExternalAchievementInfo(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(96.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color.White.copy(alpha = 0.06f))
+                    .clip(MaterialTheme.shapes.small)
+                    .background(scheme.surfaceContainerLow)
                     .alpha(if (unlocked) 1f else 0.5f),
             )
         }
         Text(
             text = title.ifBlank { uiContext.getString(R.string.unknown_symbol) },
-            color = Color.White,
-            fontFamily = SpaceGrotesk,
-            fontSize = 25.sp,
-            lineHeight = 29.sp,
-            fontWeight = FontWeight.Bold,
+            color = scheme.onSurface,
+            style = MaterialTheme.typography.displaySmall.copy(fontSize = 25.sp, lineHeight = 29.sp),
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -431,19 +418,17 @@ fun ExternalAchievementInfo(
         )
         Text(
             text = (if (unlocked) uiContext.getString(R.string.external_unlocked) else uiContext.getString(R.string.external_locked)) + uiContext.getString(R.string.common_pts_2, points),
-            color = if (unlocked) colors.green else Color.White.copy(alpha = 0.5f),
-            fontFamily = SeedlessMono,
-            fontSize = 10.sp,
-            letterSpacing = 0.8.sp,
+            color = if (unlocked) scheme.secondary else scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontFamily = SeedlessMono, fontSize = 10.sp, letterSpacing = 0.8.sp,
+            ),
             modifier = Modifier.padding(top = 8.dp),
         )
         if (description.isNotBlank()) {
             Text(
                 text = description,
-                color = Color.White.copy(alpha = 0.7f),
-                fontFamily = Manrope,
-                fontSize = 14.sp,
-                lineHeight = 20.sp,
+                color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
                 maxLines = 5,
                 overflow = TextOverflow.Ellipsis,
@@ -453,9 +438,8 @@ fun ExternalAchievementInfo(
         if (!progress.isNullOrBlank()) {
             Text(
                 text = progress,
-                color = SeedlessColors.gold,
-                fontFamily = SeedlessMono,
-                fontSize = 11.sp,
+                color = scheme.tertiary,
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
                 modifier = Modifier.padding(top = 12.dp),
             )
         }
@@ -469,7 +453,7 @@ fun ExternalSettingInfo(
     crumb: String,
     icon: ImageVector? = null,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -481,16 +465,13 @@ fun ExternalSettingInfo(
         Icon(
             imageVector = icon ?: Icons.Rounded.Tune,
             contentDescription = null,
-            tint = colors.green,
+            tint = scheme.secondary,
             modifier = Modifier.size(46.dp),
         )
         Text(
             text = title,
-            color = Color.White,
-            fontFamily = SpaceGrotesk,
-            fontSize = 23.sp,
-            lineHeight = 28.sp,
-            fontWeight = FontWeight.Bold,
+            color = scheme.onSurface,
+            style = MaterialTheme.typography.displaySmall.copy(fontSize = 23.sp, lineHeight = 28.sp),
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -499,10 +480,8 @@ fun ExternalSettingInfo(
         if (!description.isNullOrBlank()) {
             Text(
                 text = description,
-                color = Color.White.copy(alpha = 0.6f),
-                fontFamily = Manrope,
-                fontSize = 13.5.sp,
-                lineHeight = 20.sp,
+                color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 13.5.sp),
                 textAlign = TextAlign.Center,
                 maxLines = 5,
                 overflow = TextOverflow.Ellipsis,
@@ -511,10 +490,10 @@ fun ExternalSettingInfo(
         }
         Text(
             text = crumb.uppercase(),
-            color = Color.White.copy(alpha = 0.35f),
-            fontFamily = SeedlessMono,
-            fontSize = 9.5.sp,
-            letterSpacing = 0.6.sp,
+            color = scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontFamily = SeedlessMono, fontSize = 9.5.sp, letterSpacing = 0.6.sp,
+            ),
             modifier = Modifier.padding(top = 16.dp),
         )
     }
@@ -529,7 +508,7 @@ fun ExternalStateSlotInfo(
     saving: Boolean,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -542,12 +521,12 @@ fun ExternalStateSlotInfo(
             Modifier
                 .width(320.dp)
                 .aspectRatio(256f / 192f)
-                .clip(RoundedCornerShape(12.dp))
-                .background(if (thumbnail != null) SeedlessColors.emulationBg else colors.surface2)
+                .clip(MaterialTheme.shapes.small)
+                .background(if (thumbnail != null) SeedlessColors.emulationBg else scheme.surfaceContainerHigh)
                 .border(
                     width = if (quick) 2.dp else 1.dp,
-                    color = if (quick) colors.red else Color.White.copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(12.dp),
+                    color = if (quick) scheme.primary else scheme.outlineVariant,
+                    shape = MaterialTheme.shapes.small,
                 ),
             contentAlignment = Alignment.Center,
         ) {
@@ -561,44 +540,41 @@ fun ExternalStateSlotInfo(
             } else {
                 Text(
                     text = uiContext.getString(R.string.common_empty),
-                    color = colors.text3,
-                    fontFamily = SeedlessMono,
-                    fontSize = 13.sp,
-                    letterSpacing = 1.sp,
+                    color = scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontFamily = SeedlessMono, fontSize = 13.sp, letterSpacing = 1.sp,
+                    ),
                 )
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 18.dp)) {
             Text(
                 text = label,
-                color = Color.White,
-                fontFamily = SpaceGrotesk,
-                fontSize = 23.sp,
-                fontWeight = FontWeight.Bold,
+                color = scheme.onSurface,
+                style = MaterialTheme.typography.displaySmall.copy(fontSize = 23.sp),
             )
             if (quick) {
                 Text(
                     text = uiContext.getString(R.string.common_quick),
-                    color = colors.red,
-                    fontFamily = SeedlessMono,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
+                    color = scheme.primary,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontFamily = SeedlessMono, fontWeight = FontWeight.Bold,
+                    ),
                 )
             }
         }
         Text(
             text = detail ?: if (saving) uiContext.getString(R.string.external_empty_press_to_save) else uiContext.getString(R.string.common_empty),
-            color = Color.White.copy(alpha = 0.55f),
-            fontFamily = SeedlessMono,
-            fontSize = 11.sp,
+            color = scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
             modifier = Modifier.padding(top = 8.dp),
         )
         Text(
             text = (if (saving) uiContext.getString(R.string.common_save_state_2) else uiContext.getString(R.string.common_load_state_2)),
-            color = Color.White.copy(alpha = 0.35f),
-            fontFamily = SeedlessMono,
-            fontSize = 9.5.sp,
-            letterSpacing = 0.6.sp,
+            color = scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontFamily = SeedlessMono, fontSize = 9.5.sp, letterSpacing = 0.6.sp,
+            ),
             modifier = Modifier.padding(top = 16.dp),
         )
     }
@@ -618,5 +594,5 @@ fun ExternalLoadingInfo(title: String) {
 
 @Composable
 fun ExternalDivider() {
-    Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.08f)))
+    Box(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
 }
