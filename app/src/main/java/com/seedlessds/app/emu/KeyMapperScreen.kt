@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.Keyboard
@@ -44,9 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -92,35 +90,48 @@ fun KeyMapperScreen(onBack: () -> Unit) {
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().padding(pad)
-                .verticalScrollbar(listState, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
+                .verticalScrollbar(listState, MaterialTheme.colorScheme.outline)
         ) {
             item {
                 @Suppress("UNUSED_EXPRESSION") refresh
 
-                SectionHeader(uiContext.getString(R.string.keymap_mapping_profile))
+                SeedlessSectionLabel(
+                    uiContext.getString(R.string.keymap_mapping_profile),
+                    Modifier.padding(horizontal = Spacing.m),
+                )
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    Modifier.fillMaxWidth().padding(horizontal = Spacing.l, top = Spacing.s),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.s)
                 ) {
                     (0..2).forEach { pr ->
                         FilterChip(
                             selected = pr == profile,
                             onClick = { KeyMap.setActiveProfile(ctx, pr); refresh++ },
-                            label = { Text(uiContext.getString(R.string.keymap_profile_2, pr + 1)) }
+                            label = { Text(uiContext.getString(R.string.keymap_profile_2, pr + 1)) },
+                            modifier = Modifier.heightIn(min = 48.dp),
                         )
                     }
                 }
 
-                SectionHeader(uiContext.getString(R.string.keymap_device))
+                SeedlessSectionLabel(
+                    uiContext.getString(R.string.keymap_device),
+                    Modifier.padding(horizontal = Spacing.m),
+                )
                 IconCard(
                     icon = Icons.Rounded.SportsEsports,
                     title = uiContext.getString(R.string.keymap_profile_device),
                     subtitle = KeyMap.deviceName(ctx, profile).ifBlank { uiContext.getString(R.string.keymap_unnamed) }
                 ) {
-                    TextButton(onClick = { nameDialog = true }) { Text(uiContext.getString(R.string.common_name)) }
+                    TextButton(
+                        onClick = { nameDialog = true },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) { Text(uiContext.getString(R.string.common_name)) }
                 }
 
-                SectionHeader(uiContext.getString(R.string.keymap_ds_buttons))
+                SeedlessSectionLabel(
+                    uiContext.getString(R.string.keymap_ds_buttons),
+                    Modifier.padding(horizontal = Spacing.m),
+                )
             }
 
             itemsIndexed(KeyMap.buttons) { i, b ->
@@ -129,13 +140,19 @@ fun KeyMapperScreen(onBack: () -> Unit) {
                 ButtonMapCard(
                     label = uiContext.getString(R.string.keymap_ds_button, uiContext.getString(b.label)),
                     keyName = KeyMap.keyName(uiContext, kc),
+                    assigned = kc >= 0,
                     selected = i == cursor.index,
                     onMap = { cursor.select(i); capturing = b },
                     onClear = { KeyMap.clearMapping(ctx, b.index); refresh++ }
                 )
             }
 
-            item { SectionHeader(uiContext.getString(R.string.keymap_emulator_functions)) }
+            item {
+                SeedlessSectionLabel(
+                    uiContext.getString(R.string.keymap_emulator_functions),
+                    Modifier.padding(horizontal = Spacing.m),
+                )
+            }
 
             itemsIndexed(KeyMap.specials) { i, sp ->
                 @Suppress("UNUSED_EXPRESSION") refresh
@@ -143,13 +160,14 @@ fun KeyMapperScreen(onBack: () -> Unit) {
                 ButtonMapCard(
                     label = uiContext.getString(sp.label),
                     keyName = if (kc >= 0) KeyMap.keyName(uiContext, kc) else uiContext.getString(R.string.keymap_unassigned_2),
+                    assigned = kc >= 0,
                     selected = KeyMap.buttons.size + i == cursor.index,
                     onMap = { cursor.select(KeyMap.buttons.size + i); capturingFn = sp },
                     onClear = { KeyMap.clearSpecialMapping(ctx, sp.fn); refresh++ }
                 )
             }
 
-            item { Spacer(Modifier.height(24.dp)) }
+            item { Spacer(Modifier.height(Spacing.xl)) }
         }
     }
 
@@ -167,39 +185,32 @@ fun KeyMapperScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun SectionHeader(title: String) {
-    Text(
-        title.uppercase(), fontWeight = FontWeight.Bold, fontSize = 11.5.sp, letterSpacing = 0.8.sp,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 20.dp, bottom = 2.dp)
-    )
-}
-
-@Composable
 private fun IconCard(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     title: String,
     subtitle: String,
     trailing: @Composable () -> Unit
 ) {
+    val scheme = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 8.dp)
+        shape = MaterialTheme.shapes.medium,
+        color = scheme.surfaceContainerLow,
+        contentColor = scheme.onSurface,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.s)
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(14.dp),
+            Modifier.fillMaxWidth().padding(Spacing.m),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                Modifier.size(42.dp).clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
+                Modifier.size(40.dp).clip(MaterialTheme.shapes.small)
+                    .background(scheme.primaryContainer),
                 contentAlignment = Alignment.Center
-            ) { Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp)) }
-            Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                Text(title, fontSize = 15.5.sp)
-                Text(subtitle, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = 15.sp, modifier = Modifier.padding(top = 1.dp))
+            ) { Icon(icon, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(Spacing.xl)) }
+            Column(Modifier.weight(1f).padding(start = Spacing.m)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = Spacing.xs))
             }
             trailing()
         }
@@ -210,40 +221,51 @@ private fun IconCard(
 private fun ButtonMapCard(
     label: String,
     keyName: String,
+    assigned: Boolean,
     selected: Boolean,
     onMap: () -> Unit,
     onClear: () -> Unit
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = if (selected) colors.surface2 else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        border = if (selected) androidx.compose.foundation.BorderStroke(2.dp, colors.red) else null,
-        modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 8.dp)
+        shape = MaterialTheme.shapes.medium,
+        color = if (selected) scheme.surfaceContainerHigh else scheme.surfaceContainerLow,
+        contentColor = scheme.onSurface,
+        border = if (selected) androidx.compose.foundation.BorderStroke(2.dp, scheme.primary) else null,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.s)
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(14.dp),
+            Modifier.fillMaxWidth().padding(Spacing.m),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                Modifier.size(42.dp).clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
+                Modifier.size(40.dp).clip(MaterialTheme.shapes.small)
+                    .background(scheme.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(Icons.Rounded.VideogameAsset, null,
-                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                    tint = scheme.onPrimaryContainer, modifier = Modifier.size(Spacing.xl))
             }
-            Column(Modifier.weight(1f).padding(start = 14.dp, end = 6.dp)) {
-                Text(label, fontSize = 15.5.sp)
-                Text(keyName, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = 15.sp, modifier = Modifier.padding(top = 1.dp))
+            Column(Modifier.weight(1f).padding(start = Spacing.m, end = Spacing.s)) {
+                Text(label, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    keyName,
+                    // Mapped key is data: mono, and it leads only when assigned.
+                    color = if (assigned) scheme.onSurface else scheme.onSurfaceVariant,
+                    style = (if (assigned) MaterialTheme.typography.bodyMediumEmphasized
+                    else MaterialTheme.typography.bodyMedium).copy(fontFamily = SeedlessMono),
+                    modifier = Modifier.padding(top = Spacing.xs),
+                )
             }
-            TextButton(onClick = onMap) { Text(uiContext.getString(R.string.keymap_map)) }
+            TextButton(onClick = onMap, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(uiContext.getString(R.string.keymap_map))
+            }
             TextButton(
                 onClick = onClear,
+                modifier = Modifier.heightIn(min = 48.dp),
                 colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error
+                    contentColor = scheme.error
                 )
             ) { Text(uiContext.getString(R.string.common_clear)) }
         }
@@ -271,18 +293,33 @@ private fun KeyNamerDialog(profile: Int, onDismiss: () -> Unit, onNamed: () -> U
                 androidx.compose.material3.OutlinedTextField(name, { name = it }, singleLine = true,
                     label = { Text(uiContext.getString(R.string.common_name)) }, modifier = Modifier.fillMaxWidth())
                 if (bonded.isNotEmpty()) {
-                    Text(uiContext.getString(R.string.keymap_paired_bluetooth_devices), fontSize = 12.sp,
+                    Text(uiContext.getString(R.string.keymap_paired_bluetooth_devices),
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 12.dp))
+                        modifier = Modifier.padding(top = Spacing.m))
                     bonded.forEach { dev ->
-                        Text(dev, Modifier.fillMaxWidth().clickable { name = dev }.padding(vertical = 8.dp),
-                            fontSize = 14.sp)
+                        Text(
+                            dev,
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { name = dev }
+                                .padding(vertical = Spacing.s),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.bodyLarge.copy(fontFamily = SeedlessMono),
+                        )
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { KeyMap.setDeviceName(ctx, profile, name); onNamed(); onDismiss() }) { Text(uiContext.getString(R.string.common_save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(uiContext.getString(R.string.common_cancel)) } }
+        confirmButton = {
+            TextButton(
+                onClick = { KeyMap.setDeviceName(ctx, profile, name); onNamed(); onDismiss() },
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) { Text(uiContext.getString(R.string.common_save)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(uiContext.getString(R.string.common_cancel))
+            }
+        }
     )
 }
 
@@ -293,36 +330,49 @@ private fun CaptureOverlay(label: String, onCancel: () -> Unit, onKey: (Int) -> 
         KeyCapture.onKey = onKey
         onPauseOrDispose { if (KeyCapture.onKey === onKey) KeyCapture.onKey = null }
     }
+    val scheme = MaterialTheme.colorScheme
     Box(
         Modifier.fillMaxSize()
-            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.7f))
+            .background(scheme.scrim)
             .clickable(enabled = false) {},
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.width(340.dp).padding(24.dp)
+            shape = MaterialTheme.shapes.large,
+            color = scheme.surfaceContainerLow,
+            contentColor = scheme.onSurface,
+            modifier = Modifier.width(340.dp).padding(Spacing.xl)
         ) {
             Column(
-                Modifier.padding(28.dp).fillMaxWidth(),
+                Modifier.padding(Spacing.xl).fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Box(
-                    Modifier.size(64.dp).clip(RoundedCornerShape(18.dp))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
+                    Modifier.size(64.dp).clip(MaterialTheme.shapes.medium)
+                        .background(scheme.primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(Icons.Rounded.Keyboard, null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(32.dp))
+                        tint = scheme.onPrimaryContainer,
+                        modifier = Modifier.size(Spacing.xxl))
                 }
-                Text(uiContext.getString(R.string.keymap_press_a_key), fontSize = 20.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(top = 16.dp))
-                Text(uiContext.getString(R.string.keymap_press_the_physical_button_for, label),
-                    fontSize = 13.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
-                TextButton(onClick = onCancel) { Text(uiContext.getString(R.string.common_cancel)) }
+                Text(
+                    uiContext.getString(R.string.keymap_press_a_key),
+                    style = MaterialTheme.typography.headlineSmallEmphasized,
+                    color = scheme.onSurface,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.padding(top = Spacing.l),
+                )
+                Text(
+                    uiContext.getString(R.string.keymap_press_the_physical_button_for, label),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = scheme.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.padding(top = Spacing.s, bottom = Spacing.l),
+                )
+                TextButton(onClick = onCancel, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(uiContext.getString(R.string.common_cancel))
+                }
             }
         }
     }

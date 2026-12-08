@@ -16,6 +16,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,9 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 @Composable
 fun PresetsScreen(
@@ -85,17 +85,17 @@ fun PresetsScreen(
                                     external = info(label, presetDescriptions(uiContext)[i]),
                                     onClick = { onChange(DualScreenPresets.apply(settings, i)) },
                                 ) {
-                                    RowLabel(label, Modifier.weight(1f))
+                                    RowLabel(label, Modifier.weight(1f), emphasized = i == settings.dualScreenPreset)
                                     if (i == settings.dualScreenPreset) {
                                         Icon(
                                             Icons.Rounded.Check, null,
-                                            tint = seedless.green,
+                                            tint = MaterialTheme.colorScheme.secondary,
                                             modifier = Modifier.size(20.dp),
                                         )
                                     }
                                 }
                             }
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(Modifier.height(Spacing.m))
                             SeedlessSectionLabel(uiContext.getString(R.string.common_scaling))
                             SeedlessToggleRow(
                                 label = uiContext.getString(R.string.common_keep_ds_ratio),
@@ -118,7 +118,7 @@ fun PresetsScreen(
                                 external = info(uiContext.getString(R.string.common_integer_scale), uiContext.getString(R.string.common_scales_by_a_whole_number_so_a_ds_pixel_is)),
                                 onToggle = { onChange(settings.copy(integerScale = it)) },
                             )
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(Modifier.height(Spacing.m))
                             SeedlessRow(
                                 modifier = Modifier.padding(vertical = 3.dp),
                                 enabled = fillEnabled,
@@ -155,7 +155,7 @@ fun PresetsScreen(
                                 enabled = fillEnabled,
                                 onToggle = { onChange(settings.copy(dsIntFillH = it)) },
                             )
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(Modifier.height(Spacing.m))
                             SeedlessSectionLabel(uiContext.getString(R.string.common_external_display))
                             SeedlessToggleRow(
                                 label = uiContext.getString(R.string.common_fill_width),
@@ -175,14 +175,14 @@ fun PresetsScreen(
                             AlignRows(settings.dsIntAlign, alignEnabled) {
                                 onChange(settings.copy(dsIntAlign = it))
                             }
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(Modifier.height(Spacing.m))
                             SeedlessSectionLabel(uiContext.getString(R.string.common_external_display))
                             AlignRows(settings.dsExtAlign, alignEnabled) {
                                 onChange(settings.copy(dsExtAlign = it))
                             }
                         }
                     }
-                    Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.height(Spacing.xl))
                 }
             }
         }
@@ -206,14 +206,13 @@ private fun info(title: String, description: String): @Composable () -> Unit =
 }
 
 @Composable
-private fun RowLabel(text: String, modifier: Modifier = Modifier) {
-    androidx.compose.material3.Text(
+private fun RowLabel(text: String, modifier: Modifier = Modifier, emphasized: Boolean = false) {
+    Text(
         text = text,
-        color = seedless.text,
-        fontFamily = Manrope,
-        fontSize = 13.5.sp,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
-        modifier = modifier.padding(end = 12.dp),
+        color = MaterialTheme.colorScheme.onSurface,
+        style = if (emphasized) MaterialTheme.typography.titleMediumEmphasized
+        else MaterialTheme.typography.titleMedium,
+        modifier = modifier.padding(end = Spacing.m),
     )
 }
 
@@ -226,9 +225,9 @@ private fun AlignRows(selected: Int, enabled: Boolean, onSelect: (Int) -> Unit) 
             enabled = enabled,
             onClick = { onSelect(i) },
         ) {
-            RowLabel(label, Modifier.weight(1f))
+            RowLabel(label, Modifier.weight(1f), emphasized = i == selected)
             if (i == selected) {
-                Icon(Icons.Rounded.Check, null, tint = seedless.green, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -238,7 +237,7 @@ private fun AlignRows(selected: Int, enabled: Boolean, onSelect: (Int) -> Unit) 
 private fun Chevron() {
     Icon(
         Icons.AutoMirrored.Rounded.KeyboardArrowRight, null,
-        tint = Color.White.copy(alpha = 0.45f),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.size(20.dp),
     )
 }

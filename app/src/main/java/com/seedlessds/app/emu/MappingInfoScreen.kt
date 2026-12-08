@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.SportsEsports
@@ -39,9 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 enum class ControllerMapping(@androidx.annotation.StringRes val title: Int, val rows: List<Pair<Int, Int>>) {
     DEFAULT(R.string.mappinginfoscreen_generic_controller, listOf(
@@ -106,8 +103,14 @@ fun MappingInfoScreen(onBack: () -> Unit) {
             ) {
                 mappings.forEachIndexed { i, mp ->
                     Tab(tab == i, onClick = { tab = i }, text = {
-                        Text(uiContext.getString(mp.title), fontSize = 12.sp, maxLines = 1,
-                            fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Normal)
+                        Text(
+                            uiContext.getString(mp.title),
+                            style = if (tab == i) MaterialTheme.typography.titleSmallEmphasized
+                            else MaterialTheme.typography.titleSmall,
+                            color = if (tab == i) MaterialTheme.colorScheme.onSurface
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
                     })
                 }
             }
@@ -116,66 +119,92 @@ fun MappingInfoScreen(onBack: () -> Unit) {
             LazyColumn(
                 state = st,
                 modifier = Modifier.fillMaxSize()
-                    .verticalScrollbar(st, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
+                    .verticalScrollbar(st, MaterialTheme.colorScheme.outline)
             ) {
                 item {
+                    val scheme = MaterialTheme.colorScheme
                     Card(
-                        Modifier.fillMaxWidth().padding(18.dp, 14.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.m),
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                            containerColor = scheme.surfaceContainerLow,
+                            contentColor = scheme.onSurface,
+                        ),
+                        shape = MaterialTheme.shapes.medium,
                     ) {
-                        Row(Modifier.fillMaxWidth().padding(14.dp),
+                        Row(Modifier.fillMaxWidth().padding(Spacing.m),
                             verticalAlignment = Alignment.CenterVertically) {
                             Box(
-                                Modifier.size(42.dp).clip(RoundedCornerShape(12.dp))
-                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
+                                Modifier.size(40.dp).clip(MaterialTheme.shapes.small)
+                                    .background(scheme.primaryContainer),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(Icons.Rounded.SportsEsports, null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(24.dp))
+                                    tint = scheme.onPrimaryContainer,
+                                    modifier = Modifier.size(Spacing.xl))
                             }
-                            Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                                Text(uiContext.getString(m.title), fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
-                                Text(uiContext.getString(R.string.mappinginfoscreen_default_mapping_for_this_controller), fontSize = 12.5.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Column(Modifier.weight(1f).padding(start = Spacing.m)) {
+                                Text(
+                                    uiContext.getString(m.title),
+                                    style = MaterialTheme.typography.titleMediumEmphasized,
+                                    color = scheme.onSurface,
+                                )
+                                Text(
+                                    uiContext.getString(R.string.mappinginfoscreen_default_mapping_for_this_controller),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = scheme.onSurfaceVariant,
+                                )
                             }
                         }
                     }
                 }
 
                 item {
-                    Text(
-                        uiContext.getString(R.string.mappinginfoscreen_button_assignment).uppercase(),
-                        fontWeight = FontWeight.Bold, fontSize = 11.5.sp, letterSpacing = 0.8.sp,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.fillMaxWidth()
-                            .padding(start = 18.dp, end = 16.dp, top = 6.dp, bottom = 2.dp)
+                    SeedlessSectionLabel(
+                        uiContext.getString(R.string.mappinginfoscreen_button_assignment),
+                        Modifier.padding(horizontal = Spacing.m),
                     )
                 }
 
                 item {
-                    Row(Modifier.fillMaxWidth().padding(18.dp, 10.dp)) {
-                        Text(uiContext.getString(R.string.mappinginfoscreen_physical_button), Modifier.weight(1f), fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary, fontSize = 12.5.sp)
-                        Text(uiContext.getString(R.string.mappinginfoscreen_ds_function), Modifier.weight(1.3f), fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary, fontSize = 12.5.sp)
+                    val scheme = MaterialTheme.colorScheme
+                    Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.m)) {
+                        Text(
+                            uiContext.getString(R.string.mappinginfoscreen_physical_button),
+                            Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleSmallEmphasized,
+                            color = scheme.onSurface,
+                        )
+                        Text(
+                            uiContext.getString(R.string.mappinginfoscreen_ds_function),
+                            Modifier.weight(1.3f),
+                            style = MaterialTheme.typography.titleSmallEmphasized,
+                            color = scheme.onSurface,
+                        )
                     }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+                    HorizontalDivider(color = scheme.outlineVariant)
                 }
 
                 items(m.rows) { (btn, fn) ->
-                    Row(Modifier.fillMaxWidth().padding(18.dp, 11.dp),
+                    val scheme = MaterialTheme.colorScheme
+                    Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.m),
                         verticalAlignment = Alignment.CenterVertically) {
-                        Text(uiContext.getString(btn), Modifier.weight(1f), fontSize = 15.5.sp,
-                            fontWeight = FontWeight.Medium)
-                        Text(uiContext.getString(fn), Modifier.weight(1.3f), fontSize = 12.5.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            uiContext.getString(btn),
+                            Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyMediumEmphasized.copy(fontFamily = SeedlessMono),
+                            color = scheme.onSurface,
+                        )
+                        Text(
+                            uiContext.getString(fn),
+                            Modifier.weight(1.3f),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = SeedlessMono),
+                            color = scheme.onSurfaceVariant,
+                        )
                     }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                    HorizontalDivider(color = scheme.outlineVariant)
                 }
 
-                item { Spacer(Modifier.height(24.dp)) }
+                item { Spacer(Modifier.height(Spacing.xl)) }
             }
         }
     }

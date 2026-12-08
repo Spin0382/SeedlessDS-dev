@@ -2,20 +2,23 @@ package com.seedlessds.app.emu
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -76,26 +79,72 @@ fun LicensesScreen(onBack: () -> Unit) {
             }.focusable()
     ) { padding ->
         if (selected == null) {
-            LazyColumn(Modifier.fillMaxSize().padding(padding).padding(18.dp), state = listState) {
-                if (documents == null) item { CircularProgressIndicator() }
-                else if (documents!!.isEmpty()) item { Text(stringResource(R.string.licenses_load_error)) }
-                itemsIndexed(documents.orEmpty(), key = { _, file -> file }) { index, file ->
-                    TextButton(
-                        onClick = { cursor.select(index); selected = file },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.textButtonColors(
-                            containerColor = if (cursor.index == index) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent
+            Box(Modifier.fillMaxSize().padding(padding)) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier
+                        .widthIn(max = 640.dp)
+                        .fillMaxWidth()
+                        .fillMaxHeight()
+                        .align(Alignment.TopCenter)
+                        .verticalScrollbar(listState, MaterialTheme.colorScheme.outline),
+                    contentPadding = PaddingValues(Spacing.l),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                ) {
+                    if (documents == null) item {
+                        Box(Modifier.fillMaxWidth().padding(Spacing.xl), Alignment.Center) {
+                            CircularProgressIndicator()
+                        }
+                    } else if (documents!!.isEmpty()) item {
+                        Text(
+                            stringResource(R.string.licenses_load_error),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyMedium,
                         )
-                    ) {
-                        Text(file.removeSuffix(".txt"))
+                    }
+                    itemsIndexed(documents.orEmpty(), key = { _, file -> file }) { index, file ->
+                        SeedlessRow(
+                            selected = cursor.index == index,
+                            onClick = { cursor.select(index); selected = file },
+                        ) { focused ->
+                            Text(
+                                file.removeSuffix(".txt"),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                style = if (focused) MaterialTheme.typography.titleMediumEmphasized
+                                else MaterialTheme.typography.titleMedium,
+                            )
+                        }
                     }
                 }
             }
         } else {
+            val detailState = rememberLazyListState()
             SelectionContainer {
-                LazyColumn(Modifier.fillMaxSize().padding(padding).padding(18.dp)) {
-                    if (paragraphs == null) item { CircularProgressIndicator() }
-                    items(paragraphs.orEmpty()) { paragraph -> Text(paragraph, modifier = Modifier.padding(bottom = 12.dp)) }
+                Box(Modifier.fillMaxSize().padding(padding)) {
+                    LazyColumn(
+                        state = detailState,
+                        modifier = Modifier
+                            .widthIn(max = 640.dp)
+                            .fillMaxWidth()
+                            .fillMaxHeight()
+                            .align(Alignment.TopCenter)
+                            .verticalScrollbar(detailState, MaterialTheme.colorScheme.outline),
+                        contentPadding = PaddingValues(Spacing.l),
+                    ) {
+                        if (paragraphs == null) item {
+                            Box(Modifier.fillMaxWidth().padding(Spacing.xl), Alignment.Center) {
+                                CircularProgressIndicator()
+                            }
+                        }
+                        items(paragraphs.orEmpty()) { paragraph ->
+                            Text(
+                                paragraph,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.padding(bottom = Spacing.m),
+                            )
+                        }
+                    }
                 }
             }
         }

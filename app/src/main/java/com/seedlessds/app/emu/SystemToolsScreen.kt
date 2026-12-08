@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -47,9 +46,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.documentfile.provider.DocumentFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -116,14 +117,15 @@ fun SystemToolsScreen(onBack: () -> Unit) {
         val scroll = rememberScrollState()
         Column(
             Modifier.fillMaxSize().padding(pad)
-                .verticalScrollbar(scroll, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
+                .verticalScrollbar(scroll, MaterialTheme.colorScheme.outline)
                 .verticalScroll(scroll)
         ) {
             Group(uiContext.getString(R.string.tools_nintendo_bios_optional))
             Text(
                 uiContext.getString(R.string.tools_bios_description),
-                fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 17.sp,
-                modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 6.dp)
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
             )
             bios.forEach { (name, present) -> BiosStatusRow(name, present) }
 
@@ -137,8 +139,9 @@ fun SystemToolsScreen(onBack: () -> Unit) {
             Group(uiContext.getString(R.string.tools_data_backup))
             Text(
                 uiContext.getString(R.string.tools_export_your_save_states_cheats_config_and),
-                fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 17.sp,
-                modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 6.dp)
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
             )
             ActionCard(
                 icon = Icons.Rounded.Upload,
@@ -149,84 +152,106 @@ fun SystemToolsScreen(onBack: () -> Unit) {
 
             status?.let {
                 Group(uiContext.getString(R.string.common_status))
+                val scheme = MaterialTheme.colorScheme
                 Card(
-                    Modifier.fillMaxWidth().padding(18.dp, 4.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.xs),
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                    )
+                        containerColor = scheme.surfaceContainerLow,
+                        contentColor = scheme.onSurface,
+                    ),
+                    shape = MaterialTheme.shapes.medium,
                 ) {
                     Row(
-                        Modifier.fillMaxWidth().padding(14.dp),
+                        Modifier.fillMaxWidth().padding(Spacing.m),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Rounded.Download, null, tint = MaterialTheme.colorScheme.primary,
+                        Icon(Icons.Rounded.Download, null, tint = scheme.onPrimaryContainer,
                             modifier = Modifier.size(20.dp))
-                        Text(it, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(start = 12.dp))
+                        Text(
+                            it,
+                            color = scheme.onSurface,
+                            style = MaterialTheme.typography.bodyLargeEmphasized,
+                            modifier = Modifier.padding(start = Spacing.m),
+                        )
                     }
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Spacing.xl))
         }
     }
 }
 
 @Composable private fun Group(title: String) {
     Text(
-        title.uppercase(), fontWeight = FontWeight.Bold, fontSize = 11.5.sp, letterSpacing = 0.8.sp,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 16.dp, top = 20.dp, bottom = 2.dp)
+        title,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.fillMaxWidth()
+            .padding(start = Spacing.l, end = Spacing.l, top = Spacing.xl, bottom = Spacing.s)
+            .semantics { heading() },
     )
 }
 
 @Composable private fun BiosStatusRow(name: String, present: Boolean) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val accent = if (present) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+    val scheme = MaterialTheme.colorScheme
+    // Real state is told by icon + word, never colour alone: present is
+    // secondary/green, missing is error — previously both were red.
+    val container = if (present) scheme.secondaryContainer else scheme.errorContainer
+    val onContainer = if (present) scheme.onSecondaryContainer else scheme.onErrorContainer
     Row(
-        Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(42.dp).clip(RoundedCornerShape(12.dp))
-                .background(accent.copy(alpha = 0.15f)),
-            contentAlignment = Alignment.Center
+            Modifier.size(40.dp).clip(MaterialTheme.shapes.small).background(container),
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
                 if (present) Icons.Rounded.CheckCircle else Icons.Rounded.ErrorOutline, null,
-                tint = accent, modifier = Modifier.size(24.dp)
+                tint = onContainer, modifier = Modifier.size(Spacing.xl),
             )
         }
-        Column(Modifier.weight(1f).padding(start = 14.dp)) {
-            Text(name, fontSize = 15.5.sp)
+        Column(Modifier.weight(1f).padding(start = Spacing.m)) {
+            Text(
+                name,
+                color = scheme.onSurface,
+                style = MaterialTheme.typography.bodyLargeEmphasized.copy(fontFamily = SeedlessMono),
+            )
             Text(
                 if (present) uiContext.getString(R.string.tools_installed_correctly) else uiContext.getString(R.string.tools_missing_or_wrong_size),
-                fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant,
             )
         }
     }
 }
 
 @Composable private fun ActionCard(icon: ImageVector, title: String, desc: String, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
     Card(
-        Modifier.fillMaxWidth().padding(18.dp, 6.dp).clickable(onClick = onClick),
+        Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.s)
+            .semantics { role = Role.Button }
+            .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        )
+            containerColor = scheme.surfaceContainerLow,
+            contentColor = scheme.onSurface,
+        ),
+        shape = MaterialTheme.shapes.medium,
     ) {
-        Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(Spacing.m), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(42.dp).clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center
-            ) { Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp)) }
-            Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                Text(title, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
-                Text(desc, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Modifier.size(40.dp).clip(MaterialTheme.shapes.small)
+                    .background(scheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) { Icon(icon, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(Spacing.xl)) }
+            Column(Modifier.weight(1f).padding(start = Spacing.m)) {
+                Text(title, style = MaterialTheme.typography.titleMediumEmphasized, color = scheme.onSurface)
+                Text(desc, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                tint = scheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
         }
     }
 }

@@ -5,8 +5,8 @@ import com.seedlessds.core.SeedlessCore
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -23,7 +24,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -31,18 +31,14 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -55,11 +51,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 private fun jstr(b: ByteArray?): String {
     if (b == null) return ""
@@ -112,7 +113,6 @@ fun CheatsScreen(onBack: () -> Unit) {
         SeedlessCore.cheatSetEnabled(c.idx, on); refresh++
     }
 
-    val colors = seedless
     val activeCount = cheats.count { it.enabled } + customs.count { it.enabled }
 
     val rows = remember(refresh, tab) {
@@ -187,23 +187,26 @@ fun CheatsScreen(onBack: () -> Unit) {
                 }
                 Text(
                     text = uiContext.getString(R.string.cheats_cheats_apply_when_you_resume),
-                    color = colors.text3,
-                    fontFamily = SeedlessMono,
-                    fontSize = 8.5.sp,
-                    modifier = Modifier.padding(start = 18.dp, bottom = 6.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(start = Spacing.l, bottom = Spacing.s),
                 )
             }
             if (tab == 1) {
                 Box(
                     Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(20.dp)
-                        .size(52.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(colors.green)
+                        .padding(Spacing.xl)
+                        .size(56.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(MaterialTheme.colorScheme.secondary)
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = uiContext.getString(R.string.cheats_add_cheat)
+                        }
                         .clickable { editing = -1 },
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Rounded.Add, uiContext.getString(R.string.cheats_add_cheat), tint = Color.White, modifier = Modifier.size(24.dp)) }
+                ) { Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.onSecondary, modifier = Modifier.size(Spacing.xl)) }
             }
         }
     }
@@ -216,32 +219,32 @@ fun SeedlessSegmented(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
+    val outerShape = MaterialTheme.shapes.small
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(11.dp))
-            .background(colors.surface)
-            .border(1.dp, colors.line, RoundedCornerShape(11.dp))
-            .padding(3.dp),
+            .clip(outerShape)
+            .background(scheme.surfaceContainerLow)
+            .border(1.dp, scheme.outlineVariant, outerShape)
+            .padding(Spacing.xs),
     ) {
         options.forEachIndexed { index, label ->
             val active = index == selected
             Box(
                 Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(if (active) colors.green else Color.Transparent)
-                    .clickable { onSelect(index) }
-                    .padding(vertical = 8.dp),
+                    .heightIn(min = 48.dp)
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .background(if (active) scheme.secondary else scheme.surfaceContainerLow)
+                    .selectable(selected = active, role = Role.RadioButton) { onSelect(index) }
+                    .padding(horizontal = Spacing.m, vertical = Spacing.s),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = label.uppercase(),
-                    color = if (active) Color.White else colors.text3,
-                    fontFamily = SeedlessMono,
-                    fontSize = 9.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.6.sp,
+                    text = label,
+                    color = if (active) scheme.onSecondary else scheme.onSurfaceVariant,
+                    style = if (active) MaterialTheme.typography.labelLargeEmphasized
+                    else MaterialTheme.typography.labelLarge,
                 )
             }
         }
@@ -271,8 +274,8 @@ private fun CheatList(
     LazyColumn(
         state = state,
         modifier = Modifier.fillMaxSize()
-            .verticalScrollbar(state, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 8.dp, bottom = 24.dp),
+            .verticalScrollbar(state, MaterialTheme.colorScheme.outline),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(top = Spacing.s, bottom = Spacing.xl),
     ) {
         itemsIndexed(rows) { i, row ->
             when (row) {
@@ -299,108 +302,113 @@ private fun CustomCheatRow(
     onEdit: () -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    // Row owns the toggle; edit is an explicit target so tapping the row
+    // never both toggles and opens the editor.
     SeedlessRow(
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 3.dp),
-        minHeight = 54.dp,
+        modifier = Modifier
+            .padding(horizontal = Spacing.l, vertical = Spacing.xs)
+            .semantics(mergeDescendants = false) {
+                role = Role.Switch
+                toggleableState = ToggleableState(c.enabled)
+                onClick { onToggle(!c.enabled); true }
+            },
+        minHeight = 56.dp,
         selected = selected,
-        onClick = onEdit,
+        onClick = { onToggle(!c.enabled) },
     ) {
         IconBox(Icons.Rounded.Code)
-        Column(Modifier.weight(1f).padding(start = 12.dp, end = 12.dp)) {
+        Column(Modifier.weight(1f).padding(start = Spacing.m, end = Spacing.s)) {
             Text(
                 text = c.name.ifEmpty { uiContext.getString(R.string.cheats_unnamed_cheat) },
-                color = colors.text,
-                fontFamily = Manrope,
-                fontSize = 13.5.sp,
-                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.titleMedium,
             )
             Text(
                 text = uiContext.resources.getQuantityString(R.plurals.cheats_lines_of_code, c.codes.size / 2, c.codes.size / 2),
-                color = colors.text3,
-                fontFamily = SeedlessMono,
-                fontSize = 9.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
             )
         }
-        SeedlessSwitch(checked = c.enabled, onCheckedChange = onToggle)
+        IconButton(onClick = onEdit, modifier = Modifier.size(48.dp)) {
+            Icon(Icons.Rounded.Edit, uiContext.getString(R.string.cheats_edit_cheat),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+        }
+        SeedlessSwitch(checked = c.enabled, onCheckedChange = null)
     }
 }
 
 @Composable
 private fun IconBox(icon: androidx.compose.ui.graphics.vector.ImageVector) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     Box(
-        Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(colors.greenDim),
+        Modifier.size(40.dp).clip(MaterialTheme.shapes.extraSmall).background(scheme.secondaryContainer),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, null, tint = colors.green, modifier = Modifier.size(20.dp)) }
+    ) { Icon(icon, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(20.dp)) }
 }
 
 @Composable
 private fun FolderHeader(name: String, hint: String?) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().padding(start = 18.dp, end = 16.dp, top = 18.dp, bottom = 6.dp),
+        Modifier.fillMaxWidth().padding(start = Spacing.l, end = Spacing.l, top = Spacing.l, bottom = Spacing.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Rounded.Folder, null, tint = colors.green, modifier = Modifier.size(14.dp))
+        Icon(Icons.Rounded.Folder, null, tint = scheme.secondary, modifier = Modifier.size(16.dp))
         Text(
-            text = name.uppercase(),
-            color = colors.text3,
-            fontFamily = SeedlessMono,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.8.sp,
-            modifier = Modifier.padding(start = 6.dp),
+            text = name,
+            color = scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelLarge.copy(fontFamily = SeedlessMono),
+            modifier = Modifier.padding(start = Spacing.s).semantics { heading() },
         )
         if (hint != null) Text(
-            text = uiContext.getString(R.string.detail_suffix, hint).uppercase(),
-            color = colors.red,
-            fontFamily = SeedlessMono,
-            fontSize = 8.5.sp,
-            fontWeight = FontWeight.SemiBold,
+            text = uiContext.getString(R.string.detail_suffix, hint),
+            color = scheme.onTertiaryContainer,
+            style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
+            modifier = Modifier.padding(start = Spacing.s),
         )
     }
 }
 
 @Composable
 private fun CheatRow(name: String, note: String, enabled: Boolean, selected: Boolean, onToggle: (Boolean) -> Unit) {
-    val colors = seedless
+    // Row owns the toggle (Role.Switch); the switch is visual only.
     SeedlessRow(
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+        modifier = Modifier
+            .padding(horizontal = Spacing.l, vertical = Spacing.xs)
+            .semantics(mergeDescendants = true) {
+                role = Role.Switch
+                toggleableState = ToggleableState(enabled)
+                onClick { onToggle(!enabled); true }
+            },
         selected = selected,
         onClick = { onToggle(!enabled) },
     ) {
-        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+        Column(Modifier.weight(1f).padding(end = Spacing.m)) {
             Text(
                 text = name,
-                color = colors.text,
-                fontFamily = Manrope,
-                fontSize = 13.5.sp,
-                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = if (enabled) MaterialTheme.typography.titleMediumEmphasized
+                else MaterialTheme.typography.titleMedium,
             )
             if (note.isNotEmpty()) Text(
                 text = note,
-                color = colors.text3,
-                fontFamily = Manrope,
-                fontSize = 11.sp,
-                lineHeight = 14.sp,
-                modifier = Modifier.padding(top = 1.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = Spacing.xs),
             )
         }
-        SeedlessSwitch(checked = enabled, onCheckedChange = onToggle)
+        SeedlessSwitch(checked = enabled, onCheckedChange = null)
     }
 }
 
 @Composable
 private fun EmptyMsg(msg: String) {
-    val colors = seedless
-    Box(Modifier.fillMaxSize().padding(32.dp), Alignment.Center) {
+    Box(Modifier.fillMaxSize().padding(Spacing.xxl), Alignment.Center) {
         Text(
             text = msg,
-            color = colors.text3,
-            fontFamily = Manrope,
-            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
     }
@@ -457,9 +465,10 @@ private fun CheatEditorScreen(editIdx: Int, onDone: () -> Unit, onBack: () -> Un
             TopAppBar(
                 title = {
                     Column {
-                        Text(if (isNew) uiContext.getString(R.string.cheats_add_cheat) else uiContext.getString(R.string.cheats_edit_cheat))
+                        Text(if (isNew) uiContext.getString(R.string.cheats_add_cheat))
                         Text(if (isNew) uiContext.getString(R.string.cheats_new_custom_code) else name.ifEmpty { uiContext.getString(R.string.cheats_custom_cheat) },
-                            fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
                 navigationIcon = {
@@ -470,9 +479,9 @@ private fun CheatEditorScreen(editIdx: Int, onDone: () -> Unit, onBack: () -> Un
     ) { pad ->
         val scroll = rememberScrollState()
         Column(Modifier.fillMaxSize().padding(pad)
-            .verticalScrollbar(scroll, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
+            .verticalScrollbar(scroll, MaterialTheme.colorScheme.outline)
             .verticalScroll(scroll)
-            .padding(18.dp)) {
+            .padding(Spacing.l)) {
             Group(uiContext.getString(R.string.cheats_cheat_details))
             OutlinedTextField(
                 value = name, onValueChange = { name = it }, label = { Text(uiContext.getString(R.string.common_name)) },
@@ -482,42 +491,55 @@ private fun CheatEditorScreen(editIdx: Int, onDone: () -> Unit, onBack: () -> Un
                 value = code, onValueChange = { code = it },
                 label = { Text(uiContext.getString(R.string.cheats_code_xxxxxxxx_yyyyyyyy)) }, enabled = isNew,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
+                textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = SeedlessMono),
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
             )
 
             Group(uiContext.getString(R.string.common_status))
             Row(
                 Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
+                    .semantics(mergeDescendants = true) {
+                        role = Role.Switch
+                        toggleableState = ToggleableState(enabled)
+                        onClick { enabled = !enabled; true }
+                    }
                     .clickable { enabled = !enabled }
-                    .padding(14.dp),
+                    .padding(Spacing.m),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconBox(Icons.Rounded.Bolt)
-                Column(Modifier.weight(1f).padding(start = 14.dp, end = 12.dp)) {
-                    Text(uiContext.getString(R.string.cheats_enable_cheat), fontSize = 15.5.sp)
-                    Text(uiContext.getString(R.string.cheats_apply_this_code_to_the_game), fontSize = 12.5.sp,
+                Column(Modifier.weight(1f).padding(start = Spacing.m, end = Spacing.m)) {
+                    Text(uiContext.getString(R.string.cheats_enable_cheat),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.titleMedium)
+                    Text(uiContext.getString(R.string.cheats_apply_this_code_to_the_game),
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Switch(checked = enabled, onCheckedChange = { enabled = it })
+                SeedlessSwitch(checked = enabled, onCheckedChange = null)
             }
 
             error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error,
-                    fontSize = 13.sp, modifier = Modifier.padding(start = 4.dp, top = 12.dp))
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(start = Spacing.xs, top = Spacing.m))
             }
-            Row(Modifier.fillMaxWidth().padding(top = 16.dp),
+            Row(Modifier.fillMaxWidth().padding(top = Spacing.l),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically) {
-                if (!isNew) TextButton(onClick = { SeedlessCore.cheatRemoveCustom(editIdx); onDone() }) {
+                if (!isNew) TextButton(onClick = { SeedlessCore.cheatRemoveCustom(editIdx); onDone() },
+                    modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(uiContext.getString(R.string.common_delete), color = MaterialTheme.colorScheme.error)
                 }
                 Box(Modifier.weight(1f))
-                TextButton(onClick = { save() }) { Text(uiContext.getString(R.string.common_save)) }
+                TextButton(onClick = { save() }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(uiContext.getString(R.string.common_save))
+                }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Spacing.xl))
         }
     }
 }
