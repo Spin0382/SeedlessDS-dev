@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.Bolt
@@ -65,9 +64,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -122,7 +119,7 @@ fun StateMenu(
     onBack: () -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     var status by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
     var confirmSlot by remember { mutableStateOf<Int?>(null) }
@@ -189,10 +186,10 @@ fun StateMenu(
                     .widthIn(max = 760.dp)
                     .fillMaxSize()
                     .align(Alignment.TopCenter)
-                    .verticalScrollbar(gridState, colors.green.copy(alpha = 0.4f)),
-                contentPadding = PaddingValues(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                    .verticalScrollbar(gridState, scheme.secondary),
+                contentPadding = PaddingValues(Spacing.l),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s),
             ) {
                 itemsIndexed(slots, key = { _, sv -> sv.slot }) { i, sv ->
                     SlotRow(
@@ -229,11 +226,9 @@ fun StateMenu(
                     item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
                         Text(
                             text = msg,
-                            color = colors.green,
-                            fontFamily = SeedlessMono,
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(top = 10.dp),
+                            color = scheme.secondary,
+                            style = MaterialTheme.typography.labelSmallEmphasized.copy(fontFamily = SeedlessMono),
+                            modifier = Modifier.padding(top = Spacing.m),
                         )
                     }
                 }
@@ -267,11 +262,11 @@ private fun SlotRow(
     onDelete: () -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val quick = sv.slot == 9
     val enabled = mode == StateMode.SAVE || sv.occupied
     val interactionSource = remember { MutableInteractionSource() }
-    val shape = RoundedCornerShape(14.dp)
+    val shape = MaterialTheme.shapes.medium
     val focused = selected
     androidx.compose.runtime.LaunchedEffect(focused) { if (focused) onFocused() }
 
@@ -281,13 +276,13 @@ private fun SlotRow(
             .fillMaxWidth()
             .clip(shape)
             .alpha(if (enabled) 1f else 0.45f)
-            .background(colors.surface)
+            .background(if (focused) scheme.primaryContainer else scheme.surfaceContainerLow)
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = when {
-                    focused -> colors.red
-                    quick -> colors.red.copy(alpha = 0.45f)
-                    else -> colors.line
+                    focused -> scheme.primary
+                    quick -> scheme.primary
+                    else -> scheme.outlineVariant
                 },
                 shape = shape,
             )
@@ -297,25 +292,22 @@ private fun SlotRow(
                 enabled = enabled,
                 onClick = onClick,
             )
-            .padding(12.dp),
+            .padding(Spacing.m),
     ) {
         SlotThumb(sv.thumb, sv.occupied, mode, quick)
-        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+        Column(Modifier.weight(1f).padding(start = Spacing.m)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = slotLabel(uiContext, sv.slot),
-                    color = colors.text,
-                    fontFamily = SpaceGrotesk,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.onSurface,
+                    style = MaterialTheme.typography.titleMedium,
                 )
                 if (quick) {
                     Text(
                         text = uiContext.getString(R.string.common_quick),
-                        color = colors.red,
-                        fontFamily = SeedlessMono,
-                        fontSize = 8.5.sp,
-                        fontWeight = FontWeight.Bold,
+                        color = scheme.primary,
+                        style = MaterialTheme.typography.labelSmallEmphasized.copy(fontFamily = SeedlessMono),
+                        modifier = Modifier.padding(start = Spacing.s),
                     )
                 }
             }
@@ -325,18 +317,16 @@ private fun SlotRow(
                     mode == StateMode.SAVE -> uiContext.getString(R.string.state_empty_press_to_save)
                     else -> uiContext.getString(R.string.common_empty)
                 },
-                color = colors.text3,
-                fontFamily = SeedlessMono,
-                fontSize = 9.sp,
-                lineHeight = 13.sp,
-                modifier = Modifier.padding(top = 3.dp),
+                color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
+                modifier = Modifier.padding(top = Spacing.xs),
             )
         }
         if (sv.occupied) {
             Box(
-                Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).clickable(onClick = onDelete),
+                Modifier.size(48.dp).clip(MaterialTheme.shapes.small).clickable(onClick = onDelete),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Rounded.Delete, uiContext.getString(R.string.common_delete), tint = colors.red, modifier = Modifier.size(17.dp)) }
+            ) { Icon(Icons.Rounded.Delete, uiContext.getString(R.string.common_delete), tint = scheme.error, modifier = Modifier.size(20.dp)) }
         }
     }
 }
@@ -344,8 +334,9 @@ private fun SlotRow(
 @Composable
 private fun SlotThumb(bmp: Bitmap?, occupied: Boolean, mode: StateMode, quick: Boolean) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
-    val mod = Modifier.width(84.dp).aspectRatio(256f / 192f).clip(RoundedCornerShape(11.dp))
+    val scheme = MaterialTheme.colorScheme
+    // 84dp wide is thumbnail content geometry (4:3), not UI spacing.
+    val mod = Modifier.width(84.dp).aspectRatio(256f / 192f).clip(MaterialTheme.shapes.small)
     if (bmp != null) {
         Image(
             bmp.asImageBitmap(), uiContext.getString(R.string.state_screenshot),
@@ -353,13 +344,13 @@ private fun SlotThumb(bmp: Bitmap?, occupied: Boolean, mode: StateMode, quick: B
             contentScale = ContentScale.Fit
         )
     } else {
-        Box(mod.background(colors.surface2), Alignment.Center) {
+        Box(mod.background(scheme.surfaceContainerHigh), Alignment.Center) {
             val icon = when {
                 quick -> Icons.Rounded.Bolt
                 mode == StateMode.SAVE -> Icons.Rounded.SaveAs
                 else -> Icons.Rounded.Download
             }
-            Icon(icon, null, tint = colors.text3, modifier = Modifier.size(24.dp))
+            Icon(icon, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
         }
     }
 }

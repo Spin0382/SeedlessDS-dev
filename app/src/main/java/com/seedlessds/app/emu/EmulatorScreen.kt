@@ -29,6 +29,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.safeDrawing
@@ -275,7 +276,8 @@ fun EmulatorScreen(
     BackHandler(enabled = overlay == Overlay.NONE && !editingControls) { if (!settings.disableBackButton) overlay = Overlay.MENU }
     BackHandler(enabled = overlay == Overlay.MENU) { overlay = Overlay.NONE }
 
-    Box(Modifier.fillMaxSize().background(Color.Black).onGloballyPositioned {
+    // Emulated surface backdrop: intentional emulationBg exception, not UI chrome.
+    Box(Modifier.fillMaxSize().background(SeedlessColors.emulationBg).onGloballyPositioned {
         canvasPx = it.size
         val pos = it.positionInWindow()
         windowOrigin = IntOffset(pos.x.roundToInt(), pos.y.roundToInt())
@@ -298,7 +300,7 @@ fun EmulatorScreen(
             val swapped = editingControls && SettingsRepo.current.swapScreens && topRect[2] > 0f && botRect[2] > 0f
             if (editingControls) {
                 Box(Modifier.fillMaxSize()
-                    .background(Color(0x66000000))
+                    .background(MaterialTheme.colorScheme.scrim)
                     .pointerInput(Unit) { detectTapGestures { selectedId = null } })
                 ScreenEditHandle("screenTop", uiContext.getString(if (swapped) R.string.common_bottom_2 else R.string.common_top_2),
                     if (swapped) botRect else topRect, selectedId == "screenTop", canvasPx,
@@ -577,13 +579,11 @@ private fun PerfOverlay(modifier: Modifier) {
     }
     if (text.isNotEmpty()) Text(
         text = text,
-        color = Color.White,
-        fontFamily = SeedlessMono,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.inverseOnSurface,
+        style = MaterialTheme.typography.labelSmallEmphasized.copy(fontFamily = SeedlessMono),
         modifier = modifier
-            .background(Color(0x8C000000), RoundedCornerShape(7.dp))
-            .padding(horizontal = 7.dp, vertical = 3.dp),
+            .background(MaterialTheme.colorScheme.inverseSurface, MaterialTheme.shapes.extraSmall)
+            .padding(horizontal = Spacing.s, vertical = Spacing.xs),
     )
 }
 
@@ -593,8 +593,9 @@ private fun SurfacePerfOverlay(glView: DsGlView, width: Int, controls: List<Rect
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
     val measurer = rememberTextMeasurer()
-    val style = androidx.compose.material3.LocalTextStyle.current.merge(
-        color = Color.White, fontFamily = SeedlessMono, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+    val scheme = MaterialTheme.colorScheme
+    val style = MaterialTheme.typography.labelSmallEmphasized.copy(
+        fontFamily = SeedlessMono, color = scheme.inverseOnSurface)
     var origin by remember { mutableStateOf<Offset?>(null) }
     var windowOrigin by remember { mutableStateOf<Offset?>(null) }
     var bitmapSize by remember { mutableStateOf(IntSize.Zero) }
@@ -608,9 +609,10 @@ private fun SurfacePerfOverlay(glView: DsGlView, width: Int, controls: List<Rect
     androidx.compose.runtime.LaunchedEffect(glView, density, direction, style, origin, width, useSurface) {
         if (!useSurface) glView.setPerformanceOverlay(null)
         val position = origin ?: return@LaunchedEffect
-        val horizontal = with(density) { 7.dp.roundToPx() }
-        val vertical = with(density) { 3.dp.roundToPx() }
-        val radius = with(density) { 7.dp.toPx() }
+        val horizontal = with(density) { Spacing.s.roundToPx() }
+        val vertical = with(density) { Spacing.xs.roundToPx() }
+        //(extraSmall corner, drawn into the GL surface bitmap; mirrors the Compose fallback chip below.)
+        val radius = with(density) { 8.dp.toPx() }
         val maxWidth = (width - with(density) { 90.dp.roundToPx() } - 2 * horizontal).coerceAtLeast(1)
         val scope = CanvasDrawScope()
         var ticks = 0
@@ -633,7 +635,7 @@ private fun SurfacePerfOverlay(glView: DsGlView, width: Int, controls: List<Rect
                     if (useSurface) {
                         val bitmap = ImageBitmap(size.width, size.height)
                         scope.draw(density, direction, Canvas(bitmap), Size(size.width.toFloat(), size.height.toFloat())) {
-                            drawRoundRect(Color(0x8C000000), cornerRadius = CornerRadius(radius))
+                            drawRoundRect(scheme.inverseSurface, cornerRadius = CornerRadius(radius))
                             drawText(layout, topLeft = Offset(horizontal.toFloat(), vertical.toFloat()))
                         }
                         glView.setPerformanceOverlay(SurfaceOverlayFrame(bitmap.asAndroidBitmap(),
@@ -657,8 +659,8 @@ private fun SurfacePerfOverlay(glView: DsGlView, width: Int, controls: List<Rect
         .then(if (useSurface) Modifier.semantics { text = AnnotatedString(label) } else Modifier)) {
         if (!useSurface && label.isNotEmpty()) Text(
             text = label, style = style,
-            modifier = Modifier.background(Color(0x8C000000), RoundedCornerShape(7.dp))
-                .padding(horizontal = 7.dp, vertical = 3.dp),
+            modifier = Modifier.background(scheme.inverseSurface, MaterialTheme.shapes.extraSmall)
+                .padding(horizontal = Spacing.s, vertical = Spacing.xs),
         )
     }
 }
@@ -677,13 +679,11 @@ private fun ScaleOverlay(modifier: Modifier) {
     }
     if (text.isNotEmpty()) Text(
         text = text,
-        color = Color.White,
-        fontFamily = SeedlessMono,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.inverseOnSurface,
+        style = MaterialTheme.typography.labelSmallEmphasized.copy(fontFamily = SeedlessMono),
         modifier = modifier
-            .background(Color(0x8C000000), RoundedCornerShape(7.dp))
-            .padding(horizontal = 7.dp, vertical = 3.dp),
+            .background(MaterialTheme.colorScheme.inverseSurface, MaterialTheme.shapes.extraSmall)
+            .padding(horizontal = Spacing.s, vertical = Spacing.xs),
     )
 }
 
@@ -720,7 +720,7 @@ private fun GameMenu(
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     var confirmReset by remember { mutableStateOf(false) }
     var confirmExit by remember { mutableStateOf(false) }
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val ra = com.seedlessds.app.ra.RetroAchievements
     var selected by selectedState
@@ -784,7 +784,7 @@ private fun GameMenu(
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color(0xF008070A))
+            .background(scheme.background)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -794,34 +794,30 @@ private fun GameMenu(
         Column(Modifier.fillMaxSize().systemBarsPadding()) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.m),
             ) {
-                Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))) {
+                Box(Modifier.size(40.dp).clip(MaterialTheme.shapes.small)) {
                     GameArt(gameTitle, null, Modifier.fillMaxSize(), raIconUrl = ra.gameIconUrl.value)
                 }
-                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                Column(Modifier.weight(1f).padding(start = Spacing.m)) {
                     Text(
                         text = gameTitle,
-                        color = colors.text,
-                        fontFamily = SpaceGrotesk,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        color = scheme.onSurface,
+                        style = MaterialTheme.typography.titleLarge,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = uiContext.getString(if (MultiplayerSession.active) R.string.achievements_now_playing else R.string.menu_paused),
-                            color = colors.red,
-                            fontFamily = SeedlessMono,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
+                            color = scheme.primary,
+                            style = MaterialTheme.typography.labelSmallEmphasized.copy(fontFamily = SeedlessMono),
                         )
                         Text(
                             text = if (perGameActive) uiContext.getString(R.string.menu_per_game_settings) else uiContext.getString(R.string.menu_global_settings),
-                            color = colors.text3,
-                            fontFamily = SeedlessMono,
-                            fontSize = 9.sp,
+                            color = scheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
+                            modifier = Modifier.padding(start = Spacing.s),
                         )
                     }
                 }
@@ -829,27 +825,26 @@ private fun GameMenu(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             Icons.Rounded.EmojiEvents, null,
-                            tint = SeedlessColors.gold, modifier = Modifier.size(16.dp),
+                            tint = scheme.tertiary, modifier = Modifier.size(16.dp),
                         )
                         Text(
                             text = uiContext.getString(R.string.achievement_menu_progress, ra.achUnlocked.value, ra.achTotal.value),
-                            color = colors.text2,
-                            fontFamily = SeedlessMono,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            color = scheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmallEmphasized.copy(fontFamily = SeedlessMono),
+                            modifier = Modifier.padding(start = Spacing.xs),
                         )
                     }
                 }
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(scheme.outlineVariant))
 
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
                 state = menuGrid,
-                modifier = Modifier.weight(1f).verticalScrollbar(menuGrid, colors.green.copy(alpha = 0.4f)),
-                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.weight(1f).verticalScrollbar(menuGrid, scheme.secondary),
+                contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.m),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s),
             ) {
                 itemsIndexed(options) { index, option ->
                     MenuTile(option, selected = index == selected, onFocus = { selected = index })
@@ -894,52 +889,53 @@ private data class MenuOption(
 @Composable
 private fun MenuTile(option: MenuOption, selected: Boolean, onFocus: () -> Unit) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
-    val shape = RoundedCornerShape(10.dp)
+    val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.small
+    // One strong fill per group: highlighted (Resume) is primary; gamepad
+    // selection adds primaryContainer + border (two cues), as in SeedlessRow.
+    val isPrimaryFill = option.highlighted && !selected
+    val container = when {
+        selected -> scheme.primaryContainer
+        isPrimaryFill -> scheme.primary
+        else -> scheme.surfaceContainerLow
+    }
+    val onContainer = when {
+        selected -> scheme.onPrimaryContainer
+        isPrimaryFill -> scheme.onPrimary
+        else -> scheme.onSurface
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .height(42.dp)
+            .heightIn(min = 48.dp)
             .clip(shape)
-            .background(
-                when {
-                    selected -> Color.White.copy(alpha = 0.18f)
-                    option.highlighted -> Color.White.copy(alpha = 0.10f)
-                    else -> Color.White.copy(alpha = 0.045f)
-                }
-            )
-            .let { if (selected) it.border(2.dp, colors.red, shape) else it }
-            .clickable { onFocus(); option.onClick() },
+            .background(container)
+            .let { if (selected) it.border(2.dp, scheme.primary, shape) else it }
+            .clickable { onFocus(); option.onClick() }
+            .padding(horizontal = Spacing.l, vertical = Spacing.m),
     ) {
-        if (option.highlighted) {
-            Box(Modifier.width(3.dp).height(24.dp).background(colors.red))
-        }
-        Spacer(Modifier.width(if (option.highlighted) 11.dp else 14.dp))
         Icon(
             imageVector = option.icon,
             contentDescription = null,
-            tint = if (option.destructive) colors.red else colors.text2,
+            tint = if (option.destructive && !isPrimaryFill) scheme.error else if (isPrimaryFill) onContainer else scheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp),
         )
         Text(
             text = option.label,
-            color = if (option.destructive) colors.red else colors.text,
-            fontFamily = Manrope,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
+            color = if (option.destructive && !isPrimaryFill) scheme.error else onContainer,
+            style = MaterialTheme.typography.bodyMediumEmphasized,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).padding(start = 12.dp),
+            modifier = Modifier.weight(1f).padding(start = Spacing.m),
         )
         if (option.trailing != null) {
             Text(
                 text = option.trailing,
-                color = if (option.trailing == uiContext.getString(R.string.common_active_3)) colors.green else colors.text3,
-                fontFamily = SeedlessMono,
-                fontSize = 8.5.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(end = 12.dp),
+                color = if (option.trailing == uiContext.getString(R.string.common_active_3)) scheme.secondary else scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmallEmphasized.copy(fontFamily = SeedlessMono),
+                maxLines = 1,
+                modifier = Modifier.padding(start = Spacing.m),
             )
         }
     }
@@ -1055,11 +1051,11 @@ private fun ControlsOverlay(
             4 -> null; else -> Alignment.TopCenter
         }
         if (menuAlign != null && isVisible("menu")) Box(
-            Modifier.align(safe(menuAlign, "menu")).ctrl("menu").padding(8.dp).size(48.dp)
-                .background(Color(0x55000000), CircleShape)
+            Modifier.align(safe(menuAlign, "menu")).ctrl("menu").padding(Spacing.s).size(48.dp)
+                .background(MaterialTheme.colorScheme.inverseSurface, CircleShape)
                 .then(if (editMode) Modifier else Modifier.pointerInput(Unit) { detectTapReleased(onMenu) }),
             contentAlignment = Alignment.Center
-        ) { Icon(Icons.Filled.Menu, "menu", tint = Color.White.copy(alpha = 0.9f)) }
+        ) { Icon(Icons.Filled.Menu, "menu", tint = MaterialTheme.colorScheme.inverseOnSurface) }
     }
 }
 
@@ -1223,25 +1219,26 @@ private fun BoxScope.ExtScreenHandle(selected: Boolean, onSelect: () -> Unit) {
 @Composable
 private fun EditActionBar(onDrag: (Int, Int) -> Unit, onSave: () -> Unit, onReset: () -> Unit, onCancel: () -> Unit) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.medium
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .padding(8.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(colors.surface.copy(alpha = 0.95f))
-            .border(1.dp, colors.line, RoundedCornerShape(14.dp))
-            .padding(horizontal = 6.dp, vertical = 5.dp),
+            .padding(Spacing.s)
+            .clip(shape)
+            .background(scheme.surfaceContainerHigh)
+            .border(1.dp, scheme.outlineVariant, shape)
+            .padding(horizontal = Spacing.xs, vertical = Spacing.xs),
     ) {
         Box(
-            Modifier.padding(horizontal = 4.dp).size(32.dp).pointerInput(Unit) {
+            Modifier.padding(horizontal = Spacing.xs).size(48.dp).pointerInput(Unit) {
                 detectDragGestures { change, drag -> change.consume(); onDrag(drag.x.roundToInt(), drag.y.roundToInt()) }
             },
             contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Rounded.DragIndicator, uiContext.getString(R.string.menu_move_toolbar), tint = colors.text3, modifier = Modifier.size(19.dp)) }
-        SeedlessButton(uiContext.getString(R.string.common_save), colors.green, onSave, Modifier.padding(horizontal = 3.dp))
-        SeedlessButton(uiContext.getString(R.string.common_reset), colors.surface2, onReset, Modifier.padding(horizontal = 3.dp))
-        SeedlessButton(uiContext.getString(R.string.common_cancel), colors.surface2, onCancel, Modifier.padding(horizontal = 3.dp))
+        ) { Icon(Icons.Rounded.DragIndicator, uiContext.getString(R.string.menu_move_toolbar), tint = scheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) }
+        SeedlessButton(uiContext.getString(R.string.common_save), scheme.secondary, onSave, Modifier.padding(horizontal = Spacing.xs))
+        SeedlessButton(uiContext.getString(R.string.common_reset), scheme.surfaceContainerHighest, onReset, Modifier.padding(horizontal = Spacing.xs))
+        SeedlessButton(uiContext.getString(R.string.common_cancel), scheme.surfaceContainerHighest, onCancel, Modifier.padding(horizontal = Spacing.xs))
     }
 }
 
@@ -1251,22 +1248,21 @@ private fun EditSizeBar(
     hidden: Boolean?, onToggleHide: (() -> Unit)?, onValue: (Float) -> Unit
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.medium
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            .padding(8.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(colors.surface.copy(alpha = 0.95f))
-            .border(1.dp, colors.line, RoundedCornerShape(14.dp))
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(Spacing.s)
+            .clip(shape)
+            .background(scheme.surfaceContainerHigh)
+            .border(1.dp, scheme.outlineVariant, shape)
+            .padding(horizontal = Spacing.m, vertical = Spacing.s),
     ) {
         Text(
-            text = label.uppercase(),
-            color = SelYellow,
-            fontFamily = SeedlessMono,
-            fontSize = 9.5.sp,
-            fontWeight = FontWeight.Bold,
+            text = label,
+            color = scheme.tertiary,
+            style = MaterialTheme.typography.labelSmallEmphasized.copy(fontFamily = SeedlessMono),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.width(92.dp),
@@ -1275,34 +1271,32 @@ private fun EditSizeBar(
             value = value,
             onValueChange = onValue,
             valueRange = range,
-            modifier = Modifier.width(158.dp).padding(horizontal = 8.dp),
+            modifier = Modifier.width(158.dp).padding(horizontal = Spacing.s),
             colors = androidx.compose.material3.SliderDefaults.colors(
-                thumbColor = colors.green,
-                activeTrackColor = colors.green,
-                inactiveTrackColor = colors.switchOff,
+                thumbColor = scheme.secondary,
+                activeTrackColor = scheme.secondary,
+                inactiveTrackColor = scheme.surfaceContainerHighest,
             ),
         )
         Text(
             text = String.format(uiContext.getString(R.string.control_scale_format), value),
-            color = colors.text,
-            fontFamily = SeedlessMono,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
+            color = scheme.onSurface,
+            style = MaterialTheme.typography.labelSmallEmphasized.copy(fontFamily = SeedlessMono),
             modifier = Modifier.width(46.dp),
         )
         if (onToggleHide != null) {
             Box(
-                Modifier.padding(start = 4.dp).size(34.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(if (hidden == true) colors.redGlow else Color.Transparent)
+                Modifier.padding(start = Spacing.xs).size(48.dp)
+                    .clip(MaterialTheme.shapes.small)
+                    .background(if (hidden == true) scheme.errorContainer else Color.Transparent)
                     .clickable(onClick = onToggleHide),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = if (hidden == true) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
                     contentDescription = if (hidden == true) uiContext.getString(R.string.menu_show) else uiContext.getString(R.string.menu_hide),
-                    tint = if (hidden == true) colors.red else colors.text2,
-                    modifier = Modifier.size(18.dp),
+                    tint = if (hidden == true) scheme.error else scheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
                 )
             }
         }
