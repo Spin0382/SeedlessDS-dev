@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
@@ -75,15 +75,13 @@ fun SeedlessWordmark(
     fontSize: androidx.compose.ui.unit.TextUnit = 20.sp,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     Text(
         text = buildAnnotatedString {
-            withStyle(SpanStyle(color = colors.text)) { append(uiContext.getString(R.string.boot_seedless)) }
-            withStyle(SpanStyle(color = colors.green)) { append(uiContext.getString(R.string.common_ds)) }
+            withStyle(SpanStyle(color = scheme.onSurface)) { append(uiContext.getString(R.string.boot_seedless)) }
+            withStyle(SpanStyle(color = scheme.secondary)) { append(uiContext.getString(R.string.common_ds)) }
         },
-        fontFamily = SpaceGrotesk,
-        fontSize = fontSize,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.headlineMediumEmphasized.copy(fontSize = fontSize),
         maxLines = 1,
         modifier = modifier,
     )
@@ -94,22 +92,24 @@ fun SeedlessBrandHeader(
     subtitle: String? = null,
     modifier: Modifier = Modifier,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
         val intro = LocalBrandIntroTarget.current
         SeedlessLogo(Modifier
             .onGloballyPositioned { intro?.bounds = it.boundsInRoot() }
             .alpha(if (intro == null) 1f else 0f))
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(Spacing.m))
         Column {
             SeedlessWordmark()
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    color = colors.text3,
-                    fontFamily = SeedlessMono,
-                    fontSize = 9.sp,
-                    lineHeight = 12.sp,
+                    color = scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontFamily = SeedlessMono,
+                        fontSize = 9.sp,
+                        lineHeight = 12.sp,
+                    ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -129,51 +129,48 @@ fun SeedlessScreenScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     Scaffold(
         modifier = modifier,
-        containerColor = colors.bg,
+        containerColor = scheme.background,
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
-            Column(Modifier.background(colors.bg).statusBarsPadding()) {
+            Column(Modifier.background(scheme.background).statusBarsPadding()) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 8.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
+                        .padding(start = Spacing.s, end = Spacing.l, top = Spacing.xs, bottom = Spacing.xs),
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(38.dp)
+                            .size(40.dp)
                             .clip(CircleShape)
+                            .background(scheme.surfaceContainerHigh)
                             .clickable(onClick = onBack),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = uiContext.getString(R.string.common_back),
-                            tint = colors.text,
+                            tint = scheme.onSurface,
                             modifier = Modifier.size(20.dp),
                         )
                     }
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(Spacing.m))
                     Column(Modifier.weight(1f)) {
                         Text(
                             text = title,
-                            color = colors.text,
-                            fontFamily = SpaceGrotesk,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            color = scheme.onSurface,
+                            style = MaterialTheme.typography.titleLarge,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         if (subtitle != null) {
                             Text(
                                 text = subtitle,
-                                color = colors.text3,
-                                fontFamily = Manrope,
-                                fontSize = 11.sp,
-                                lineHeight = 14.sp,
+                                color = scheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -181,12 +178,12 @@ fun SeedlessScreenScaffold(
                     }
                     actions?.invoke(RowScopeShim)
                 }
-                Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(scheme.outlineVariant))
             }
         },
         bottomBar = {
             GamepadHintsFooter(
-                modifier = Modifier.background(colors.bg).navigationBarsPadding(),
+                modifier = Modifier.background(scheme.background).navigationBarsPadding(),
                 hints = hints,
             )
         },
@@ -214,18 +211,19 @@ fun SeedlessHeaderAction(
     modifier: Modifier = Modifier,
     tint: androidx.compose.ui.graphics.Color? = null,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     Box(
         modifier = modifier
             .size(42.dp)
             .clip(CircleShape)
+            .background(scheme.surfaceContainerHigh)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = tint ?: colors.text2,
+            tint = tint ?: scheme.onSurfaceVariant,
             modifier = Modifier.size(21.dp),
         )
     }

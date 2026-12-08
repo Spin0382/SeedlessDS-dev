@@ -3,7 +3,6 @@ package com.seedlessds.app.emu
 import com.seedlessds.app.R
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,10 +22,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,6 +40,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,22 +73,31 @@ fun SeedlessSwitch(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
+    // M3 switch geometry: 52x32dp track, thumb grows 16dp -> 24dp when on.
+    // Kept custom (not the stock Switch) so the row cursor system stays the
+    // single focus owner for gamepad navigation; this switch never takes focus.
     val trackColor by animateColorAsState(
-        targetValue = if (checked) colors.green else colors.switchOff,
-        animationSpec = tween(180),
+        targetValue = if (checked) scheme.primary else scheme.surfaceContainerHighest,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "switch_track",
     )
     val knobOffset by animateDpAsState(
-        targetValue = if (checked) 19.dp else 0.dp,
-        animationSpec = tween(180),
+        targetValue = if (checked) 20.dp else 4.dp,
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "switch_knob",
+    )
+    val knobSize by animateDpAsState(
+        targetValue = if (checked) 24.dp else 16.dp,
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+        label = "switch_knob_size",
     )
     Box(
         modifier = modifier
-            .size(width = 44.dp, height = 25.dp)
-            .clip(RoundedCornerShape(13.dp))
+            .size(width = 52.dp, height = 32.dp)
+            .clip(CircleShape)
             .background(trackColor)
+            .border(2.dp, if (checked) scheme.primary else scheme.outline, CircleShape)
             .let {
                 if (onCheckedChange != null && enabled) {
                     it.clickable { onCheckedChange(!checked) }
@@ -91,16 +105,16 @@ fun SeedlessSwitch(
                     it
                 }
             }
-            .padding(3.dp),
+            .padding(horizontal = Spacing.xs, vertical = Spacing.xs),
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(
             modifier = Modifier
                 .offset(x = knobOffset)
-                .size(19.dp)
+                .size(knobSize)
                 .shadow(2.dp, CircleShape)
                 .clip(CircleShape)
-                .background(Color.White),
+                .background(if (checked) scheme.onPrimary else scheme.outline),
         )
     }
 }
@@ -110,14 +124,11 @@ fun SeedlessSectionLabel(
     text: String,
     modifier: Modifier = Modifier,
 ) {
-    val colors = seedless
     Text(
         text = text,
-        color = colors.text3,
-        fontFamily = Manrope,
-        fontSize = 12.sp,
-        fontWeight = FontWeight.SemiBold,
-        modifier = modifier.padding(start = 2.dp, top = 20.dp, bottom = 9.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelLarge,
+        modifier = modifier.padding(start = Spacing.xs, top = Spacing.xl, bottom = Spacing.s),
     )
 }
 
@@ -126,21 +137,20 @@ fun SeedlessCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val colors = seedless
+    val shape = MaterialTheme.shapes.medium
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(15.dp))
-            .background(colors.surface)
-            .border(1.dp, colors.line, RoundedCornerShape(15.dp)),
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape),
         content = content,
     )
 }
 
 @Composable
 fun SeedlessRowSeparator() {
-    val colors = seedless
-    Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
+    Box(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
 }
 
 @Composable
@@ -150,12 +160,11 @@ fun SeedlessRow(
     enabled: Boolean = true,
     external: (@Composable () -> Unit)? = null,
     focusRequester: FocusRequester? = null,
-    minHeight: androidx.compose.ui.unit.Dp = 42.dp,
-    shape: Shape = RoundedCornerShape(10.dp),
+    minHeight: androidx.compose.ui.unit.Dp = 48.dp,
+    shape: Shape? = null,
     onClick: () -> Unit,
     content: @Composable androidx.compose.foundation.layout.RowScope.(focused: Boolean) -> Unit,
 ) {
-    val colors = seedless
     val rowCursor = LocalRowCursor.current
     val myIndex = remember { if (enabled) rowCursor?.let { it.next++ } ?: -1 else -1 }
     androidx.compose.runtime.SideEffect {
@@ -177,22 +186,24 @@ fun SeedlessRow(
         }
     }
     val center = LocalCenterScroll.current
+    val scheme = MaterialTheme.colorScheme
+    val effectiveShape = shape ?: MaterialTheme.shapes.small
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
             .centerScrollTarget(center, isFocused)
             .heightIn(min = minHeight)
-            .clip(shape)
+            .clip(effectiveShape)
             .alpha(if (enabled) 1f else 0.4f)
             .background(
                 when {
-                    isFocused -> colors.text.copy(alpha = 0.16f)
-                    selected -> colors.text.copy(alpha = 0.10f)
-                    else -> colors.text.copy(alpha = 0.045f)
+                    isFocused -> scheme.primaryContainer
+                    selected -> scheme.surfaceContainerHigh
+                    else -> Color.Transparent
                 }
             )
-            .let { if (isFocused) it.border(2.dp, colors.red, shape) else it }
+            .let { if (isFocused) it.border(2.dp, scheme.primary, effectiveShape) else it }
             .let { if (focusRequester != null) it.focusRequester(focusRequester) else it }
             .clickable(
                 interactionSource = interactionSource,
@@ -200,7 +211,7 @@ fun SeedlessRow(
                 enabled = enabled,
                 onClick = onClick,
             )
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = Spacing.l, vertical = Spacing.m),
     ) {
         content(isFocused)
     }
@@ -216,9 +227,14 @@ fun SeedlessToggleRow(
     external: (@Composable () -> Unit)? = null,
     focusRequester: FocusRequester? = null,
 ) {
-    val colors = seedless
+    // The row owns the toggle: switch semantics live here and the trailing
+    // switch is visual only, so there is exactly one toggle target.
     SeedlessRow(
-        modifier = modifier,
+        modifier = modifier.semantics(mergeDescendants = true) {
+            role = Role.Switch
+            toggleableState = ToggleableState(checked)
+            onClick { onToggle(!checked); true }
+        },
         enabled = enabled,
         external = external,
         focusRequester = focusRequester,
@@ -226,16 +242,13 @@ fun SeedlessToggleRow(
     ) {
         Text(
             text = label,
-            color = colors.text,
-            fontFamily = Manrope,
-            fontSize = 13.5.sp,
-            lineHeight = 17.sp,
-            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleMedium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        SeedlessSwitch(checked = checked, onCheckedChange = onToggle, enabled = enabled)
+        SeedlessSwitch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 
@@ -250,7 +263,7 @@ fun GamepadHintsFooter(
     hintSpacing: Dp = 18.dp,
     wrapHints: Boolean = false,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val hintContent: @Composable () -> Unit = {
         hints.forEach { hint ->
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -258,41 +271,46 @@ fun GamepadHintsFooter(
                     Icon(
                         imageVector = Icons.Filled.SportsEsports,
                         contentDescription = null,
-                        tint = colors.text3,
+                        tint = scheme.onSurfaceVariant,
                         modifier = Modifier.size(15.dp),
                     )
                 } else {
                     Box(
                         modifier = Modifier
                             .size(17.dp)
-                            .border(1.5.dp, colors.text3, CircleShape),
+                            .border(1.5.dp, scheme.onSurfaceVariant, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
                             text = hint.button,
-                            color = colors.text3,
-                            fontSize = 9.sp,
-                            lineHeight = 9.sp,
-                            fontWeight = FontWeight.Bold,
+                            color = scheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontFamily = SeedlessMono,
+                                fontSize = 9.sp,
+                                lineHeight = 9.sp,
+                                fontWeight = FontWeight.Bold,
+                            ),
                             textAlign = TextAlign.Center,
                         )
                     }
                 }
                 Text(
                     text = hint.label,
-                    color = colors.text3,
-                    fontFamily = SeedlessMono,
-                    fontSize = 10.sp,
-                    modifier = Modifier.padding(start = 6.dp),
+                    color = scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontFamily = SeedlessMono,
+                        fontSize = 10.sp,
+                    ),
+                    modifier = Modifier.padding(start = Spacing.xs),
                 )
             }
         }
     }
     Column(modifier = modifier.fillMaxWidth()) {
         if (showTopBorder) {
-            Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(scheme.outlineVariant))
         }
-        val rowModifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
+        val rowModifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.s)
         val arrangement = Arrangement.spacedBy(hintSpacing, Alignment.CenterHorizontally)
         if (wrapHints) {
             FlowRow(modifier = rowModifier, horizontalArrangement = arrangement,

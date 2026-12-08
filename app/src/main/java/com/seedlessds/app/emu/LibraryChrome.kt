@@ -3,9 +3,7 @@ package com.seedlessds.app.emu
 
 import com.seedlessds.app.R
 import androidx.compose.foundation.background
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.mutableIntStateOf
@@ -23,7 +21,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -35,12 +32,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.ViewList
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -64,40 +61,38 @@ fun LibraryFilterChip(
     iconTint: Color? = null,
     onClick: () -> Unit,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    val shape = RoundedCornerShape(20.dp)
+    val shape = MaterialTheme.shapes.medium
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .clip(shape)
-            .background(if (active) colors.red else colors.surface)
+            .background(if (active) scheme.primary else scheme.surfaceContainerLow)
             .let {
                 when {
-                    focused -> it.border(2.dp, colors.text, shape)
+                    focused -> it.border(2.dp, scheme.onSurface, shape)
                     active -> it
-                    else -> it.border(1.dp, colors.line, shape)
+                    else -> it.border(1.dp, scheme.outlineVariant, shape)
                 }
             }
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(horizontal = 13.dp, vertical = 7.dp),
+            .padding(horizontal = Spacing.m, vertical = Spacing.s),
     ) {
         if (icon != null) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (active) Color.White else (iconTint ?: colors.text3),
-                modifier = Modifier.size(13.dp).padding(end = 0.dp),
+                tint = if (active) scheme.onPrimary else (iconTint ?: scheme.onSurfaceVariant),
+                modifier = Modifier.size(16.dp),
             )
-            Spacer(Modifier.width(5.dp))
+            Spacer(Modifier.width(Spacing.xs))
         }
         Text(
             text = label,
-            color = if (active) Color.White else colors.text2,
-            fontFamily = Manrope,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
+            color = if (active) scheme.onPrimary else scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelLarge,
         )
     }
 }
@@ -112,8 +107,8 @@ fun LibraryFilterRow(
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
-            contentPadding = PaddingValues(start = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+            contentPadding = PaddingValues(start = Spacing.l),
             modifier = Modifier.weight(1f),
         ) {
             item {
@@ -128,7 +123,7 @@ fun LibraryFilterRow(
                 LibraryFilterChip(uiContext.getString(R.string.library_ra_filter), selected == RomLibrary.Filter.RETRO_ACHIEVEMENTS) { onSelect(RomLibrary.Filter.RETRO_ACHIEVEMENTS) }
             }
         }
-        Box(Modifier.padding(end = 16.dp)) { trailing() }
+        Box(Modifier.padding(end = Spacing.l)) { trailing() }
     }
 }
 
@@ -142,43 +137,40 @@ fun VirtualFolderChip(
     onClick: () -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    val shape = RoundedCornerShape(12.dp)
+    val shape = MaterialTheme.shapes.small
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .clip(shape)
-            .background(if (active) colors.greenDim else colors.surface)
+            .background(if (active) scheme.secondaryContainer else scheme.surfaceContainerLow)
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = when {
-                    focused -> colors.red
-                    active -> colors.green.copy(alpha = 0.45f)
-                    else -> colors.line
+                    focused -> scheme.primary
+                    active -> scheme.secondary.copy(alpha = 0.45f)
+                    else -> scheme.outlineVariant
                 },
                 shape = shape,
             )
             .combinedClickable(interactionSource = interactionSource, indication = null, onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 12.dp, vertical = 9.dp),
+            .padding(horizontal = Spacing.m, vertical = Spacing.s),
     ) {
-        Icon(Icons.Rounded.Folder, null, tint = colors.green, modifier = Modifier.size(19.dp))
-        Column(Modifier.padding(start = 9.dp)) {
+        Icon(Icons.Rounded.Folder, null, tint = scheme.secondary, modifier = Modifier.size(20.dp))
+        Column(Modifier.padding(start = Spacing.s)) {
             Text(
                 text = folder.name,
-                color = colors.text,
-                fontFamily = Manrope,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
+                color = scheme.onSurface,
+                style = MaterialTheme.typography.titleSmallEmphasized,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = uiContext.resources.getQuantityString(R.plurals.common_games, folder.gameCount, folder.gameCount),
-                color = colors.text3,
-                fontFamily = SeedlessMono,
-                fontSize = 9.sp,
+                color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
             )
         }
     }
@@ -192,33 +184,32 @@ fun SortChip(
     onClick: () -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    val shape = RoundedCornerShape(12.dp)
+    val shape = MaterialTheme.shapes.small
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .clip(shape)
-            .background(if (active) colors.greenDim else Color.Transparent)
-            .let { if (focused) it.border(2.dp, colors.red, shape) else it }
+            .background(if (active) scheme.secondaryContainer else Color.Transparent)
+            .let { if (focused) it.border(2.dp, scheme.primary, shape) else it }
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(horizontal = 9.dp, vertical = 5.dp),
+            .padding(horizontal = Spacing.s, vertical = Spacing.xs),
     ) {
         Text(
             text = label,
-            color = if (active) colors.green else colors.text3,
-            fontFamily = Manrope,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
+            color = if (active) scheme.secondary else scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMediumEmphasized,
         )
         if (active) {
             Text(
                 text = if (descending) uiContext.getString(R.string.sort_descending_suffix) else uiContext.getString(R.string.sort_ascending_suffix),
-                color = colors.green,
-                fontFamily = SeedlessMono,
-                fontSize = 8.5.sp,
-                fontWeight = FontWeight.Bold,
+                color = scheme.secondary,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontFamily = SeedlessMono,
+                    fontWeight = FontWeight.Bold,
+                ),
             )
         }
     }
@@ -227,12 +218,13 @@ fun SortChip(
 @Composable
 fun ViewModeToggle(mode: RomLibrary.ViewMode, onSelect: (RomLibrary.ViewMode) -> Unit) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
+    val containerShape = MaterialTheme.shapes.small
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(11.dp))
-            .background(colors.surface)
-            .border(1.dp, colors.line, RoundedCornerShape(11.dp))
+            .clip(containerShape)
+            .background(scheme.surfaceContainerLow)
+            .border(1.dp, scheme.outlineVariant, containerShape)
             .padding(2.dp),
     ) {
         listOf(
@@ -243,16 +235,16 @@ fun ViewModeToggle(mode: RomLibrary.ViewMode, onSelect: (RomLibrary.ViewMode) ->
             Box(
                 Modifier
                     .size(32.dp)
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(if (active) colors.red else Color.Transparent)
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .background(if (active) scheme.primary else Color.Transparent)
                     .clickable { onSelect(value) },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = if (value == RomLibrary.ViewMode.GRID) uiContext.getString(R.string.library_grid_view) else uiContext.getString(R.string.library_list_view),
-                    tint = if (active) Color.White else colors.text3,
-                    modifier = Modifier.size(17.dp),
+                    tint = if (active) scheme.onPrimary else scheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
                 )
             }
         }
@@ -269,7 +261,7 @@ fun AlphabetIndexRail(
     showTopIcon: Boolean = true,
 ) {
     if (letters.isEmpty()) return
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val totalItems = letters.size + (if (showTopIcon) 1 else 0)
 
     var hoverChar by remember { mutableStateOf<Char?>(null) }
@@ -324,7 +316,7 @@ fun AlphabetIndexRail(
                     ) {
                         Icon(
                             Icons.Rounded.Folder, null,
-                            tint = if (hoverTop) colors.green else colors.text3,
+                            tint = if (hoverTop) scheme.secondary else scheme.onSurfaceVariant,
                             modifier = Modifier.size(12.dp),
                         )
                     }
@@ -334,10 +326,7 @@ fun AlphabetIndexRail(
                     val highlighted = hovered || (hoverChar == null && !touching && activeLetter == ch)
                     val scale by animateFloatAsState(
                         targetValue = if (hovered) 1.7f else if (highlighted) 1.15f else 1f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessMedium,
-                        ),
+                        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
                         label = "letter_scale",
                     )
                     Box(
@@ -354,7 +343,7 @@ fun AlphabetIndexRail(
                             fontFamily = SeedlessMono,
                             fontSize = 8.5.sp,
                             lineHeight = 11.sp,
-                            color = if (highlighted) colors.green else colors.text3,
+                            color = if (highlighted) scheme.secondary else scheme.onSurfaceVariant,
                             fontWeight = if (highlighted) FontWeight.Bold else FontWeight.SemiBold,
                             textAlign = TextAlign.Center,
                         )
@@ -370,7 +359,7 @@ fun AlphabetIndexRail(
                     .size(96.dp)
                     .shadow(8.dp, CircleShape)
                     .clip(CircleShape)
-                    .background(colors.red),
+                    .background(scheme.primary),
                 contentAlignment = Alignment.Center,
             ) {
                 if (hoverTop) {
@@ -378,10 +367,8 @@ fun AlphabetIndexRail(
                 } else {
                     Text(
                         text = hoverChar.toString(),
-                        color = Color.White,
-                        fontFamily = SpaceGrotesk,
-                        fontSize = 44.sp,
-                        fontWeight = FontWeight.Bold,
+                        color = scheme.onPrimary,
+                        style = MaterialTheme.typography.displayLargeEmphasized.copy(fontSize = 44.sp),
                     )
                 }
             }

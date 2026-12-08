@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -40,46 +41,48 @@ fun SeedlessRailScaffold(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
-    Box(modifier.fillMaxSize().background(colors.bg)) {
+    val scheme = MaterialTheme.colorScheme
+    Box(modifier.fillMaxSize().background(scheme.background)) {
         Row(Modifier.fillMaxSize().systemBarsPadding()) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.width(58.dp).fillMaxHeight().padding(top = 8.dp, bottom = 12.dp),
+                modifier = Modifier.width(58.dp).fillMaxHeight().padding(top = Spacing.s, bottom = Spacing.m),
             ) {
                 Box(
-                    modifier = Modifier.size(36.dp).clip(CircleShape).clickable(onClick = onBack),
+                    modifier = Modifier.size(40.dp).clip(CircleShape)
+                        .background(scheme.surfaceContainerHigh)
+                        .clickable(onClick = onBack),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBack, uiContext.getString(R.string.common_back),
-                        tint = colors.text, modifier = Modifier.size(19.dp),
+                        tint = scheme.onSurface, modifier = Modifier.size(19.dp),
                     )
                 }
                 Box(Modifier.weight(1f))
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.m),
                 ) {
                     RailHint(label = uiContext.getString(R.string.ui_nav)) {
                         Icon(
                             Icons.Filled.SportsEsports, null,
-                            tint = colors.text3, modifier = Modifier.size(15.dp),
+                            tint = scheme.onSurfaceVariant, modifier = Modifier.size(15.dp),
                         )
                     }
                     if (acceptLabel != null) RailHint(button = uiContext.getString(R.string.button_a), label = acceptLabel.uppercase())
                     RailHint(button = uiContext.getString(R.string.button_b), label = uiContext.getString(R.string.common_close_2))
                 }
             }
-            Box(Modifier.width(1.dp).fillMaxHeight().background(colors.line))
+            Box(Modifier.width(1.dp).fillMaxHeight().background(scheme.outlineVariant))
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 if (header != null) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 20.dp, top = 10.dp, bottom = 8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(start = Spacing.l, end = Spacing.xl, top = Spacing.m, bottom = Spacing.s),
                         content = header,
                     )
-                    Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(scheme.outlineVariant))
                 }
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter, content = content)
             }
@@ -93,7 +96,7 @@ private fun RailHint(
     button: String? = null,
     icon: (@Composable () -> Unit)? = null,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -102,24 +105,29 @@ private fun RailHint(
             icon()
         } else if (button != null) {
             Box(
-                modifier = Modifier.size(16.dp).clip(CircleShape).background(colors.surface2),
+                modifier = Modifier.size(16.dp).clip(CircleShape).background(scheme.surfaceContainerHigh),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = button,
-                    color = colors.text3,
-                    fontSize = 8.sp,
-                    lineHeight = 8.sp,
+                    color = scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontFamily = SeedlessMono,
+                        fontSize = 8.sp,
+                        lineHeight = 8.sp,
+                    ),
                     textAlign = TextAlign.Center,
                 )
             }
         }
         Text(
             text = label,
-            color = colors.text3,
-            fontFamily = SeedlessMono,
-            fontSize = 7.5.sp,
-            lineHeight = 9.sp,
+            color = scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontFamily = SeedlessMono,
+                fontSize = 7.5.sp,
+                lineHeight = 9.sp,
+            ),
             textAlign = TextAlign.Center,
         )
     }

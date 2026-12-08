@@ -19,11 +19,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,11 +38,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -54,7 +53,8 @@ fun SeedlessDialog(
     dismissOnClickOutside: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.large
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
@@ -67,10 +67,10 @@ fun SeedlessDialog(
             modifier = modifier
                 .widthIn(max = width)
                 .fillMaxWidth()
-                .shadow(22.dp, RoundedCornerShape(17.dp), ambientColor = colors.shadow, spotColor = colors.shadow)
-                .clip(RoundedCornerShape(17.dp))
-                .background(colors.surface)
-                .border(1.dp, colors.line, RoundedCornerShape(17.dp))
+                .shadow(22.dp, shape, ambientColor = scheme.scrim, spotColor = scheme.scrim)
+                .clip(shape)
+                .background(scheme.surfaceContainerLow)
+                .border(1.dp, scheme.outlineVariant, shape)
                 .verticalScroll(rememberScrollState()),
             content = content,
         )
@@ -87,39 +87,37 @@ fun SeedlessButton(
     enabled: Boolean = true,
     fillWidth: Boolean = false,
 ) {
-    val colors = seedless
-    val content = if (accent.luminance() > 0.45f) colors.text else Color.White
+    val scheme = MaterialTheme.colorScheme
+    val content = if (accent.luminance() > 0.45f) scheme.onSurface else Color.White
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    val shape = RoundedCornerShape(12.dp)
+    val shape = MaterialTheme.shapes.medium
     Row(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .let { if (fillWidth) it.fillMaxWidth() else it }
-            .heightIn(min = 42.dp)
+            .heightIn(min = 48.dp)
             .clip(shape)
             .alpha(if (enabled) 1f else 0.4f)
             .background(accent)
-            .let { if (focused) it.border(2.dp, colors.text, shape) else it }
+            .let { if (focused) it.border(2.dp, scheme.onSurface, shape) else it }
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 enabled = enabled,
                 onClick = onClick,
             )
-            .padding(horizontal = 18.dp, vertical = 10.dp),
+            .padding(horizontal = Spacing.xl, vertical = Spacing.m),
     ) {
         if (icon != null) {
             Icon(icon, null, tint = content, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Spacing.s))
         }
         Text(
             text = text,
             color = content,
-            fontFamily = Manrope,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.labelLargeEmphasized,
         )
     }
 }
@@ -135,42 +133,37 @@ fun SeedlessConfirmDialog(
     icon: ImageVector = Icons.Rounded.WarningAmber,
     destructive: Boolean = true,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     SeedlessDialog(onDismiss = onDismiss, width = 330.dp) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 22.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xl, vertical = Spacing.xl),
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (destructive) colors.red else colors.green,
+                tint = if (destructive) scheme.error else scheme.secondary,
                 modifier = Modifier.size(34.dp),
             )
-            Spacer(Modifier.padding(top = 12.dp))
+            Spacer(Modifier.padding(top = Spacing.m))
             Text(
                 text = title,
-                color = colors.text,
-                fontFamily = SpaceGrotesk,
-                fontSize = 17.sp,
-                lineHeight = 22.sp,
-                fontWeight = FontWeight.Bold,
+                color = scheme.onSurface,
+                style = MaterialTheme.typography.headlineSmallEmphasized,
                 textAlign = TextAlign.Center,
             )
             Text(
                 text = message,
-                color = colors.text3,
-                fontFamily = Manrope,
-                fontSize = 12.5.sp,
-                lineHeight = 17.sp,
+                color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 8.dp, bottom = 20.dp),
+                modifier = Modifier.padding(top = Spacing.s, bottom = Spacing.xl),
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SeedlessButton(cancelLabel, colors.surface2, onDismiss, Modifier.weight(1f), fillWidth = true)
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                SeedlessButton(cancelLabel, scheme.surfaceContainerHigh, onDismiss, Modifier.weight(1f), fillWidth = true)
                 SeedlessButton(
                     text = confirmLabel,
-                    accent = if (destructive) colors.red else colors.green,
+                    accent = if (destructive) scheme.error else scheme.secondary,
                     onClick = onConfirm,
                     modifier = Modifier.weight(1f),
                     fillWidth = true,
@@ -189,17 +182,15 @@ fun SeedlessChoiceDialog(
     onDismiss: () -> Unit,
     descriptions: List<String>? = null,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     SeedlessDialog(onDismiss = onDismiss, width = 360.dp) {
         Text(
             text = title,
-            color = colors.text,
-            fontFamily = SpaceGrotesk,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp),
+            color = scheme.onSurface,
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(start = Spacing.xl, end = Spacing.xl, top = Spacing.xl, bottom = Spacing.m),
         )
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+        Column(Modifier.padding(horizontal = Spacing.m, vertical = Spacing.xs)) {
             options.forEachIndexed { index, label ->
                 SeedlessRow(
                     modifier = Modifier.padding(vertical = 2.dp),
@@ -207,29 +198,29 @@ fun SeedlessChoiceDialog(
                     onClick = { onSelect(index); onDismiss() },
                 ) {
                     Box(
-                        Modifier.size(16.dp).clip(RoundedCornerShape(8.dp))
-                            .border(2.dp, if (index == selectedIndex) colors.green else colors.text3, RoundedCornerShape(8.dp)),
+                        Modifier.size(20.dp).clip(CircleShape)
+                            .border(2.dp, if (index == selectedIndex) scheme.secondary else scheme.outline, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (index == selectedIndex) {
-                            Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(colors.green))
+                            Box(Modifier.size(10.dp).clip(CircleShape).background(scheme.secondary))
                         }
                     }
-                    Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                    Column(Modifier.weight(1f).padding(start = Spacing.m)) {
                         Text(
                             text = label,
-                            color = colors.text,
-                            fontFamily = Manrope,
-                            fontSize = 13.5.sp,
-                            fontWeight = if (index == selectedIndex) FontWeight.SemiBold else FontWeight.Medium,
+                            color = scheme.onSurface,
+                            style = if (index == selectedIndex) {
+                                MaterialTheme.typography.bodyLargeEmphasized
+                            } else {
+                                MaterialTheme.typography.bodyLarge
+                            },
                         )
                         descriptions?.getOrNull(index)?.takeIf { it.isNotBlank() }?.let {
                             Text(
                                 text = it,
-                                color = colors.text3,
-                                fontFamily = Manrope,
-                                fontSize = 11.sp,
-                                lineHeight = 14.sp,
+                                color = scheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall,
                             )
                         }
                     }
