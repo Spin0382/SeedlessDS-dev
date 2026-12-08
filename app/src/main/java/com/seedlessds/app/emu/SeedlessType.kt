@@ -49,5 +49,24 @@ val SeedlessTypography = Typography(
     bodySmall = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.Normal, fontSize = 11.5.sp, lineHeight = 16.sp),
     labelLarge = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, lineHeight = 18.sp),
     labelMedium = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
-    labelSmall = TextStyle(fontFamily = SeedlessMono, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, lineHeight = 14.sp, letterSpacing = 0.8.sp),
-)
+    labelSmall = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 16.sp),
+).let { base ->
+    // Expressive emphasized roles read the same faces one step heavier.
+    base.copy(
+        displayLargeEmphasized = base.displayLarge.copy(fontWeight = FontWeight.ExtraBold),
+        displayMediumEmphasized = base.displayMedium.copy(fontWeight = FontWeight.ExtraBold),
+        displaySmallEmphasized = base.displaySmall.copy(fontWeight = FontWeight.ExtraBold),
+        headlineLargeEmphasized = base.headlineLarge.copy(fontWeight = FontWeight.ExtraBold),
+        headlineMediumEmphasized = base.headlineMedium.copy(fontWeight = FontWeight.Bold),
+        headlineSmallEmphasized = base.headlineSmall.copy(fontWeight = FontWeight.Bold),
+        titleLargeEmphasized = base.titleLarge.copy(fontWeight = FontWeight.Bold),
+        titleMediumEmphasized = base.titleMedium.copy(fontWeight = FontWeight.Bold),
+        titleSmallEmphasized = base.titleSmall.copy(fontWeight = FontWeight.Bold),
+        bodyLargeEmphasized = base.bodyLarge.copy(fontWeight = FontWeight.Medium),
+        bodyMediumEmphasized = base.bodyMedium.copy(fontWeight = FontWeight.Medium),
+        bodySmallEmphasized = base.bodySmall.copy(fontWeight = FontWeight.Medium),
+        labelLargeEmphasized = base.labelLarge.copy(fontWeight = FontWeight.Bold),
+        labelMediumEmphasized = base.labelMedium.copy(fontWeight = FontWeight.Bold),
+        labelSmallEmphasized = base.labelSmall.copy(fontWeight = FontWeight.Bold),
+    )
+}

@@ -3,7 +3,9 @@ package com.seedlessds.app.emu
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -18,9 +20,12 @@ val seedless: SeedlessColors
 val SeedlessShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(15.dp),
-    large = RoundedCornerShape(17.dp),
-    extraLarge = RoundedCornerShape(22.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(28.dp),
+    extraLarge = RoundedCornerShape(32.dp),
+    largeIncreased = RoundedCornerShape(20.dp),
+    extraLargeIncreased = RoundedCornerShape(32.dp),
+    extraExtraLarge = RoundedCornerShape(48.dp),
 )
 
 private fun seedlessColorScheme(c: SeedlessColors): ColorScheme {
@@ -65,8 +70,9 @@ fun SeedlessTheme(
     val colors = if (isDarkTheme) DarkSeedlessColors else LightSeedlessColors
 
     CompositionLocalProvider(LocalSeedlessColors provides colors) {
-        MaterialTheme(
+        MaterialExpressiveTheme(
             colorScheme = seedlessColorScheme(colors),
+            motionScheme = MotionScheme.expressive(),
             typography = SeedlessTypography,
             shapes = SeedlessShapes,
             content = content,

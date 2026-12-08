@@ -12,7 +12,7 @@ val coreDir = (project.findProperty("coreDir") as String?)
 
 android {
     namespace = "com.seedlessds.app"
-    compileSdk = 36
+    compileSdk = 37
     ndkVersion = "25.2.9519653"
 
     defaultConfig {
@@ -129,7 +129,7 @@ dependencies {
     implementation("androidx.annotation:annotation:1.8.2")
     implementation("com.google.android.material:material:1.12.0")
 
-    val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
+    val composeBom = platform("androidx.compose:compose-bom:2026.11.01")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
