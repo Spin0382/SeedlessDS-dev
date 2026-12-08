@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -41,7 +42,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.filled.Star
@@ -62,6 +62,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VideogameAsset
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -111,7 +112,7 @@ fun LibraryScreen(
     onOpenMultiplayer: (String?) -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -177,23 +178,23 @@ fun LibraryScreen(
     var highlighted by remember { mutableStateOf<RomLibrary.RomEntry?>(null) }
     if (foldersDialog) {
         SeedlessDialog(onDismiss = { foldersDialog = false }, width = 390.dp) {
-          Column(Modifier.padding(18.dp)) {
-            Text(uiContext.getString(R.string.library_rom_folders), color = colors.text, fontFamily = SpaceGrotesk, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(10.dp))
+          Column(Modifier.padding(Spacing.l)) {
+            Text(uiContext.getString(R.string.library_rom_folders), color = scheme.onSurface, style = MaterialTheme.typography.headlineSmallEmphasized)
+            Spacer(Modifier.height(Spacing.s))
             if (folders.isEmpty()) {
-                Text(uiContext.getString(R.string.library_no_folders_added_yet), color = colors.text2, fontFamily = Manrope, fontSize = 13.sp)
+                Text(uiContext.getString(R.string.library_no_folders_added_yet), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             } else folders.forEach { f ->
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                    Icon(Icons.Rounded.Folder, null, tint = colors.green, modifier = Modifier.size(18.dp))
-                    Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                        Text(f.name, color = colors.text, fontFamily = Manrope, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                        Text(uiContext.resources.getQuantityString(R.plurals.common_games_2, f.gameCount, f.gameCount) + folderPath(f.uri), color = colors.text3, fontFamily = Manrope, fontSize = 11.sp, maxLines = 1)
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xs)) {
+                    Icon(Icons.Rounded.Folder, null, tint = scheme.secondary, modifier = Modifier.size(20.dp))
+                    Column(Modifier.weight(1f).padding(horizontal = Spacing.m)) {
+                        Text(f.name, color = scheme.onSurface, style = MaterialTheme.typography.titleSmallEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(uiContext.resources.getQuantityString(R.plurals.common_games_2, f.gameCount, f.gameCount) + folderPath(f.uri), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    SeedlessButton(uiContext.getString(R.string.library_remove), colors.red, onClick = { removeFolder = f })
+                    SeedlessButton(uiContext.getString(R.string.library_remove), scheme.error, onClick = { removeFolder = f })
                 }
             }
-            Spacer(Modifier.height(10.dp))
-            SeedlessButton(uiContext.getString(R.string.common_close), colors.surface3, onClick = { foldersDialog = false }, fillWidth = true)
+            Spacer(Modifier.height(Spacing.s))
+            SeedlessButton(uiContext.getString(R.string.common_close), scheme.surfaceContainerHighest, onClick = { foldersDialog = false }, fillWidth = true)
           }
         }
     }
@@ -299,37 +300,37 @@ fun LibraryScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)),
-        containerColor = colors.bg,
+        containerColor = scheme.background,
         topBar = {
             val compactHeader = LocalConfiguration.current.screenWidthDp < 600
             val headerActions: @Composable () -> Unit = {
                 MultiplayerHeaderButton { onOpenMultiplayer(null) }
-                if (!compactHeader) Spacer(Modifier.width(4.dp))
+                if (!compactHeader) Spacer(Modifier.width(Spacing.xs))
                 SeedlessHeaderAction(Icons.Rounded.Search, uiContext.getString(R.string.library_search), { searchOpen = true })
                 ProfileChip(profile) { profileDialog = true }
-                if (!compactHeader) Spacer(Modifier.width(4.dp))
+                if (!compactHeader) Spacer(Modifier.width(Spacing.xs))
                 ViewModeToggle(viewMode) {
                     viewMode = it
                     RomLibrary.setViewMode(ctx, it)
                 }
-                if (!compactHeader) Spacer(Modifier.width(4.dp))
+                if (!compactHeader) Spacer(Modifier.width(Spacing.xs))
                 SeedlessHeaderAction(Icons.Rounded.VideogameAsset, uiContext.getString(R.string.library_open_rom), onOpenSingle)
                 SeedlessHeaderAction(Icons.Rounded.CreateNewFolder, uiContext.getString(R.string.library_add_folder), onAddFolder)
                 SeedlessHeaderAction(Icons.Rounded.FolderDelete, uiContext.getString(R.string.library_remove_folder), { foldersDialog = true })
                 SeedlessHeaderAction(Icons.Rounded.Settings, uiContext.getString(R.string.common_settings), onGlobalSettings)
             }
-            Column(Modifier.background(colors.bg).statusBarsPadding()) {
+            Column(Modifier.background(scheme.background).statusBarsPadding()) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+                        .padding(start = Spacing.l, end = Spacing.s, top = Spacing.xs, bottom = Spacing.xs),
                 ) {
                     val folder = openFolder
                     if (searchOpen) {
                         val searchFocus = remember { FocusRequester() }
                         Box(
-                            Modifier.size(38.dp).clip(CircleShape).clickable {
+                            Modifier.size(48.dp).clip(CircleShape).clickable {
                                 searchOpen = false
                                 query = ""
                             },
@@ -337,7 +338,7 @@ fun LibraryScreen(
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Rounded.ArrowBack, uiContext.getString(R.string.library_close_search),
-                                tint = colors.text, modifier = Modifier.size(19.dp),
+                                tint = scheme.onSurface, modifier = Modifier.size(20.dp),
                             )
                         }
                         val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
@@ -351,20 +352,15 @@ fun LibraryScreen(
                             keyboardActions = androidx.compose.foundation.text.KeyboardActions(
                                 onSearch = { focusManager.clearFocus() },
                             ),
-                            textStyle = androidx.compose.ui.text.TextStyle(
-                                color = colors.text,
-                                fontFamily = Manrope,
-                                fontSize = 16.sp,
-                            ),
-                            cursorBrush = androidx.compose.ui.graphics.SolidColor(colors.red),
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface),
+                            cursorBrush = androidx.compose.ui.graphics.SolidColor(scheme.primary),
                             decorationBox = { field ->
                                 Box {
                                     if (query.isEmpty()) {
                                         Text(
                                             text = uiContext.getString(R.string.library_search_games),
-                                            color = colors.text3,
-                                            fontFamily = Manrope,
-                                            fontSize = 16.sp,
+                                            color = scheme.onSurfaceVariant,
+                                            style = MaterialTheme.typography.bodyLarge,
                                         )
                                     }
                                     field()
@@ -372,7 +368,8 @@ fun LibraryScreen(
                             },
                             modifier = Modifier
                                 .weight(1f)
-                                .padding(horizontal = 8.dp)
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = Spacing.s)
                                 .focusRequester(searchFocus),
                         )
                         androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -380,40 +377,37 @@ fun LibraryScreen(
                         }
                         if (query.isNotEmpty()) {
                             Box(
-                                Modifier.size(38.dp).clip(CircleShape).clickable { query = "" },
+                                Modifier.size(48.dp).clip(CircleShape).clickable { query = "" },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
                                     Icons.Rounded.Close, uiContext.getString(R.string.common_clear),
-                                    tint = colors.text2, modifier = Modifier.size(18.dp),
+                                    tint = scheme.onSurfaceVariant, modifier = Modifier.size(20.dp),
                                 )
                             }
                         }
                     } else if (folder != null) {
                         Box(
-                            Modifier.size(38.dp).clip(CircleShape).clickable { openFolder = null },
+                            Modifier.size(48.dp).clip(CircleShape).clickable { openFolder = null },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Rounded.ArrowBack, uiContext.getString(R.string.common_back),
-                                tint = colors.text, modifier = Modifier.size(19.dp),
+                                tint = scheme.onSurface, modifier = Modifier.size(20.dp),
                             )
                         }
-                        Column(Modifier.weight(1f).padding(start = 6.dp)) {
+                        Column(Modifier.weight(1f).padding(start = Spacing.s)) {
                             Text(
                                 text = folder.name,
-                                color = colors.text,
-                                fontFamily = SpaceGrotesk,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
+                                color = scheme.onSurface,
+                                style = MaterialTheme.typography.headlineSmallEmphasized,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 text = uiContext.resources.getQuantityString(R.plurals.common_games, games.size, games.size),
-                                color = colors.text3,
-                                fontFamily = SeedlessMono,
-                                fontSize = 9.sp,
+                                color = scheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono, fontSize = 9.sp),
                             )
                         }
                     } else {
@@ -426,16 +420,16 @@ fun LibraryScreen(
                 }
                 if (!searchOpen && compactHeader) {
                     FlowRow(
-                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(start = Spacing.l, end = Spacing.s),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
                     ) { headerActions() }
                 }
                 TextButton(
                     onClick = onBootFirmware,
-                    modifier = Modifier.align(Alignment.End).padding(end = 12.dp),
+                    modifier = Modifier.align(Alignment.End).padding(end = Spacing.m),
                 ) {
-                    Text(uiContext.getString(R.string.firmware_boot), color = colors.text2, fontFamily = Manrope)
+                    Text(uiContext.getString(R.string.firmware_boot), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
                 }
                 if (!searchOpen) MultiplayerNearbyWatch()
                 LibraryFilterRow(
@@ -445,16 +439,16 @@ fun LibraryScreen(
                         openFolder = null
                         RomLibrary.setFilter(ctx, it)
                     },
-                    modifier = Modifier.padding(bottom = 8.dp),
+                    modifier = Modifier.padding(bottom = Spacing.s),
                     trailing = { if (!searchOpen && openFolder == null) MultiplayerInvitePill { onOpenMultiplayer(it) } },
                 )
-                Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(scheme.outlineVariant))
             }
         },
         bottomBar = {
             GamepadHintsFooter(
-                modifier = Modifier.background(colors.bg).navigationBarsPadding(),
-                hintSpacing = if (LocalConfiguration.current.screenWidthDp < 600) 6.dp else 18.dp,
+                modifier = Modifier.background(scheme.background).navigationBarsPadding(),
+                hintSpacing = if (LocalConfiguration.current.screenWidthDp < 600) Spacing.s else Spacing.l,
                 wrapHints = LocalConfiguration.current.screenWidthDp < 600,
                 hints = listOf(
                     GamepadHint(null, uiContext.getString(R.string.common_navigate)),
@@ -494,10 +488,10 @@ fun LibraryScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxSize()
-                    .verticalScrollbar(gridState, colors.green.copy(alpha = 0.4f)),
-                contentPadding = PaddingValues(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(11.dp),
-                verticalArrangement = Arrangement.spacedBy(if (viewMode == RomLibrary.ViewMode.GRID) 11.dp else 6.dp),
+                    .verticalScrollbar(gridState, scheme.secondary),
+                contentPadding = PaddingValues(Spacing.l),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+                verticalArrangement = Arrangement.spacedBy(if (viewMode == RomLibrary.ViewMode.GRID) Spacing.m else Spacing.s),
             ) {
                 if (showFolders) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
@@ -505,8 +499,8 @@ fun LibraryScreen(
                     }
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(9.dp),
-                            contentPadding = PaddingValues(bottom = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                            contentPadding = PaddingValues(bottom = Spacing.xs),
                         ) {
                             items(folders, key = { "f_" + it.uri }) { folder ->
                                 VirtualFolderChip(folder, active = false, onLongClick = { removeFolder = folder }) { openFolder = folder }
@@ -518,17 +512,15 @@ fun LibraryScreen(
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Text(
                             text = uiContext.getString(R.string.library_continue_playing),
-                            color = colors.text,
-                            fontFamily = SpaceGrotesk,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(top = 6.dp, bottom = 10.dp),
+                            color = scheme.onSurface,
+                            style = MaterialTheme.typography.headlineSmallEmphasized,
+                            modifier = Modifier.padding(top = Spacing.s, bottom = Spacing.m),
                         )
                     }
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            contentPadding = PaddingValues(bottom = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+                            contentPadding = PaddingValues(bottom = Spacing.xs),
                         ) {
                             items(recent, key = { "r_" + it.uri }) { entry ->
                                 RecentCard(
@@ -544,17 +536,15 @@ fun LibraryScreen(
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = Spacing.m, bottom = Spacing.s),
                     ) {
                         Text(
                             text = sectionTitle(uiContext, filter, openFolder),
-                            color = colors.text,
-                            fontFamily = SpaceGrotesk,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            color = scheme.onSurface,
+                            style = MaterialTheme.typography.headlineSmallEmphasized,
                         )
-                        Spacer(Modifier.width(12.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.weight(1f)) {
+                        Spacer(Modifier.width(Spacing.m))
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), modifier = Modifier.weight(1f)) {
                             RomLibrary.Sorting.entries.forEach { mode ->
                                 SortChip(sortLabel(uiContext, mode), sorting == mode, descending) {
                                     descending = if (sorting == mode) !descending else false
@@ -570,9 +560,8 @@ fun LibraryScreen(
                         }
                         Text(
                             text = status,
-                            color = colors.text3,
-                            fontFamily = SeedlessMono,
-                            fontSize = 10.5.sp,
+                            color = scheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
                             maxLines = 1,
                         )
                     }
@@ -600,13 +589,11 @@ fun LibraryScreen(
                 }
                 if (games.isEmpty() && !browsing) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        Box(Modifier.fillMaxWidth().padding(32.dp), Alignment.Center) {
+                        Box(Modifier.fillMaxWidth().padding(Spacing.xxl), Alignment.Center) {
                             Text(
                                 text = emptyMessage(uiContext, filter),
-                                color = colors.text3,
-                                fontFamily = Manrope,
-                                fontSize = 13.sp,
-                                lineHeight = 18.sp,
+                                color = scheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium,
                                 textAlign = TextAlign.Center,
                             )
                         }
@@ -627,7 +614,7 @@ fun LibraryScreen(
                     onLetter = { letter ->
                         alphabetIndex[letter]?.let { scope.launch { gridState.scrollToItem(headerItems + it) } }
                     },
-                    modifier = Modifier.padding(end = 4.dp),
+                    modifier = Modifier.padding(end = Spacing.xs),
                 )
             }
         }
@@ -670,28 +657,28 @@ private fun emptyMessage(uiContext: android.content.Context, filter: RomLibrary.
 
 @Composable
 private fun ProfileChip(profile: String, onClick: () -> Unit) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
+    val shape = MaterialTheme.shapes.medium
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(colors.surface2)
-            .let { if (focused) it.border(2.dp, colors.red, RoundedCornerShape(20.dp)) else it }
+            .heightIn(min = 48.dp)
+            .clip(shape)
+            .background(scheme.surfaceContainerHigh)
+            .let { if (focused) it.border(2.dp, scheme.primary, shape) else it }
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(horizontal = 11.dp, vertical = 7.dp),
+            .padding(horizontal = Spacing.m, vertical = Spacing.s),
     ) {
-        Icon(Icons.Rounded.Person, null, tint = colors.green, modifier = Modifier.size(15.dp))
+        Icon(Icons.Rounded.Person, null, tint = scheme.secondary, modifier = Modifier.size(18.dp))
         Text(
             text = profile,
-            color = colors.text2,
-            fontFamily = SeedlessMono,
-            fontSize = 10.5.sp,
-            fontWeight = FontWeight.SemiBold,
+            color = scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmallEmphasized.copy(fontFamily = SeedlessMono),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 6.dp),
+            modifier = Modifier.padding(start = Spacing.s),
         )
     }
 }
@@ -734,21 +721,18 @@ private fun RecentCard(
     onHighlight: () -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val ctx = LocalContext.current
     val art = rememberGameArt(entry)
     val platform = art.platform ?: RomLibrary.Platform.DS
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val pressed by interactionSource.collectIsPressedAsState()
-    val shape = RoundedCornerShape(8.dp)
+    val shape = MaterialTheme.shapes.extraSmall
     LaunchedEffect(focused) { if (focused) onHighlight() }
     val pressScale by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (pressed) 0.95f else 1f,
-        animationSpec = androidx.compose.animation.core.spring(
-            dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy,
-            stiffness = 4000f,
-        ),
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "press",
     )
 
@@ -769,30 +753,27 @@ private fun RecentCard(
                 .aspectRatio(DsBoxArtAspectRatio)
                 .shadow(6.dp, shape)
                 .clip(shape)
-                .let { if (focused) it.border(3.dp, colors.red, shape) else it },
+                .let { if (focused) it.border(3.dp, scheme.primary, shape) else it },
         ) {
             GameArt(entry.title, art.icon, Modifier.fillMaxSize(),
                 coverUrl = art.coverUrl, raIconUrl = art.raIconUrl, loading = art.resolving)
             PlatformBadge(
                 text = RomLibrary.platformLabel(uiContext, platform),
-                modifier = Modifier.align(Alignment.TopStart).padding(start = 6.dp, top = 6.dp),
+                modifier = Modifier.align(Alignment.TopStart).padding(start = Spacing.s, top = Spacing.s),
             )
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
                     .background(
-                        Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f)))
+                        Brush.verticalGradient(listOf(Color.Transparent, scheme.scrim))
                     )
-                    .padding(start = 8.dp, end = 32.dp, top = 9.dp, bottom = 7.dp),
+                    .padding(start = Spacing.s, end = Spacing.xxl, top = Spacing.s, bottom = Spacing.s),
             ) {
                 Text(
                     text = entry.title,
-                    color = Color.White,
-                    fontFamily = Manrope,
-                    fontSize = 10.5.sp,
-                    lineHeight = 12.sp,
-                    fontWeight = FontWeight.Bold,
+                    color = scheme.onPrimary,
+                    style = MaterialTheme.typography.labelMediumEmphasized,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -800,14 +781,14 @@ private fun RecentCard(
             Box(
                 Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 6.dp, bottom = 7.dp)
-                    .size(22.dp)
+                    .padding(end = Spacing.s, bottom = Spacing.s)
+                    .size(24.dp)
                     .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.4f))
-                    .border(1.dp, Color.White.copy(alpha = 0.25f), CircleShape),
+                    .background(scheme.scrim)
+                    .border(1.dp, scheme.onPrimary, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(12.dp))
+                Icon(Icons.Rounded.PlayArrow, null, tint = scheme.onPrimary, modifier = Modifier.size(14.dp))
             }
         }
     }
@@ -821,14 +802,16 @@ internal fun PlatformBadge(
 ) {
     Text(
         text = text,
-        color = Color.White,
-        fontFamily = SeedlessMono,
-        fontSize = fontSize,
-        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onPrimary,
+        style = MaterialTheme.typography.labelSmall.copy(
+            fontFamily = SeedlessMono,
+            fontSize = fontSize,
+            fontWeight = FontWeight.SemiBold,
+        ),
         modifier = modifier
-            .clip(RoundedCornerShape(4.dp))
-            .background(Color.Black.copy(alpha = 0.4f))
-            .padding(horizontal = 5.dp, vertical = 2.dp),
+            .clip(MaterialTheme.shapes.extraSmall)
+            .background(MaterialTheme.colorScheme.scrim)
+            .padding(horizontal = Spacing.xs, vertical = 2.dp),
     )
 }
 
@@ -841,7 +824,7 @@ private fun GameCard(
     onHighlight: () -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val ctx = LocalContext.current
     val art = rememberGameArt(entry)
     val platform = art.platform ?: RomLibrary.Platform.DS
@@ -849,14 +832,11 @@ private fun GameCard(
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val pressed by interactionSource.collectIsPressedAsState()
-    val shape = RoundedCornerShape(7.dp)
+    val shape = MaterialTheme.shapes.extraSmall
     LaunchedEffect(focused) { if (focused) onHighlight() }
     val pressScale by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (pressed) 0.93f else 1f,
-        animationSpec = androidx.compose.animation.core.spring(
-            dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy,
-            stiffness = 4000f,
-        ),
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "press",
     )
 
@@ -865,9 +845,9 @@ private fun GameCard(
             .scale(pressScale)
             .fillMaxWidth()
             .aspectRatio(DsBoxArtAspectRatio)
-            .shadow(5.dp, shape, ambientColor = colors.shadow, spotColor = colors.shadow)
+            .shadow(5.dp, shape, ambientColor = scheme.scrim, spotColor = scheme.scrim)
             .clip(shape)
-            .let { if (focused) it.border(3.dp, colors.red, shape) else it }
+            .let { if (focused) it.border(3.dp, scheme.primary, shape) else it }
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -886,18 +866,15 @@ private fun GameCard(
                         .fillMaxWidth()
                         .background(
                             Brush.verticalGradient(
-                                listOf(Color.Transparent, Color.Black.copy(alpha = 0.82f))
+                                listOf(Color.Transparent, scheme.scrim)
                             )
                         )
-                        .padding(start = 8.dp, end = 8.dp, top = 22.dp, bottom = 7.dp),
+                        .padding(start = Spacing.s, end = Spacing.s, top = Spacing.xl, bottom = Spacing.s),
                 ) {
                     Text(
                         text = entry.title,
-                        color = Color.White,
-                        fontFamily = Manrope,
-                        fontSize = 11.sp,
-                        lineHeight = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        color = scheme.onPrimary,
+                        style = MaterialTheme.typography.labelMediumEmphasized,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -906,20 +883,20 @@ private fun GameCard(
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.align(Alignment.TopStart).padding(7.dp),
+            modifier = Modifier.align(Alignment.TopStart).padding(Spacing.s),
         ) {
             PlatformBadge(RomLibrary.platformLabel(uiContext, platform))
             if (hasRa) {
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(Spacing.xs))
                 Box(
                     Modifier
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(Color.Black.copy(alpha = 0.35f))
-                        .padding(horizontal = 4.dp, vertical = 2.dp),
+                        .clip(MaterialTheme.shapes.extraSmall)
+                        .background(scheme.scrim)
+                        .padding(horizontal = Spacing.xs, vertical = 2.dp),
                 ) {
                     Icon(
                         Icons.Rounded.EmojiEvents, null,
-                        tint = SeedlessColors.gold, modifier = Modifier.size(10.dp),
+                        tint = scheme.tertiary, modifier = Modifier.size(12.dp),
                     )
                 }
             }
@@ -929,7 +906,7 @@ private fun GameCard(
                 imageVector = Icons.Filled.Star,
                 contentDescription = null,
                 tint = FavoriteStar,
-                modifier = Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 7.dp).size(13.dp),
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = Spacing.s, end = Spacing.s).size(16.dp),
             )
         }
     }
@@ -945,7 +922,7 @@ private fun GameListRow(
     onHighlight: () -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val ctx = LocalContext.current
     val art = rememberGameArt(entry)
     val platform = art.platform ?: RomLibrary.Platform.DS
@@ -953,18 +930,19 @@ private fun GameListRow(
     val hasRa = remember(entry.uri) { RomLibrary.hasAchievements(ctx, entry) }
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    val shape = RoundedCornerShape(12.dp)
+    val shape = MaterialTheme.shapes.small
     LaunchedEffect(focused) { if (focused) onHighlight() }
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 64.dp)
             .clip(shape)
-            .background(colors.surface)
+            .background(if (focused) scheme.surfaceContainerHigh else scheme.surfaceContainerLow)
             .border(
                 width = if (focused) 2.dp else 1.dp,
-                color = if (focused) colors.red else colors.line,
+                color = if (focused) scheme.primary else scheme.outlineVariant,
                 shape = shape,
             )
             .combinedClickable(
@@ -973,55 +951,51 @@ private fun GameListRow(
                 onClick = onPlay,
                 onLongClick = onMenu,
             )
-            .padding(10.dp),
+            .padding(horizontal = Spacing.m, vertical = Spacing.s),
     ) {
-        Box(Modifier.width(48.dp).aspectRatio(DsBoxArtAspectRatio).clip(RoundedCornerShape(7.dp))) {
+        Box(Modifier.width(48.dp).aspectRatio(DsBoxArtAspectRatio).clip(MaterialTheme.shapes.extraSmall)) {
             GameArt(entry.title, art.icon, Modifier.fillMaxSize(),
                 coverUrl = art.coverUrl, raIconUrl = art.raIconUrl, loading = art.resolving)
         }
-        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+        Column(Modifier.weight(1f).padding(start = Spacing.m)) {
             Text(
                 text = entry.title,
-                color = colors.text,
-                fontFamily = Manrope,
-                fontSize = 13.5.sp,
-                fontWeight = FontWeight.SemiBold,
+                color = scheme.onSurface,
+                style = MaterialTheme.typography.titleSmallEmphasized,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = RomLibrary.platformLabel(uiContext, platform),
-                    color = colors.text3,
-                    fontFamily = SeedlessMono,
-                    fontSize = 9.sp,
+                    color = scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
                 )
                 if (hasRa) {
                     Icon(
                         Icons.Rounded.EmojiEvents, null,
-                        tint = SeedlessColors.gold,
-                        modifier = Modifier.padding(start = 7.dp).size(11.dp),
+                        tint = scheme.tertiary,
+                        modifier = Modifier.padding(start = Spacing.s).size(12.dp),
                     )
                 }
                 if (stats.playTimeMs >= 60_000L) {
                     Text(
                         text = uiContext.getString(R.string.detail_suffix, RomLibrary.formatPlayTime(uiContext, stats.playTimeMs)),
-                        color = colors.text3,
-                        fontFamily = SeedlessMono,
-                        fontSize = 9.sp,
+                        color = scheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
                     )
                 }
             }
         }
         Box(
-            Modifier.size(34.dp).clip(CircleShape).clickable(onClick = onFavorite),
+            Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onFavorite),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = if (favorite) Icons.Filled.Star else Icons.Filled.StarBorder,
                 contentDescription = uiContext.getString(R.string.common_favorite),
-                tint = if (favorite) FavoriteStar else colors.text3,
-                modifier = Modifier.size(17.dp),
+                tint = if (favorite) FavoriteStar else scheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
             )
         }
     }
@@ -1038,7 +1012,7 @@ private fun GameDetailDialog(
     onToggleFavorite: () -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val ctx = LocalContext.current
     val art = rememberGameArt(entry)
     val platform = art.platform ?: RomLibrary.Platform.DS
@@ -1048,22 +1022,20 @@ private fun GameDetailDialog(
     SeedlessDialog(onDismiss = onDismiss, width = 340.dp) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 14.dp, top = 20.dp, bottom = 14.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = Spacing.xl, end = Spacing.m, top = Spacing.xl, bottom = Spacing.m),
         ) {
             Box(
-                Modifier.width(44.dp).aspectRatio(DsBoxArtAspectRatio).clip(RoundedCornerShape(7.dp)),
+                Modifier.width(44.dp).aspectRatio(DsBoxArtAspectRatio).clip(MaterialTheme.shapes.extraSmall),
                 contentAlignment = Alignment.Center,
             ) {
                 GameArt(entry.title, art.icon, Modifier.fillMaxSize(),
                     coverUrl = art.coverUrl, raIconUrl = art.raIconUrl, loading = art.resolving)
             }
-            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Column(Modifier.weight(1f).padding(start = Spacing.m)) {
                 Text(
                     text = entry.title,
-                    color = colors.text,
-                    fontFamily = SpaceGrotesk,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.onSurface,
+                    style = MaterialTheme.typography.titleLargeEmphasized,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1072,16 +1044,15 @@ private fun GameDetailDialog(
                         append(uiContext.getString(R.string.library_platform_profile, RomLibrary.platformLabel(uiContext, platform), profile))
                         if (stats.playTimeMs >= 60_000L) append(uiContext.getString(R.string.detail_suffix, RomLibrary.formatPlayTime(uiContext, stats.playTimeMs)))
                     },
-                    color = colors.text3,
-                    fontFamily = SeedlessMono,
-                    fontSize = 9.sp,
+                    color = scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 2.dp),
+                    modifier = Modifier.padding(top = Spacing.xs),
                 )
             }
             Box(
-                Modifier.size(38.dp).clip(CircleShape).clickable {
+                Modifier.size(48.dp).clip(CircleShape).clickable {
                     onToggleFavorite(); isFavorite = !isFavorite
                 },
                 contentAlignment = Alignment.Center,
@@ -1089,23 +1060,22 @@ private fun GameDetailDialog(
                 Icon(
                     imageVector = if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
                     contentDescription = uiContext.getString(R.string.common_favorite),
-                    tint = if (isFavorite) FavoriteStar else colors.text3,
-                    modifier = Modifier.size(19.dp),
+                    tint = if (isFavorite) FavoriteStar else scheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
                 )
             }
         }
         SeedlessRowSeparator()
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Column(Modifier.padding(horizontal = Spacing.m, vertical = Spacing.s)) {
             DetailAction(
                 icon = Icons.Rounded.PlayArrow,
-                tint = colors.green,
+                primary = true,
                 title = uiContext.getString(R.string.library_start_game),
                 desc = uiContext.getString(R.string.library_start_a_new_game_from_the_beginning),
                 onClick = onPlayNew,
             )
             if (platform == RomLibrary.Platform.DS) DetailAction(
                 icon = Icons.Rounded.PlayArrow,
-                tint = colors.text2,
                 title = uiContext.getString(R.string.phantom_title),
                 desc = uiContext.getString(R.string.phantom_action_description),
                 onClick = {
@@ -1116,14 +1086,12 @@ private fun GameDetailDialog(
             )
             DetailAction(
                 icon = Icons.Rounded.Tune,
-                tint = colors.text2,
                 title = uiContext.getString(R.string.common_game_settings),
                 desc = uiContext.getString(R.string.library_config_for_this_game_only),
                 onClick = onSettings,
             )
             DetailAction(
                 icon = Icons.Rounded.AddToHomeScreen,
-                tint = colors.text2,
                 title = uiContext.getString(R.string.library_create_shortcut),
                 desc = uiContext.getString(R.string.library_add_this_game_to_the_home_screen),
                 onClick = { RomLibrary.createShortcut(ctx, entry); onDismiss() },
@@ -1135,34 +1103,36 @@ private fun GameDetailDialog(
 @Composable
 private fun DetailAction(
     icon: ImageVector,
-    tint: Color,
+    primary: Boolean = false,
     title: String,
     desc: String,
     onClick: () -> Unit,
 ) {
-    val colors = seedless
-    SeedlessRow(minHeight = 54.dp, onClick = onClick, modifier = Modifier.padding(vertical = 3.dp)) {
+    val scheme = MaterialTheme.colorScheme
+    SeedlessRow(minHeight = 56.dp, onClick = onClick, modifier = Modifier.padding(vertical = Spacing.xs)) {
         Box(
             Modifier
-                .size(38.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(tint.copy(alpha = 0.16f)),
+                .size(40.dp)
+                .clip(MaterialTheme.shapes.small)
+                .background(if (primary) scheme.primaryContainer else scheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center,
-        ) { Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp)) }
-        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+        ) {
+            Icon(
+                icon, null,
+                tint = if (primary) scheme.primary else scheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        Column(Modifier.weight(1f).padding(start = Spacing.m)) {
             Text(
                 text = title,
-                color = colors.text,
-                fontFamily = Manrope,
-                fontSize = 13.5.sp,
-                fontWeight = FontWeight.SemiBold,
+                color = scheme.onSurface,
+                style = if (primary) MaterialTheme.typography.titleSmallEmphasized else MaterialTheme.typography.titleSmall,
             )
             Text(
                 text = desc,
-                color = colors.text3,
-                fontFamily = Manrope,
-                fontSize = 11.5.sp,
-                lineHeight = 14.sp,
+                color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
             )
         }
     }
@@ -1171,7 +1141,7 @@ private fun DetailAction(
 @Composable
 private fun ProfilesDialog(onDismiss: () -> Unit, onChanged: () -> Unit) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val ctx = LocalContext.current
     var tick by remember { mutableIntStateOf(0) }
     val profiles = remember(tick) { Profiles.list(ctx) }
@@ -1191,83 +1161,78 @@ private fun ProfilesDialog(onDismiss: () -> Unit, onChanged: () -> Unit) {
     SeedlessDialog(onDismiss = onDismiss, width = 340.dp) {
         Text(
             text = uiContext.getString(R.string.library_user_profile),
-            color = colors.text,
-            fontFamily = SpaceGrotesk,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp),
+            color = scheme.onSurface,
+            style = MaterialTheme.typography.headlineSmallEmphasized,
+            modifier = Modifier.padding(start = Spacing.xl, end = Spacing.xl, top = Spacing.xl, bottom = Spacing.m),
         )
-        Column(Modifier.padding(horizontal = 12.dp)) {
+        Column(Modifier.padding(horizontal = Spacing.m)) {
             profiles.forEach { name ->
                 SeedlessRow(
-                    modifier = Modifier.padding(vertical = 2.dp),
+                    modifier = Modifier.padding(vertical = Spacing.xs),
                     selected = name == current,
                     onClick = { Profiles.switch(ctx, name); tick++; onChanged() },
                 ) {
                     Box(
-                        Modifier.size(16.dp).clip(CircleShape)
-                            .border(2.dp, if (name == current) colors.green else colors.text3, CircleShape),
+                        Modifier.size(20.dp).clip(CircleShape)
+                            .border(2.dp, if (name == current) scheme.secondary else scheme.outline, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (name == current) {
-                            Box(Modifier.size(8.dp).clip(CircleShape).background(colors.green))
+                            Box(Modifier.size(10.dp).clip(CircleShape).background(scheme.secondary))
                         }
                     }
                     Text(
                         text = if (name == Profiles.DEFAULT) uiContext.getString(R.string.profile_default) else name,
-                        color = if (name == current) colors.text else colors.text2,
-                        fontFamily = Manrope,
-                        fontSize = 13.5.sp,
-                        fontWeight = if (name == current) FontWeight.SemiBold else FontWeight.Medium,
+                        color = if (name == current) scheme.onSurface else scheme.onSurfaceVariant,
+                        style = if (name == current) MaterialTheme.typography.labelLargeEmphasized else MaterialTheme.typography.labelLarge,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).padding(start = 10.dp),
+                        modifier = Modifier.weight(1f).padding(start = Spacing.m),
                     )
                     if (name != Profiles.DEFAULT) {
                         Box(
-                            Modifier.size(30.dp).clip(CircleShape).clickable { confirmDelete = name },
+                            Modifier.size(48.dp).clip(CircleShape).clickable { confirmDelete = name },
                             contentAlignment = Alignment.Center,
-                        ) { Icon(Icons.Rounded.Delete, uiContext.getString(R.string.common_delete), tint = colors.red, modifier = Modifier.size(17.dp)) }
+                        ) { Icon(Icons.Rounded.Delete, uiContext.getString(R.string.common_delete), tint = scheme.error, modifier = Modifier.size(20.dp)) }
                     }
                 }
             }
             Row(
                 verticalAlignment = Alignment.Top,
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = Spacing.m),
             ) {
                 OutlinedTextField(
                     value = newName,
                     onValueChange = { newName = it },
                     modifier = Modifier.weight(1f),
-                    label = { Text(uiContext.getString(R.string.library_new_profile), fontFamily = Manrope, fontSize = 12.sp) },
+                    label = { Text(uiContext.getString(R.string.library_new_profile)) },
                     singleLine = true,
                     isError = nameError != null,
-                    supportingText = nameError?.let { { Text(it, fontFamily = Manrope, fontSize = 11.sp) } },
-                    shape = RoundedCornerShape(12.dp),
+                    supportingText = nameError?.let { { Text(it, style = MaterialTheme.typography.bodySmall) } },
+                    shape = MaterialTheme.shapes.small,
                     colors = TextFieldDefaults.colors(
-                        focusedContainerColor = colors.surface2,
-                        unfocusedContainerColor = colors.surface2,
-                        errorContainerColor = colors.surface2,
-                        focusedIndicatorColor = colors.green,
-                        unfocusedIndicatorColor = colors.line,
+                        focusedContainerColor = scheme.surfaceContainerHigh,
+                        unfocusedContainerColor = scheme.surfaceContainerHigh,
+                        errorContainerColor = scheme.surfaceContainerHigh,
+                        focusedIndicatorColor = scheme.primary,
+                        unfocusedIndicatorColor = scheme.outlineVariant,
+                        errorIndicatorColor = scheme.error,
                     ),
                 )
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Spacing.s))
                 SeedlessButton(
                     text = uiContext.getString(R.string.library_create),
-                    accent = colors.green,
+                    accent = scheme.primary,
                     enabled = canCreate,
-                    modifier = Modifier.padding(top = 6.dp),
+                    modifier = Modifier.padding(top = Spacing.xs),
                     onClick = { Profiles.create(ctx, trimmed); newName = ""; tick++; onChanged() },
                 )
             }
             Text(
                 text = uiContext.getString(R.string.library_each_profile_keeps_its_own_settings_and_key),
-                color = colors.text3,
-                fontFamily = Manrope,
-                fontSize = 11.sp,
-                lineHeight = 14.sp,
-                modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 16.dp),
+                color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(start = Spacing.xs, top = Spacing.s, bottom = Spacing.l),
             )
         }
     }
@@ -1286,26 +1251,23 @@ private fun ProfilesDialog(onDismiss: () -> Unit, onChanged: () -> Unit) {
 @Composable
 private fun EmptyLibrary(onAddFolder: () -> Unit, onOpenSingle: () -> Unit, modifier: Modifier) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
-    Column(modifier.padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+    val scheme = MaterialTheme.colorScheme
+    Column(modifier.padding(Spacing.xl), Arrangement.Center, Alignment.CenterHorizontally) {
         Text(
             text = uiContext.getString(R.string.library_your_library_is_empty),
-            color = colors.text,
-            fontFamily = SpaceGrotesk,
-            fontSize = 19.sp,
-            fontWeight = FontWeight.Bold,
+            color = scheme.onSurface,
+            style = MaterialTheme.typography.headlineMediumEmphasized,
         )
         Text(
             text = uiContext.getString(R.string.library_add_a_folder_with_nds_roms_or_open_one_directly),
-            color = colors.text3,
-            fontFamily = Manrope,
-            fontSize = 12.5.sp,
+            color = scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp, bottom = 22.dp),
+            modifier = Modifier.padding(top = Spacing.s, bottom = Spacing.xl),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            SeedlessButton(uiContext.getString(R.string.library_add_folder), colors.green, icon = Icons.Rounded.CreateNewFolder, onClick = onAddFolder)
-            SeedlessButton(uiContext.getString(R.string.library_open_rom), colors.surface2, icon = Icons.Rounded.Add, onClick = onOpenSingle)
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            SeedlessButton(uiContext.getString(R.string.library_add_folder), scheme.secondary, icon = Icons.Rounded.CreateNewFolder, onClick = onAddFolder)
+            SeedlessButton(uiContext.getString(R.string.library_open_rom), scheme.surfaceContainerHigh, icon = Icons.Rounded.Add, onClick = onOpenSingle)
         }
     }
 }

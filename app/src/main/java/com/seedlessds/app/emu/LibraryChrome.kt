@@ -28,7 +28,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -47,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,31 +71,32 @@ fun LibraryFilterChip(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
+            .heightIn(min = 40.dp)
             .clip(shape)
-            .background(if (active) scheme.primary else scheme.surfaceContainerLow)
+            .background(if (active) scheme.secondaryContainer else scheme.surfaceContainerLow)
             .let {
                 when {
-                    focused -> it.border(2.dp, scheme.onSurface, shape)
+                    focused -> it.border(2.dp, scheme.primary, shape)
                     active -> it
                     else -> it.border(1.dp, scheme.outlineVariant, shape)
                 }
             }
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+            .selectable(interactionSource = interactionSource, indication = null, selected = active, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = Spacing.m, vertical = Spacing.s),
     ) {
         if (icon != null) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (active) scheme.onPrimary else (iconTint ?: scheme.onSurfaceVariant),
+                tint = if (active) scheme.onSecondaryContainer else (iconTint ?: scheme.onSurfaceVariant),
                 modifier = Modifier.size(16.dp),
             )
             Spacer(Modifier.width(Spacing.xs))
         }
         Text(
             text = label,
-            color = if (active) scheme.onPrimary else scheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelLarge,
+            color = if (active) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
+            style = if (active) MaterialTheme.typography.labelLargeEmphasized else MaterialTheme.typography.labelLarge,
         )
     }
 }
@@ -144,13 +148,14 @@ fun VirtualFolderChip(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
+            .heightIn(min = 48.dp)
             .clip(shape)
             .background(if (active) scheme.secondaryContainer else scheme.surfaceContainerLow)
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = when {
                     focused -> scheme.primary
-                    active -> scheme.secondary.copy(alpha = 0.45f)
+                    active -> scheme.secondary
                     else -> scheme.outlineVariant
                 },
                 shape = shape,
@@ -158,7 +163,7 @@ fun VirtualFolderChip(
             .combinedClickable(interactionSource = interactionSource, indication = null, onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = Spacing.m, vertical = Spacing.s),
     ) {
-        Icon(Icons.Rounded.Folder, null, tint = scheme.secondary, modifier = Modifier.size(20.dp))
+        Icon(Icons.Rounded.Folder, null, tint = if (active) scheme.onSecondaryContainer else scheme.secondary, modifier = Modifier.size(20.dp))
         Column(Modifier.padding(start = Spacing.s)) {
             Text(
                 text = folder.name,
@@ -191,21 +196,22 @@ fun SortChip(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
+            .heightIn(min = 40.dp)
             .clip(shape)
             .background(if (active) scheme.secondaryContainer else Color.Transparent)
             .let { if (focused) it.border(2.dp, scheme.primary, shape) else it }
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+            .selectable(interactionSource = interactionSource, indication = null, selected = active, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = Spacing.s, vertical = Spacing.xs),
     ) {
         Text(
             text = label,
-            color = if (active) scheme.secondary else scheme.onSurfaceVariant,
+            color = if (active) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelMediumEmphasized,
         )
         if (active) {
             Text(
                 text = if (descending) uiContext.getString(R.string.sort_descending_suffix) else uiContext.getString(R.string.sort_ascending_suffix),
-                color = scheme.secondary,
+                color = scheme.onSecondaryContainer,
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontFamily = SeedlessMono,
                     fontWeight = FontWeight.Bold,
@@ -234,17 +240,17 @@ fun ViewModeToggle(mode: RomLibrary.ViewMode, onSelect: (RomLibrary.ViewMode) ->
             val active = value == mode
             Box(
                 Modifier
-                    .size(32.dp)
+                    .size(40.dp)
                     .clip(MaterialTheme.shapes.extraSmall)
-                    .background(if (active) scheme.primary else Color.Transparent)
-                    .clickable { onSelect(value) },
+                    .background(if (active) scheme.secondaryContainer else Color.Transparent)
+                    .selectable(selected = active, role = Role.RadioButton) { onSelect(value) },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = if (value == RomLibrary.ViewMode.GRID) uiContext.getString(R.string.library_grid_view) else uiContext.getString(R.string.library_list_view),
-                    tint = if (active) scheme.onPrimary else scheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp),
+                    tint = if (active) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
                 )
             }
         }
@@ -340,11 +346,12 @@ fun AlphabetIndexRail(
                         Text(
                             text = ch.toString(),
                             modifier = Modifier.scale(scale),
-                            fontFamily = SeedlessMono,
-                            fontSize = 8.5.sp,
-                            lineHeight = 11.sp,
                             color = if (highlighted) scheme.secondary else scheme.onSurfaceVariant,
-                            fontWeight = if (highlighted) FontWeight.Bold else FontWeight.SemiBold,
+                            style = (if (highlighted) MaterialTheme.typography.labelSmallEmphasized else MaterialTheme.typography.labelSmall).copy(
+                                fontFamily = SeedlessMono,
+                                fontSize = 8.5.sp,
+                                lineHeight = 11.sp,
+                            ),
                             textAlign = TextAlign.Center,
                         )
                     }
@@ -363,7 +370,7 @@ fun AlphabetIndexRail(
                 contentAlignment = Alignment.Center,
             ) {
                 if (hoverTop) {
-                    Icon(Icons.Rounded.Folder, null, tint = Color.White, modifier = Modifier.size(48.dp))
+                    Icon(Icons.Rounded.Folder, null, tint = scheme.onPrimary, modifier = Modifier.size(48.dp))
                 } else {
                     Text(
                         text = hoverChar.toString(),
