@@ -89,7 +89,7 @@ class PhantomActivity : ComponentActivity() {
     private fun checkIdle() {
         val emulators = setOf(GameActivity::class.java.name, PhantomPrimaryActivity::class.java.name, PhantomPeerActivity::class.java.name)
         val busy = if (Build.VERSION.SDK_INT >= 23) {
-            activityManager.appTasks.any { it.taskInfo.topActivity?.className in emulators }
+            activityManager.appTasks.any { it.taskInfo?.topActivity?.className in emulators }
         } else {
             @Suppress("DEPRECATION")
             activityManager.getRunningTasks(Int.MAX_VALUE).any { task ->
@@ -218,7 +218,7 @@ class PhantomActivity : ComponentActivity() {
 
     private fun bringToFront(target: Int) {
         activityManager.appTasks.firstOrNull {
-            @Suppress("DEPRECATION") val id = it.taskInfo.id
+            @Suppress("DEPRECATION") val id = it.taskInfo?.id
             id == target
         }?.moveToFront()
     }

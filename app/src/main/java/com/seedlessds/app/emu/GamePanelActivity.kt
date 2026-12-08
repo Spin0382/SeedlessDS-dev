@@ -44,7 +44,7 @@ class GamePanelActivity : Activity() {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
                 !context.packageManager.hasSystemFeature(PackageManager.FEATURE_ACTIVITIES_ON_SECONDARY_DISPLAYS)) return null
             val manager = context.getSystemService(ActivityManager::class.java)
-            val gameTask = manager.appTasks.firstOrNull { it.taskInfo.taskId == context.taskId } ?: return null
+            val gameTask = manager.appTasks.firstOrNull { it.taskInfo?.taskId == context.taskId } ?: return null
             val session = Session(display.displayId, gameTask, content)
             val intent = Intent(context, GamePanelActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
