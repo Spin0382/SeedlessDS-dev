@@ -24,8 +24,8 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -139,22 +139,22 @@ val LocalMultiplayerInteractive = compositionLocalOf { true }
 fun Pressable(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(10.dp),
-    background: Color = seedless.surface,
+    shape: Shape = MaterialTheme.shapes.small,
+    background: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     selected: Boolean = false,
     enabled: Boolean = true,
-    border: Color? = seedless.line,
+    border: Color? = MaterialTheme.colorScheme.outlineVariant,
     dashed: Boolean = false,
     label: String? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val active = enabled && LocalMultiplayerInteractive.current
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val ring = when {
-        focused -> if (background == colors.red) Color.White else colors.red
-        selected -> colors.red
+        focused -> if (background == scheme.primary) scheme.onPrimary else scheme.primary
+        selected -> scheme.primary
         else -> null
     }
     Box(
@@ -164,7 +164,7 @@ fun Pressable(
             .let { base ->
                 when {
                     ring != null -> base.border(if (focused) 3.dp else 2.dp, ring, shape)
-                    border != null -> base.border(1.dp, if (dashed) colors.text3 else border, shape)
+                    border != null -> base.border(1.dp, if (dashed) scheme.outline else border, shape)
                     else -> base
                 }
             }
@@ -175,8 +175,15 @@ fun Pressable(
     )
 }
 
-fun tileColor(colors: SeedlessColors, focused: Boolean, selected: Boolean): Color =
-    colors.text.copy(alpha = if (focused) 0.15f else if (selected) 0.10f else 0.06f)
+@Composable
+fun tileColor(focused: Boolean, selected: Boolean): Color {
+    val scheme = MaterialTheme.colorScheme
+    return when {
+        focused -> scheme.primaryContainer
+        selected -> scheme.surfaceContainerHigh
+        else -> scheme.surfaceContainerLow
+    }
+}
 
 @Composable
 fun MenuTile(
@@ -188,21 +195,21 @@ fun MenuTile(
     label: String? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val active = enabled && LocalMultiplayerInteractive.current
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val shape = RoundedCornerShape(10.dp)
+    val shape = MaterialTheme.shapes.small
     Row(
         modifier = modifier
             .clip(shape)
-            .background(tileColor(colors, focused, selected))
+            .background(tileColor(focused, selected))
             .border(
                 if (focused) 2.dp else 1.dp,
                 when {
-                    focused -> colors.red
-                    selected -> colors.red.copy(alpha = 0.6f)
-                    else -> Color.Transparent
+                    focused -> scheme.primary
+                    selected -> scheme.primary
+                    else -> scheme.outlineVariant
                 },
                 shape,
             )
@@ -210,11 +217,15 @@ fun MenuTile(
             .clickable(interactionSource = interaction, indication = null, enabled = active, onClick = onClick)
             .let { if (label != null) it.semantics { contentDescription = label } else it }
             .alpha(if (dim) 0.6f else 1f)
-            .padding(start = 11.dp, end = 12.dp),
+            .heightIn(min = 48.dp)
+            .padding(start = Spacing.m, end = Spacing.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(3.dp).height(20.dp).clip(RoundedCornerShape(2.dp)).background(if (selected || focused) colors.red else Color.Transparent))
-        Spacer(Modifier.width(10.dp))
+        Box(
+            Modifier.width(3.dp).height(20.dp).clip(MaterialTheme.shapes.extraSmall)
+                .background(if (selected || focused) scheme.primary else Color.Transparent),
+        )
+        Spacer(Modifier.width(Spacing.s))
         content()
     }
 }
@@ -223,25 +234,42 @@ fun MenuTile(
 fun Mono(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = seedless.text3,
-    size: TextUnit = 10.5.sp,
+    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    size: TextUnit = 11.sp,
     spacing: TextUnit = 1.5.sp,
     weight: FontWeight = FontWeight.Medium,
     lines: Int = 1,
 ) {
-    Text(text, modifier, color = color, fontFamily = SeedlessMono, fontSize = size, letterSpacing = spacing, fontWeight = weight,
-        maxLines = lines, overflow = TextOverflow.Ellipsis, lineHeight = size * 1.35f)
+    Text(
+        text, modifier, color = color,
+        style = MaterialTheme.typography.labelSmall.copy(
+            fontFamily = SeedlessMono, fontSize = size, lineHeight = size * 1.35f,
+            letterSpacing = spacing, fontWeight = weight,
+        ),
+        maxLines = lines, overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
-fun TileTitle(text: String, modifier: Modifier = Modifier, color: Color = seedless.text, size: TextUnit = 16.sp, lines: Int = 1) {
-    Text(text, modifier, color = color, fontFamily = SpaceGrotesk, fontWeight = FontWeight.SemiBold, fontSize = size, maxLines = lines,
-        overflow = TextOverflow.Ellipsis)
+fun TileTitle(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onSurface,
+    size: TextUnit = 16.sp,
+    lines: Int = 1,
+) {
+    Text(
+        text, modifier, color = color,
+        style = MaterialTheme.typography.titleLarge.copy(fontSize = size),
+        maxLines = lines, overflow = TextOverflow.Ellipsis,
+    )
 }
 
-fun Modifier.panel(colors: SeedlessColors, radius: Dp = 14.dp): Modifier {
-    val shape = RoundedCornerShape(radius)
-    return clip(shape).background(if (colors.isDark) Color(0xFF1A191F) else colors.surface2).border(1.dp, colors.line, shape)
+@Composable
+fun Modifier.panel(): Modifier {
+    val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.medium
+    return clip(shape).background(scheme.surfaceContainerLow).border(1.dp, scheme.outlineVariant, shape)
 }
 
 @Composable
@@ -250,75 +278,101 @@ fun PillButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    primary: Boolean = true,
     key: String? = null,
-    height: Dp = 40.dp,
+    height: Dp = 48.dp,
     fontSize: TextUnit = 16.sp,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val active = enabled
+    val background = when {
+        !active -> scheme.surfaceContainerHigh
+        primary -> scheme.primary
+        else -> scheme.secondaryContainer
+    }
+    val ink = when {
+        !active -> scheme.onSurfaceVariant
+        primary -> scheme.onPrimary
+        else -> scheme.onSecondaryContainer
+    }
     Pressable(
         onClick = onClick,
         modifier = modifier.height(height),
-        shape = RoundedCornerShape(height / 2),
-        background = if (active) colors.red else colors.surface2,
+        shape = CircleShape,
+        background = background,
         enabled = enabled,
         border = null,
     ) {
         Row(
-            Modifier.align(Alignment.Center).padding(start = if (key != null) 7.dp else 16.dp, end = 16.dp),
+            Modifier.align(Alignment.Center).padding(start = if (key != null) Spacing.xs else Spacing.l, end = Spacing.l),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
-            if (key != null) KeyTag(key, if (active) Color.White else colors.text2)
+            if (key != null) KeyTag(key, ink)
             Text(
                 text,
-                color = if (active) Color.White else colors.text2,
-                fontFamily = SpaceGrotesk,
-                fontWeight = FontWeight.Bold,
-                fontSize = fontSize,
+                color = ink,
+                style = MaterialTheme.typography.titleLargeEmphasized.copy(fontSize = fontSize),
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
 }
 
 @Composable
-fun KeyTag(key: String, ink: Color = Color.White) {
+fun KeyTag(key: String, ink: Color = MaterialTheme.colorScheme.onPrimary) {
     val wide = key.length > 1
     Box(
         Modifier
             .height(if (wide) 24.dp else 22.dp)
             .sizeIn(minWidth = 22.dp)
-            .clip(if (wide) RoundedCornerShape(12.dp) else CircleShape)
+            .clip(if (wide) MaterialTheme.shapes.extraSmall else CircleShape)
+            // On-color chip inside a filled pill: the alpha is the tonal step on that fill.
             .background(ink.copy(alpha = 0.2f))
             .padding(horizontal = if (wide) 7.dp else 0.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(key, color = ink, fontFamily = SeedlessMono, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+        Text(
+            key, color = ink,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontFamily = SeedlessMono, fontSize = 10.sp, fontWeight = FontWeight.Medium,
+            ),
+        )
     }
 }
 
 @Composable
-fun KeyCap(key: String, color: Color = seedless.text3) {
+fun KeyCap(key: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     val wide = key.length > 1
     Box(
         Modifier
             .height(20.dp)
             .sizeIn(minWidth = 20.dp)
-            .border(1.5.dp, color, if (wide) RoundedCornerShape(10.dp) else CircleShape)
+            .border(1.5.dp, color, if (wide) MaterialTheme.shapes.extraSmall else CircleShape)
             .padding(horizontal = if (wide) 6.dp else 0.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(key, color = color, fontFamily = SeedlessMono, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+        Text(
+            key, color = color,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontFamily = SeedlessMono, fontSize = 10.sp, fontWeight = FontWeight.Medium,
+            ),
+        )
     }
 }
 
 @Composable
 fun Hint(key: String, text: String) {
-    val colors = seedless
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         KeyCap(key)
-        Text(text, color = colors.text3, fontFamily = SeedlessMono, fontSize = 12.sp, maxLines = 1)
+        Text(
+            text,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMedium.copy(fontFamily = SeedlessMono),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -332,8 +386,8 @@ fun MultiplayerFooter(
     compactContent: (@Composable () -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val colors = seedless
-    Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
+    val scheme = MaterialTheme.colorScheme
+    Box(Modifier.fillMaxWidth().height(1.dp).background(scheme.outlineVariant))
     if (compactContent != null && compactMultiplayerLayout()) {
         FlowRow(
             Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 6.dp),
@@ -371,7 +425,7 @@ fun MultiplayerHeader(
     tags: @Composable RowScope.() -> Unit = {},
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val compact = compactMultiplayerLayout()
     Column(modifier.fillMaxWidth()) {
         Row(
@@ -381,15 +435,21 @@ fun MultiplayerHeader(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (onBack != null) {
-                Pressable(onClick = onBack, modifier = Modifier.size(44.dp), shape = CircleShape, background = Color.Transparent,
+                Pressable(onClick = onBack, modifier = Modifier.size(48.dp), shape = CircleShape, background = Color.Transparent,
                     border = null, label = stringResource(R.string.multiplayer_back)) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = colors.text2, modifier = Modifier.align(Alignment.Center).size(22.dp))
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack, null,
+                        tint = scheme.onSurfaceVariant, modifier = Modifier.align(Alignment.Center).size(22.dp),
+                    )
                 }
             }
             leading()
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(title, color = colors.text, fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 21.sp, letterSpacing = (-0.3).sp,
-                    maxLines = if (compact) 3 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(
+                    title, color = scheme.onSurface, style = MaterialTheme.typography.headlineLarge,
+                    maxLines = if (compact) 3 else 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
                 if (!compact) tags()
             }
             if (!compact) trailing()
@@ -403,7 +463,7 @@ fun MultiplayerHeader(
                 Row(verticalAlignment = Alignment.CenterVertically, content = trailing)
             }
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(scheme.outlineVariant))
     }
 }
 
@@ -411,21 +471,21 @@ enum class TagKind { GOOD, HOST, NEUTRAL, BAD, APP }
 
 @Composable
 fun Tag(text: String, kind: TagKind) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val (background, ink) = when (kind) {
-        TagKind.GOOD -> colors.green.copy(alpha = 0.18f) to if (colors.isDark) Color(0xFF8FD46A) else colors.green
-        TagKind.HOST -> colors.red.copy(alpha = 0.18f) to if (colors.isDark) Color(0xFFFF8A80) else colors.red
-        TagKind.NEUTRAL -> colors.surface2 to colors.text2
-        TagKind.BAD -> Color.Transparent to if (colors.isDark) Color(0xFFFF8A80) else colors.red
-        TagKind.APP -> Color(0xFF30BAF3).copy(alpha = 0.18f) to Color(0xFF7FD3F7)
+        TagKind.GOOD -> scheme.secondaryContainer to scheme.onSecondaryContainer
+        TagKind.HOST -> scheme.primaryContainer to scheme.onPrimaryContainer
+        TagKind.NEUTRAL -> scheme.surfaceContainerHigh to scheme.onSurfaceVariant
+        TagKind.BAD -> scheme.errorContainer to scheme.onErrorContainer
+        TagKind.APP -> scheme.tertiaryContainer to scheme.onTertiaryContainer
     }
-    val shape = RoundedCornerShape(6.dp)
+    val shape = MaterialTheme.shapes.extraSmall
     Box(
         Modifier
             .clip(shape)
             .background(background)
-            .let { if (kind == TagKind.BAD) it.border(1.dp, colors.red.copy(alpha = 0.5f), shape) else it }
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .let { if (kind == TagKind.BAD) it.border(1.dp, scheme.error, shape) else it }
+            .padding(horizontal = Spacing.s, vertical = Spacing.xs),
     ) {
         Mono(text, color = ink, size = 10.5.sp, spacing = 1.sp)
     }
@@ -433,11 +493,6 @@ fun Tag(text: String, kind: TagKind) {
 
 @Composable
 fun RowScope.Grow() = Spacer(Modifier.weight(1f))
-
-val SeedlessColors.gold: Color get() = SeedlessColors.gold
-val SeedlessColors.goldText: Color get() = if (isDark) FavoriteStar else SeedlessColors.gold
-val SeedlessColors.goodText: Color get() = if (isDark) Color(0xFF8FD46A) else green
-val SeedlessColors.appText: Color get() = if (isDark) Color(0xFF7FD3F7) else Color(0xFF1C7FAD)
 
 @Composable
 fun AppBadge(app: String) {

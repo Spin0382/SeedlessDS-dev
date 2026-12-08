@@ -33,7 +33,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -62,8 +61,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
@@ -113,7 +112,7 @@ fun MultiplayerCreate(
     onDone: () -> Unit,
     onBack: () -> Unit,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val compact = compactMultiplayerLayout()
     val roms by viewModel.roms.collectAsState()
     val bios by viewModel.bios.collectAsState()
@@ -249,8 +248,11 @@ fun MultiplayerCreate(
         }
         failure?.let { value ->
             if (value is MultiplayerViewModel.Failure.Message) {
-                Text(stringResource(value.text), color = colors.goldText, fontSize = 14.sp, lineHeight = 19.sp,
-                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp))
+                Text(
+                    stringResource(value.text), color = scheme.onTertiaryContainer,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
+                )
             }
         }
         MultiplayerFooter(compactContent = {
@@ -270,7 +272,7 @@ fun MultiplayerCreate(
 
 @Composable
 private fun SearchField(query: String, onQuery: (String) -> Unit, total: Int, focused: Boolean, modifier: Modifier) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val focusManager = LocalFocusManager.current
     val inputMode = LocalInputModeManager.current
     fun leaveSearch() {
@@ -283,8 +285,8 @@ private fun SearchField(query: String, onQuery: (String) -> Unit, total: Int, fo
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { leaveSearch() }),
-        textStyle = TextStyle(color = colors.text, fontFamily = SeedlessMono, fontSize = 12.sp),
-        cursorBrush = SolidColor(colors.red),
+        textStyle = MaterialTheme.typography.labelMedium.copy(fontFamily = SeedlessMono, color = scheme.onSurface),
+        cursorBrush = SolidColor(scheme.primary),
         modifier = modifier
             .focusProperties { canFocus = focused || inputMode.inputMode == InputMode.Touch }
             .onPreviewKeyEvent {
@@ -295,15 +297,15 @@ private fun SearchField(query: String, onQuery: (String) -> Unit, total: Int, fo
             },
         decorationBox = { inner ->
             Row(
-                Modifier.height(38.dp).clip(RoundedCornerShape(19.dp)).background(colors.surface2)
-                    .border(if (focused) 2.dp else 0.dp, if (focused) colors.red else Color.Transparent, RoundedCornerShape(19.dp))
+                Modifier.height(48.dp).clip(CircleShape).background(scheme.surfaceContainerHigh)
+                    .border(if (focused) 2.dp else 1.dp, if (focused) scheme.primary else scheme.outlineVariant, CircleShape)
                     .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(Icons.Filled.Search, null, tint = colors.text2, modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.Search, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (query.isEmpty()) Mono(stringResource(R.string.mp_search_games, total), color = colors.text3, size = 12.sp, spacing = 0.sp)
+                    if (query.isEmpty()) Mono(stringResource(R.string.mp_search_games, total), color = scheme.onSurfaceVariant, size = 12.sp, spacing = 0.sp)
                     inner()
                 }
             }
@@ -315,7 +317,7 @@ private fun SearchField(query: String, onQuery: (String) -> Unit, total: Int, fo
 @Composable
 private fun ModeStep(play: MultiplayerRoom.Play, bios: Boolean, onBios: () -> Unit, onFocusMode: (MultiplayerRoom.Play, Boolean) -> Unit,
     onPick: (MultiplayerRoom.Play) -> Unit) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val focus = remember { FocusRequester() }
     val compact = compactMultiplayerLayout()
     LaunchedEffect(compact) { runCatching { focus.requestFocus() } }
@@ -336,12 +338,12 @@ private fun ModeStep(play: MultiplayerRoom.Play, bios: Boolean, onBios: () -> Un
                     selected = mode == play && !locked,
                     dim = locked,
                 ) {
-                    Icon(icon, null, tint = colors.text, modifier = Modifier.size(20.dp))
+                    Icon(icon, null, tint = scheme.onSurface, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
                     TileTitle(stringResource(title), Modifier.weight(1f), lines = if (compact) 2 else 1)
                     Mono(
                         if (locked) "BIOS" else stringResource(R.string.mp_max, if (mode == MultiplayerRoom.Play.CHAT) 16 else 8),
-                        color = if (locked) colors.goldText else colors.text3, spacing = 0.5.sp,
+                        color = if (locked) scheme.onTertiaryContainer else scheme.onSurfaceVariant, spacing = 0.5.sp,
                     )
                 }
             }
@@ -349,7 +351,7 @@ private fun ModeStep(play: MultiplayerRoom.Play, bios: Boolean, onBios: () -> Un
     }
     val locked = play == MultiplayerRoom.Play.CHAT && chatLocked
     val details: @Composable (Modifier) -> Unit = { modifier ->
-        Column(modifier.panel(colors).padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(modifier.panel().padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Mono(stringResource(R.string.mp_each_needs), lines = if (compact) Int.MAX_VALUE else 1)
             if (compact) {
                 FlowRow(
@@ -374,7 +376,7 @@ private fun ModeStep(play: MultiplayerRoom.Play, bios: Boolean, onBios: () -> Un
                     MultiplayerRoom.Play.DOWNLOAD -> R.string.mp_play_download_desc
                     MultiplayerRoom.Play.CHAT -> R.string.mp_play_chat_desc
                 }),
-                color = colors.text, fontFamily = SpaceGrotesk, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 21.sp,
+                color = scheme.onSurface, style = MaterialTheme.typography.titleLarge,
             )
             Mono(
                 stringResource(when {
@@ -383,7 +385,7 @@ private fun ModeStep(play: MultiplayerRoom.Play, bios: Boolean, onBios: () -> Un
                     play == MultiplayerRoom.Play.DOWNLOAD -> R.string.mp_meta_download
                     else -> R.string.mp_meta_chat
                 }).uppercase(),
-                color = if (locked) colors.goldText else colors.text2, size = 11.sp, spacing = 0.5.sp,
+                color = if (locked) scheme.onTertiaryContainer else scheme.onSurfaceVariant, size = 11.sp, spacing = 0.5.sp,
                 lines = if (compact) Int.MAX_VALUE else 2,
             )
         }
@@ -404,16 +406,16 @@ private fun ModeStep(play: MultiplayerRoom.Play, bios: Boolean, onBios: () -> Un
 
 @Composable
 internal fun ConsoleNeed(play: MultiplayerRoom.Play, index: Int) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val receives = play == MultiplayerRoom.Play.DOWNLOAD && index > 0
     val transition = rememberInfiniteTransition(label = "receive")
     val wave by transition.animateFloat(0.45f, 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "wave")
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Canvas(Modifier.size(58.dp, 64.dp)) {
             val unit = size.width / 58f
-            val body = colors.surface2
-            val stroke = if (index == 0) colors.red else colors.text.copy(alpha = 0.22f)
-            val screen = if (receives) colors.surface2 else Color(0xFF30BAF3)
+            val body = scheme.surfaceContainerHigh
+            val stroke = if (index == 0) scheme.primary else scheme.outline
+            val screen = if (receives) scheme.surfaceContainerHigh else Color(0xFF30BAF3)
             fun shell(y: Float, h: Float) {
                 drawRoundRect(body, Offset(4 * unit, y * unit), Size(50 * unit, h * unit), CornerRadius(5 * unit))
                 drawRoundRect(stroke, Offset(4 * unit, y * unit), Size(50 * unit, h * unit), CornerRadius(5 * unit), style = Stroke(2 * unit))
@@ -422,17 +424,17 @@ internal fun ConsoleNeed(play: MultiplayerRoom.Play, index: Int) {
             drawRoundRect(screen, Offset(10 * unit, 7 * unit), Size(38 * unit, 18 * unit), CornerRadius(2 * unit))
             shell(33f, 29f)
             drawRoundRect(screen, Offset(17 * unit, 37 * unit), Size(24 * unit, 18 * unit), CornerRadius(2 * unit))
-            val dot = colors.text.copy(alpha = 0.25f)
+            val dot = scheme.onSurfaceVariant
             drawCircle(dot, 2.5f * unit, Offset(10 * unit, 47 * unit))
             drawCircle(dot, 2f * unit, Offset(48 * unit, 44 * unit))
             drawCircle(dot, 2f * unit, Offset(48 * unit, 50 * unit))
         }
         val (text, background, ink) = when {
-            play == MultiplayerRoom.Play.CHAT -> Triple(stringResource(R.string.mp_need_menu), colors.surface3, colors.text)
-            receives -> Triple(stringResource(R.string.mp_need_receives), colors.green.copy(alpha = 0.18f), colors.goodText)
-            else -> Triple("ROM", colors.surface3, colors.text)
+            play == MultiplayerRoom.Play.CHAT -> Triple(stringResource(R.string.mp_need_menu), scheme.surfaceContainerHighest, scheme.onSurface)
+            receives -> Triple(stringResource(R.string.mp_need_receives), scheme.secondaryContainer, scheme.onSecondaryContainer)
+            else -> Triple("ROM", scheme.surfaceContainerHighest, scheme.onSurface)
         }
-        Box(Modifier.height(24.dp).clip(RoundedCornerShape(6.dp)).background(background).alpha(if (receives) wave else 1f)
+        Box(Modifier.height(24.dp).clip(MaterialTheme.shapes.extraSmall).background(background).alpha(if (receives) wave else 1f)
             .padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
             Mono(text, color = ink, size = 10.sp, spacing = 0.5.sp)
         }
@@ -458,7 +460,7 @@ private fun GameStep(
     onFocusGame: (LibraryGame) -> Unit,
     onPick: (LibraryGame) -> Unit,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val compact = compactMultiplayerLayout()
     val context = LocalContext.current
     val focus = remember { FocusRequester() }
@@ -521,8 +523,11 @@ private fun GameStep(
                 !showAll -> R.string.mp_no_games_for_mode
                 else -> R.string.mp_no_games
             }
-            Text(stringResource(emptyText), color = colors.text2, fontSize = 15.sp,
-                modifier = Modifier.padding(16.dp))
+            Text(
+                stringResource(emptyText), color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+                modifier = Modifier.padding(16.dp),
+            )
         }
         Row(Modifier.weight(1f).padding(start = 16.dp, top = 8.dp)) {
             LazyVerticalGrid(
@@ -550,7 +555,7 @@ private fun GameStep(
                                     if (it.isFocused) onFocusGame(item)
                                 },
                             selected = on,
-                            border = colors.text.copy(alpha = 0.13f),
+                            border = scheme.outlineVariant,
                             label = name,
                         ) {
                             RoomArt(item, name, Modifier.fillMaxSize())
@@ -562,15 +567,18 @@ private fun GameStep(
                                 if ((modes?.singleCard ?: 0) >= 2) CapabilityBadge("DL", people = false)
                             }
                             Box(Modifier.align(Alignment.BottomStart).fillMaxWidth()
-                                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f))))
+                                .background(Brush.verticalGradient(listOf(Color.Transparent, scheme.scrim)))
                                 .padding(start = 8.dp, end = if (on) 32.dp else 8.dp, top = 16.dp, bottom = 7.dp)) {
-                                Text(name, marquee, color = Color.White, fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 11.sp,
-                                    lineHeight = 13.sp, maxLines = 1, overflow = if (focused) TextOverflow.Clip else TextOverflow.Ellipsis)
+                                Text(
+                                    name, marquee, color = scheme.onPrimary,
+                                    style = MaterialTheme.typography.titleSmallEmphasized.copy(fontSize = 11.sp, lineHeight = 13.sp),
+                                    maxLines = 1, overflow = if (focused) TextOverflow.Clip else TextOverflow.Ellipsis,
+                                )
                             }
                             if (on) {
-                                Box(Modifier.align(Alignment.BottomEnd).padding(6.dp).size(22.dp).clip(CircleShape).background(colors.red),
+                                Box(Modifier.align(Alignment.BottomEnd).padding(6.dp).size(22.dp).clip(CircleShape).background(scheme.primary),
                                     contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(14.dp))
+                                    Icon(Icons.Filled.Check, null, tint = scheme.onPrimary, modifier = Modifier.size(14.dp))
                                 }
                             }
                         }
@@ -581,7 +589,7 @@ private fun GameStep(
                                 DateUtils.getRelativeTimeSpanString(item.lastPlayed!!.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS))
                             else -> null
                         }
-                        detail?.let { Mono(it, marquee, color = if (on) colors.text else colors.text3, size = 10.sp, spacing = 0.sp) }
+                        detail?.let { Mono(it, marquee, color = if (on) scheme.onSurface else scheme.onSurfaceVariant, size = 10.sp, spacing = 0.sp) }
                     }
                 }
             }
@@ -589,10 +597,16 @@ private fun GameStep(
                 verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 letters.forEach { letter ->
                     val on = letter == current
-                    Box(Modifier.size(20.dp, if (on) 18.dp else 14.dp).clip(RoundedCornerShape(9.dp)).background(if (on) colors.red else Color.Transparent),
+                    Box(Modifier.size(20.dp, if (on) 18.dp else 14.dp).clip(CircleShape).background(if (on) scheme.primary else Color.Transparent),
                         contentAlignment = Alignment.Center) {
-                        Text(letter.toString(), color = if (on) Color.White else colors.text3, fontFamily = SeedlessMono, fontSize = 10.sp,
-                            fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, lineHeight = 12.sp)
+                        Text(
+                            letter.toString(),
+                            color = if (on) scheme.onPrimary else scheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontFamily = SeedlessMono, fontSize = 10.sp, lineHeight = 12.sp,
+                                fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                            ),
+                        )
                     }
                 }
             }
@@ -602,18 +616,22 @@ private fun GameStep(
 
 @Composable
 private fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    val colors = seedless
-    Pressable(onClick = onClick, modifier = Modifier.height(28.dp), shape = RoundedCornerShape(14.dp),
-        background = if (selected) colors.red else colors.surface2, border = null) {
-        Text(label, color = if (selected) Color.White else colors.text2, fontFamily = SpaceGrotesk,
-            fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 0.5.sp,
-            modifier = Modifier.align(Alignment.Center).padding(horizontal = 10.dp))
+    val scheme = MaterialTheme.colorScheme
+    Pressable(
+        onClick = onClick, modifier = Modifier.heightIn(min = 48.dp), shape = CircleShape,
+        background = if (selected) scheme.primaryContainer else scheme.surfaceContainerHigh, border = null,
+    ) {
+        Text(
+            label, color = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmallEmphasized.copy(letterSpacing = 0.5.sp),
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = Spacing.m),
+        )
     }
 }
 
 @Composable
 private fun CapabilityBadge(text: String, people: Boolean) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = MaterialTheme.shapes.extraSmall
     Row(
         Modifier.height(20.dp).clip(shape)
             .background(if (people) Color(0xFF141317).copy(alpha = 0.82f) else Color(0xFF30BAF3).copy(alpha = 0.9f))
@@ -623,8 +641,12 @@ private fun CapabilityBadge(text: String, people: Boolean) {
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         if (people) Icon(Icons.Filled.Group, null, tint = Color.White, modifier = Modifier.size(12.dp))
-        Text(text, color = if (people) Color.White else Color(0xFF0A090C), fontFamily = SeedlessMono, fontWeight = FontWeight.Bold,
-            fontSize = 10.sp, lineHeight = 10.sp)
+        Text(
+            text, color = if (people) Color.White else Color(0xFF0A090C),
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontFamily = SeedlessMono, fontWeight = FontWeight.Bold, fontSize = 10.sp, lineHeight = 10.sp,
+            ),
+        )
     }
 }
 

@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WifiOff
@@ -47,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.seedlessds.app.R
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.platform.LocalContext
 
@@ -107,8 +107,8 @@ private fun ExternalShowcase(
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.72f), Color.Black.copy(alpha = 0.35f)))))
         Row(Modifier.fillMaxSize().padding(horizontal = 36.dp, vertical = 30.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(150.dp)) {
-                RoomArt(rom, title, Modifier.fillMaxWidth().aspectRatio(DsBoxArtAspectRatio).shadow(14.dp, RoundedCornerShape(12.dp))
-                    .clip(RoundedCornerShape(12.dp)).border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(12.dp)))
+                RoomArt(rom, title, Modifier.fillMaxWidth().aspectRatio(DsBoxArtAspectRatio).shadow(14.dp, MaterialTheme.shapes.small)
+                    .clip(MaterialTheme.shapes.small).border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small))
                 overlay()
             }
             Spacer(Modifier.width(26.dp))
@@ -119,32 +119,63 @@ private fun ExternalShowcase(
 
 @Composable
 private fun ExternalTitle(text: String) {
-    Text(text, color = Color.White, fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 27.sp, lineHeight = 31.sp,
-        maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Text(
+        text, color = MaterialTheme.colorScheme.onSurface,
+        style = MaterialTheme.typography.displaySmall.copy(fontSize = 27.sp, lineHeight = 31.sp),
+        maxLines = 2, overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
-private fun ExternalMeta(text: String, color: Color = Color.White.copy(alpha = 0.55f), size: TextUnit = 11.sp) {
-    Text(text, color = color, fontFamily = SeedlessMono, fontSize = size, letterSpacing = 0.6.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+private fun ExternalMeta(
+    text: String,
+    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    size: TextUnit = 11.sp,
+) {
+    Text(
+        text, color = color,
+        style = MaterialTheme.typography.labelSmall.copy(
+            fontFamily = SeedlessMono, fontSize = size, letterSpacing = 0.6.sp,
+        ),
+        maxLines = 1, overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
 private fun ExternalCrumb(text: String) {
-    Text(text.uppercase(), color = Color.White.copy(alpha = 0.35f), fontFamily = SeedlessMono, fontSize = 9.5.sp, letterSpacing = 0.6.sp)
+    Text(
+        text.uppercase(), color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelSmall.copy(
+            fontFamily = SeedlessMono, fontSize = 9.5.sp, letterSpacing = 0.6.sp,
+        ),
+    )
 }
 
 @Composable
 private fun ExternalHints(vararg hints: Pair<String, String>) {
+    val scheme = MaterialTheme.colorScheme
     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         hints.forEach { (key, label) ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                val shape = if (key.length == 1) CircleShape else RoundedCornerShape(9.dp)
-                Box(Modifier.height(17.dp).let { if (key.length == 1) it.width(17.dp) else it }.border(1.5.dp, Color.White.copy(alpha = 0.4f), shape)
-                    .padding(horizontal = if (key.length == 1) 0.dp else 5.dp), contentAlignment = Alignment.Center) {
-                    Text(key, color = Color.White.copy(alpha = 0.7f), fontSize = if (key.length == 1) 9.sp else 8.sp, lineHeight = 9.sp,
-                        fontWeight = FontWeight.Bold)
+                val shape = if (key.length == 1) CircleShape else MaterialTheme.shapes.extraSmall
+                Box(
+                    Modifier.height(17.dp).let { if (key.length == 1) it.width(17.dp) else it }
+                        .border(1.5.dp, scheme.outline, shape)
+                        .padding(horizontal = if (key.length == 1) 0.dp else 5.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        key, color = scheme.onSurface,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = if (key.length == 1) 9.sp else 8.sp, lineHeight = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                        ),
+                    )
                 }
-                Text(label, color = Color.White.copy(alpha = 0.5f), fontFamily = SeedlessMono, fontSize = 10.sp)
+                Text(
+                    label, color = scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono, fontSize = 10.sp),
+                )
             }
         }
     }
@@ -177,8 +208,13 @@ private fun ExternalRoom(viewModel: MultiplayerViewModel, room: MultiplayerViewM
             AppBadge(room.app)
         }
         ExternalTitle(stringResource(R.string.mp_room_of, room.host.nickname))
-        Text(listOfNotNull(game.takeIf { it.isNotEmpty() }, room.play?.takeIf { it != MultiplayerRoom.Play.CHAT }?.let { modeTitle(it) })
-            .joinToString(" · "), color = Color.White.copy(alpha = 0.65f), fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(
+            listOfNotNull(game.takeIf { it.isNotEmpty() }, room.play?.takeIf { it != MultiplayerRoom.Play.CHAT }?.let { modeTitle(it) })
+                .joinToString(" · "),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+            maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
         ExternalMeta(listOfNotNull(stringResource(R.string.mp_players_of, room.players, room.maximum),
             room.code.takeIf { it.isNotEmpty() }?.let { "${stringResource(R.string.mp_code_label)} $it" }).joinToString(" · "))
         ExternalHints("A" to stringResource(R.string.mp_join), "Y" to stringResource(R.string.mp_code_title))
@@ -205,12 +241,20 @@ private fun ExternalGame(viewModel: MultiplayerViewModel, focus: MultiplayerFocu
                 rows.forEach { (play, players) ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Tag(stringResource(R.string.mp_max, players), if (play == focus.play) TagKind.GOOD else TagKind.NEUTRAL)
-                        Text(modeTitle(play), color = Color.White.copy(alpha = if (play == focus.play) 1f else 0.6f), fontSize = 14.sp)
+                        Text(
+                            modeTitle(play),
+                            color = if (play == focus.play) {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
                     }
                 }
                 if (rows.isEmpty()) {
                     ExternalMeta(stringResource(if (modes?.wfc == true) R.string.mp_wfc_mode_unconfirmed else R.string.mp_mode_unconfirmed).uppercase(),
-                        color = seedless.goldText)
+                        color = MaterialTheme.colorScheme.onTertiaryContainer)
                 }
             }
         }
@@ -220,42 +264,53 @@ private fun ExternalGame(viewModel: MultiplayerViewModel, focus: MultiplayerFocu
 
 @Composable
 private fun ExternalMode(focus: MultiplayerFocus.Mode) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     Column(Modifier.fillMaxSize().padding(horizontal = 60.dp, vertical = 30.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) { (0 until 3).forEach { ConsoleNeed(focus.play, it) } }
-        Text(modeTitle(focus.play), color = Color.White, fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 23.sp,
-            modifier = Modifier.padding(top = 6.dp))
-        Text(stringResource(when (focus.play) {
-            MultiplayerRoom.Play.ROM -> R.string.mp_play_rom_desc
-            MultiplayerRoom.Play.DOWNLOAD -> R.string.mp_play_download_desc
-            MultiplayerRoom.Play.CHAT -> R.string.mp_play_chat_desc
-        }), color = Color.White.copy(alpha = 0.6f), fontSize = 13.5.sp, lineHeight = 20.sp, textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(max = 420.dp))
+        Text(
+            modeTitle(focus.play), color = scheme.onSurface,
+            style = MaterialTheme.typography.displaySmall,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+        Text(
+            stringResource(when (focus.play) {
+                MultiplayerRoom.Play.ROM -> R.string.mp_play_rom_desc
+                MultiplayerRoom.Play.DOWNLOAD -> R.string.mp_play_download_desc
+                MultiplayerRoom.Play.CHAT -> R.string.mp_play_chat_desc
+            }),
+            color = scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 13.5.sp),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.widthIn(max = 420.dp),
+        )
         ExternalMeta(stringResource(when {
             focus.locked -> R.string.mp_meta_chat_locked
             focus.play == MultiplayerRoom.Play.ROM -> R.string.mp_meta_rom
             focus.play == MultiplayerRoom.Play.DOWNLOAD -> R.string.mp_meta_download
             else -> R.string.mp_meta_chat
-        }).uppercase(), color = if (focus.locked) colors.goldText else colors.appText)
+        }).uppercase(), color = if (focus.locked) scheme.onTertiaryContainer else scheme.secondary)
         ExternalCrumb("${stringResource(R.string.multiplayer_title)} › ${stringResource(R.string.mp_create_title)}")
     }
 }
 
 @Composable
 private fun CodeBoxes(code: String, length: Int, width: Dp, height: Dp, size: TextUnit, cursor: Boolean) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         (0 until length).forEach { index ->
             val char = code.getOrNull(index)
             val active = cursor && index == code.length
             Box(
-                Modifier.size(width, height).clip(RoundedCornerShape(12.dp))
-                    .background(if (char != null) colors.surface2 else Color.White.copy(alpha = 0.04f))
-                    .border(if (active) 2.dp else 1.dp, if (active) colors.red else Color.White.copy(alpha = 0.16f), RoundedCornerShape(12.dp)),
+                Modifier.size(width, height).clip(MaterialTheme.shapes.small)
+                    .background(if (char != null) scheme.surfaceContainerHigh else scheme.surfaceContainerLow)
+                    .border(if (active) 2.dp else 1.dp, if (active) scheme.primary else scheme.outlineVariant, MaterialTheme.shapes.small),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(char?.toString().orEmpty(), color = Color.White, fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = size)
+                Text(
+                    char?.toString().orEmpty(), color = scheme.onSurface,
+                    style = MaterialTheme.typography.displayLarge.copy(fontSize = size, lineHeight = size),
+                )
             }
         }
     }
@@ -269,12 +324,23 @@ private fun ExternalCode(viewModel: MultiplayerViewModel, code: String) {
         verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
         CodeBoxes(code, 4, 58.dp, 74.dp, 40.sp, cursor = code.length < 4)
         val room = matches.singleOrNull()
+        val extScheme = MaterialTheme.colorScheme
         when {
-            room != null -> Text(listOf(stringResource(R.string.mp_room_of, room.host.nickname), roomTitle(room),
-                stringResource(R.string.mp_players_of, room.players, room.maximum)).filter { it.isNotEmpty() }.joinToString(" · "),
-                color = Color.White, fontSize = 14.sp, textAlign = TextAlign.Center)
-            code.length == 4 -> Text(stringResource(R.string.mp_code_missing), color = seedless.goldText, fontSize = 14.sp, textAlign = TextAlign.Center)
-            else -> Text(stringResource(R.string.mp_code_hint), color = Color.White.copy(alpha = 0.6f), fontSize = 13.5.sp, textAlign = TextAlign.Center)
+            room != null -> Text(
+                listOf(
+                    stringResource(R.string.mp_room_of, room.host.nickname), roomTitle(room),
+                    stringResource(R.string.mp_players_of, room.players, room.maximum),
+                ).filter { it.isNotEmpty() }.joinToString(" · "),
+                color = extScheme.onSurface, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
+            )
+            code.length == 4 -> Text(
+                stringResource(R.string.mp_code_missing), color = extScheme.onTertiaryContainer,
+                style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
+            )
+            else -> Text(
+                stringResource(R.string.mp_code_hint), color = extScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 13.5.sp), textAlign = TextAlign.Center,
+            )
         }
         ExternalCrumb("${stringResource(R.string.multiplayer_title)} › ${stringResource(R.string.mp_enter_code)}")
     }
@@ -282,7 +348,7 @@ private fun ExternalCode(viewModel: MultiplayerViewModel, code: String) {
 
 @Composable
 private fun ExternalLobby(viewModel: MultiplayerViewModel) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val room by viewModel.room.collectAsState()
     val status by viewModel.status.collectAsState()
     val info = room?.info
@@ -292,8 +358,10 @@ private fun ExternalLobby(viewModel: MultiplayerViewModel) {
         verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
         val code = info?.code.orEmpty()
         if (code.isNotEmpty()) {
-            ExternalMeta("${stringResource(R.string.mp_code_label)} ${stringResource(R.string.mp_code_for)}".uppercase(),
-                color = Color.White.copy(alpha = 0.5f))
+            ExternalMeta(
+                "${stringResource(R.string.mp_code_label)} ${stringResource(R.string.mp_code_for)}".uppercase(),
+                color = scheme.onSurfaceVariant,
+            )
             CodeBoxes(code, code.length, 84.dp, 108.dp, 62.sp, cursor = false)
         }
         ExternalMeta(listOfNotNull(info?.takeIf { it.direct }?.network?.takeIf { it.isNotEmpty() },
@@ -302,10 +370,10 @@ private fun ExternalLobby(viewModel: MultiplayerViewModel) {
         Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             seats.forEach { seat ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Box(Modifier.border(3.dp, if (seat.host) colors.red else colors.green, CircleShape).padding(5.dp)) {
+                    Box(Modifier.border(3.dp, if (seat.host) scheme.primary else scheme.secondary, CircleShape).padding(5.dp)) {
                         MultiplayerAvatar(seat.profile, 40.dp)
                     }
-                    ExternalMeta(seat.profile.nickname.uppercase(), color = Color.White.copy(alpha = 0.75f), size = 9.5.sp)
+                    ExternalMeta(seat.profile.nickname.uppercase(), color = scheme.onSurface, size = 9.5.sp)
                 }
             }
         }
@@ -318,7 +386,7 @@ private fun ExternalLobby(viewModel: MultiplayerViewModel) {
 
 @Composable
 private fun ExternalConnecting(viewModel: MultiplayerViewModel) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val target by viewModel.joining.collectAsState()
     val step by viewModel.joinStep.collectAsState()
     val profile by viewModel.profile.collectAsState()
@@ -333,7 +401,7 @@ private fun ExternalConnecting(viewModel: MultiplayerViewModel) {
     ExternalShowcase(rom = matchRom(library.asSequence(), room.game), title = roomTitle(room)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             MultiplayerAvatar(profile, 44.dp)
-            (0 until 4).forEach { Box(Modifier.size(8.dp).clip(CircleShape).background(colors.green.copy(alpha = 1f - it * 0.25f))) }
+            (0 until 4).forEach { Box(Modifier.size(8.dp).clip(CircleShape).background(scheme.secondary.copy(alpha = 1f - it * 0.25f))) }
             MultiplayerAvatar(room.host, 44.dp)
         }
         steps.forEachIndexed { index, (text, _) ->
@@ -341,10 +409,14 @@ private fun ExternalConnecting(viewModel: MultiplayerViewModel) {
                 val done = index < position
                 val active = index == position
                 Box(Modifier.size(20.dp).clip(CircleShape)
-                    .background(if (done) colors.green else Color.Transparent)
-                    .border(if (done) 0.dp else 2.dp, if (active) colors.red else Color.White.copy(alpha = 0.25f), CircleShape))
-                Text(text, color = Color.White.copy(alpha = if (done || active) 1f else 0.5f), fontFamily = SpaceGrotesk,
-                    fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    .background(if (done) scheme.secondary else Color.Transparent)
+                    .border(if (done) 0.dp else 2.dp, if (active) scheme.primary else scheme.outline, CircleShape))
+                Text(
+                    text,
+                    color = if (done || active) scheme.onSurface else scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
             }
         }
         ExternalMeta(listOf(stringResource(R.string.mp_step_of, (position + 1).coerceAtMost(steps.size), steps.size),
@@ -354,17 +426,21 @@ private fun ExternalConnecting(viewModel: MultiplayerViewModel) {
 
 @Composable
 private fun ExternalProfile(profile: MultiplayerProfile) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val months = stringArrayResource(R.array.mp_months)
     val colours = stringArrayResource(R.array.mp_colour_names)
     val symbols = stringArrayResource(R.array.mp_symbol_names)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Box(Modifier.width(420.dp).clip(RoundedCornerShape(16.dp)).background(colors.surface)
-            .border(1.dp, Color.White.copy(alpha = 0.13f), RoundedCornerShape(16.dp))) {
+        Box(Modifier.width(420.dp).clip(MaterialTheme.shapes.medium).background(scheme.surfaceContainerLow)
+            .border(1.dp, scheme.outlineVariant, MaterialTheme.shapes.medium)) {
             Column {
                 Box(Modifier.fillMaxWidth().height(70.dp).background(DsPalette[profile.colour.coerceIn(0, 15)]))
                 Column(Modifier.padding(start = 140.dp, end = 22.dp, top = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(profile.nickname, color = Color.White, fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 26.sp, maxLines = 1)
+                    Text(
+                        profile.nickname, color = scheme.onSurface,
+                        style = MaterialTheme.typography.displaySmall.copy(fontSize = 26.sp),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
                     ExternalMeta(listOfNotNull(profile.message.takeIf { it.isNotBlank() }?.let { "“$it”" },
                         months.getOrNull(profile.birthdayMonth - 1)?.let { stringResource(R.string.mp_birthday_value, profile.birthdayDay, it) })
                         .joinToString(" · "), size = 10.5.sp)
@@ -376,7 +452,7 @@ private fun ExternalProfile(profile: MultiplayerProfile) {
                     ExternalCrumb("${stringResource(R.string.multiplayer_title)} › ${stringResource(R.string.mp_profile_title)}")
                 }
             }
-            Box(Modifier.padding(start = 22.dp, top = 24.dp).size(104.dp).clip(CircleShape).background(colors.surface),
+            Box(Modifier.padding(start = 22.dp, top = 24.dp).size(104.dp).clip(CircleShape).background(scheme.surfaceContainerLow),
                 contentAlignment = Alignment.Center) {
                 MultiplayerAvatar(profile, 96.dp)
             }

@@ -27,10 +27,10 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -53,7 +53,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -75,7 +74,7 @@ fun MultiplayerJoin(
     onJoin: (MultiplayerViewModel.Nearby) -> Unit,
     onBack: () -> Unit,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val nearby by viewModel.nearby.collectAsState()
     var code by rememberSaveable { mutableStateOf("") }
     val found = nearby.firstOrNull { code.length == 4 && it.code == code }
@@ -101,17 +100,23 @@ fun MultiplayerJoin(
                 val char = code.getOrNull(index)
                 val active = index == code.length
                 Box(
-                    Modifier.size(width = 54.dp, height = 70.dp).clip(RoundedCornerShape(10.dp))
+                    Modifier.size(width = 54.dp, height = 70.dp).clip(MaterialTheme.shapes.small)
                         .background(when {
-                            active -> tileColor(colors, false, true)
-                            char != null -> colors.surface2
-                            else -> colors.text.copy(alpha = 0.04f)
+                            active -> tileColor(false, true)
+                            char != null -> scheme.surfaceContainerHigh
+                            else -> scheme.surfaceContainerLow
                         })
-                        .border(if (active) 2.dp else 1.dp, if (active) colors.red else colors.text.copy(alpha = if (char != null) 0.13f else 0.08f),
-                            RoundedCornerShape(10.dp)),
+                        .border(
+                            if (active) 2.dp else 1.dp,
+                            if (active) scheme.primary else scheme.outlineVariant,
+                            MaterialTheme.shapes.small,
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(char?.toString().orEmpty(), color = colors.text, fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 34.sp)
+                    Text(
+                        char?.toString().orEmpty(), color = scheme.onSurface,
+                        style = MaterialTheme.typography.displayLarge,
+                    )
                 }
             }
         }
@@ -124,21 +129,22 @@ fun MultiplayerJoin(
             }
             val (meta, tint) = roomMeta(found)
             Pressable(onClick = { onJoin(found) }, modifier = modifier.focusRequester(foundFocus),
-                background = tileColor(colors, false, true), selected = true, border = null) {
+                background = tileColor(false, true), selected = true, border = null) {
                 val contents = if (compact) Modifier.fillMaxWidth().padding(8.dp)
                     else Modifier.fillMaxSize().padding(start = 6.dp, end = 8.dp)
                 Row(contents, verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     RoomArt(
                         matchRom(library.asSequence(), found.game), roomTitle(found),
-                        Modifier.size(if (compact) 48.dp else 62.dp, if (compact) 43.dp else 55.dp).clip(RoundedCornerShape(6.dp)),
+                        Modifier.size(if (compact) 48.dp else 62.dp, if (compact) 43.dp else 55.dp).clip(MaterialTheme.shapes.extraSmall),
                     )
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         val roomName: @Composable (Modifier) -> Unit = { labelModifier ->
                             Text(
                                 stringResource(R.string.mp_room_of, found.host.nickname), labelModifier,
-                                color = colors.text, fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp, maxLines = if (compact) 2 else 1, overflow = TextOverflow.Ellipsis,
+                                color = scheme.onSurface,
+                                style = MaterialTheme.typography.titleMediumEmphasized.copy(fontSize = 15.sp),
+                                maxLines = if (compact) 2 else 1, overflow = TextOverflow.Ellipsis,
                             )
                         }
                         if (compact) {
@@ -154,21 +160,28 @@ fun MultiplayerJoin(
                             meta.substringAfter(" · ")).joinToString(" · "), color = tint, size = 10.sp, spacing = 0.5.sp,
                             lines = if (compact) 3 else 1)
                     }
-                    Row(Modifier.height(40.dp).clip(RoundedCornerShape(20.dp)).background(colors.red).padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.mp_enter), color = Color.White, fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Row(
+                        Modifier.height(48.dp).clip(CircleShape).background(scheme.secondaryContainer).padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            stringResource(R.string.mp_enter), color = scheme.onSecondaryContainer,
+                            style = MaterialTheme.typography.titleMediumEmphasized.copy(fontSize = 15.sp),
+                        )
                     }
                 }
             }
         } else {
             val complete = code.length == 4
-            Box(modifier.clip(RoundedCornerShape(10.dp)).background(colors.text.copy(alpha = 0.04f))
+            Box(modifier.clip(MaterialTheme.shapes.small).background(scheme.surfaceContainerLow)
                 .drawBehind {
-                    drawRoundRect(colors.text.copy(alpha = 0.25f), cornerRadius = CornerRadius(10.dp.toPx()),
-                        style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))))
+                    drawRoundRect(
+                        scheme.onSurfaceVariant, cornerRadius = CornerRadius(12.dp.toPx()),
+                        style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))),
+                    )
                 }.padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
                 Mono(stringResource(if (complete) R.string.mp_code_missing else R.string.mp_code_hint).uppercase(),
-                    color = if (complete) colors.goldText else colors.text3, size = 11.sp, spacing = 1.sp, lines = if (compact) Int.MAX_VALUE else 2)
+                    color = if (complete) scheme.onTertiaryContainer else scheme.onSurfaceVariant, size = 11.sp, spacing = 1.sp, lines = if (compact) Int.MAX_VALUE else 2)
             }
         }
     }
@@ -191,13 +204,16 @@ fun MultiplayerJoin(
                 items(MultiplayerRoom.CODE_ALPHABET.toList()) { char ->
                     Pressable(
                         onClick = { code = if (code.length < 4) code + char else char.toString() },
-                        modifier = Modifier.height(44.dp).let { if (char == '2') it.focusRequester(keyFocus) else it },
-                        shape = RoundedCornerShape(8.dp),
-                        background = tileColor(colors, false, false),
+                        modifier = Modifier.height(48.dp).let { if (char == '2') it.focusRequester(keyFocus) else it },
+                        shape = MaterialTheme.shapes.extraSmall,
+                        background = tileColor(false, false),
                         border = null,
                     ) {
-                        Text(char.toString(), color = colors.text, fontFamily = SpaceGrotesk, fontWeight = FontWeight.SemiBold, fontSize = 19.sp,
-                            modifier = Modifier.align(Alignment.Center))
+                        Text(
+                            char.toString(), color = scheme.onSurface,
+                            style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp),
+                            modifier = Modifier.align(Alignment.Center),
+                        )
                     }
                 }
             }
@@ -229,7 +245,7 @@ fun WatermelonField(
     fontSize: Int = 18,
     onDone: () -> Unit = {},
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val focusManager = LocalFocusManager.current
     BasicTextField(
         value = value,
@@ -240,13 +256,13 @@ fun WatermelonField(
             focusManager.clearFocus()
             onDone()
         }),
-        textStyle = TextStyle(color = colors.text, fontSize = fontSize.sp, fontFamily = SpaceGrotesk, fontWeight = FontWeight.SemiBold),
-        cursorBrush = SolidColor(colors.red),
+        textStyle = MaterialTheme.typography.titleLarge.copy(fontSize = fontSize.sp, color = scheme.onSurface),
+        cursorBrush = SolidColor(scheme.primary),
         modifier = modifier,
         decorationBox = { inner ->
             Box(
-                Modifier.height(50.dp).clip(RoundedCornerShape(10.dp))
-                    .background(tileColor(colors, true, false)).border(2.dp, colors.red, RoundedCornerShape(10.dp))
+                Modifier.height(50.dp).clip(MaterialTheme.shapes.small)
+                    .background(scheme.surfaceContainerHigh).border(2.dp, scheme.primary, MaterialTheme.shapes.small)
                     .padding(horizontal = 12.dp),
                 contentAlignment = Alignment.CenterStart,
             ) { inner() }
@@ -256,7 +272,7 @@ fun WatermelonField(
 
 @Composable
 fun MultiplayerProfileScreen(viewModel: MultiplayerViewModel, pad: SharedFlow<Int>, onBack: () -> Unit) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val stored by viewModel.profile.collectAsState()
     val room by viewModel.room.collectAsState()
     var draft by remember(stored) { mutableStateOf(stored) }
@@ -297,15 +313,18 @@ fun MultiplayerProfileScreen(viewModel: MultiplayerViewModel, pad: SharedFlow<In
     }
     val profileFields: @Composable (Modifier) -> Unit = { modifier ->
         Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.fillMaxWidth().height(100.dp).panel(colors, 12.dp)) {
+            Box(Modifier.fillMaxWidth().height(100.dp).panel()) {
                 Box(Modifier.fillMaxWidth().height(40.dp).background(DsPalette[draft.colour]))
                 Box(Modifier.padding(start = 12.dp, top = 12.dp).size(72.dp).clip(CircleShape)
-                    .background(if (colors.isDark) Color(0xFF1A191F) else colors.surface2), contentAlignment = Alignment.Center) {
+                    .background(scheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
                     MultiplayerAvatar(draft, 64.dp)
                 }
                 Column(Modifier.padding(start = 94.dp, end = 12.dp, top = 46.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(draft.nickname, color = colors.text, fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1,
-                        overflow = TextOverflow.Ellipsis)
+                    Text(
+                        draft.nickname, color = scheme.onSurface,
+                        style = MaterialTheme.typography.headlineMediumEmphasized,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
                     if (draft.message.isNotEmpty()) Mono("\"${draft.message.uppercase()}\"", size = 10.sp, spacing = 0.5.sp)
                 }
             }
@@ -321,30 +340,30 @@ fun MultiplayerProfileScreen(viewModel: MultiplayerViewModel, pad: SharedFlow<In
         Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Mono(stringResource(R.string.mp_colour).uppercase())
-                Mono(colourNames[draft.colour].uppercase(), color = colors.text)
+                Mono(colourNames[draft.colour].uppercase(), color = scheme.onSurface)
             }
             (0 until 2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     (row * 8 until row * 8 + 8).forEach { index ->
                         Pressable(onClick = { draft = draft.copy(colour = index) },
-                            modifier = Modifier.weight(1f).height(36.dp).let { if (index == stored.colour) it.focusRequester(focus) else it },
-                            shape = RoundedCornerShape(8.dp), background = DsPalette[index], selected = index == draft.colour,
-                            border = colors.text.copy(alpha = 0.13f), label = colourNames[index]) {
-                            if (index == draft.colour) Box(Modifier.fillMaxSize().padding(2.dp).border(2.dp, Color.White, RoundedCornerShape(6.dp)))
+                            modifier = Modifier.weight(1f).height(48.dp).let { if (index == stored.colour) it.focusRequester(focus) else it },
+                            shape = MaterialTheme.shapes.extraSmall, background = DsPalette[index], selected = index == draft.colour,
+                            border = scheme.outlineVariant, label = colourNames[index]) {
+                            if (index == draft.colour) Box(Modifier.fillMaxSize().padding(2.dp).border(2.dp, Color.White, MaterialTheme.shapes.extraSmall))
                         }
                     }
                 }
             }
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Mono(stringResource(R.string.mp_symbol).uppercase())
-                Mono(symbolNames[MultiplayerProfile.SYMBOLS.indexOf(draft.symbol).coerceAtLeast(0)].uppercase(), color = colors.text)
+                Mono(symbolNames[MultiplayerProfile.SYMBOLS.indexOf(draft.symbol).coerceAtLeast(0)].uppercase(), color = scheme.onSurface)
             }
             (0 until 2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     (row * 6 until row * 6 + 6).forEach { index ->
                         val symbol = MultiplayerProfile.SYMBOLS[index]
                         Pressable(onClick = { draft = draft.copy(symbol = symbol) }, modifier = Modifier.weight(1f).height(54.dp),
-                            background = tileColor(colors, false, symbol == draft.symbol), selected = symbol == draft.symbol, border = null,
+                            background = tileColor(false, symbol == draft.symbol), selected = symbol == draft.symbol, border = null,
                             label = symbolNames[index]) {
                             MultiplayerAvatar(
                                 draft,
@@ -356,8 +375,11 @@ fun MultiplayerProfileScreen(viewModel: MultiplayerViewModel, pad: SharedFlow<In
                     }
                 }
             }
-            Text(stringResource(if (room != null) R.string.mp_profile_room_note else R.string.mp_profile_firmware_note), color = colors.text3,
-                fontSize = 13.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 2.dp))
+            Text(
+                stringResource(if (room != null) R.string.mp_profile_room_note else R.string.mp_profile_firmware_note),
+                color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 2.dp),
+            )
         }
     }
     val scroll = rememberScrollState()
@@ -412,7 +434,7 @@ fun MultiplayerProfileScreen(viewModel: MultiplayerViewModel, pad: SharedFlow<In
 
 @Composable
 private fun ProfileField(label: String, value: String, onChange: (String) -> Unit) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     var editing by remember { mutableStateOf(false) }
     var restore by remember { mutableStateOf(false) }
     val field = remember { FocusRequester() }
@@ -447,7 +469,7 @@ private fun ProfileField(label: String, value: String, onChange: (String) -> Uni
 
 @Composable
 private fun PickerOverlay(title: String, options: List<String>, selected: Int, columns: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val compact = compactMultiplayerLayout()
     val rowSize = if (compact) (if (columns > 4) 4 else 2) else columns
     val focus = remember { FocusRequester() }
@@ -456,7 +478,7 @@ private fun PickerOverlay(title: String, options: List<String>, selected: Int, c
         runCatching { focus.requestFocus() }
     }
     MultiplayerSheet(onDismiss) {
-        Text(title, color = colors.text, fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 21.sp, letterSpacing = (-0.3).sp)
+        Text(title, color = scheme.onSurface, style = MaterialTheme.typography.headlineLarge)
         options.chunked(rowSize).forEachIndexed { row, chunk ->
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 chunk.forEachIndexed { column, label ->

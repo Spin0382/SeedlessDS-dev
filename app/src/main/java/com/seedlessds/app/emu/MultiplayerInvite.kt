@@ -16,14 +16,14 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -37,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,7 +71,7 @@ fun MultiplayerNearbyWatch() {
 
 @Composable
 fun MultiplayerInvitePill(onJoin: (String) -> Unit) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val rooms by MultiplayerNearby.rooms.collectAsState()
     val room = rooms.minByOrNull { it.app != MultiplayerNearby.OWN_APP }
     var last by remember { mutableStateOf(room) }
@@ -83,31 +82,40 @@ fun MultiplayerInvitePill(onJoin: (String) -> Unit) {
         val label = stringResource(R.string.mp_invite_title, value.host.nickname)
         val interaction = remember { MutableInteractionSource() }
         val focused by interaction.collectIsFocusedAsState()
-        val shape = RoundedCornerShape(16.dp)
         Row(
             Modifier
-                .padding(start = 8.dp)
-                .height(32.dp)
-                .clip(shape)
-                .background(if (focused) colors.red.copy(alpha = 0.16f) else colors.green.copy(alpha = 0.14f))
-                .border(if (focused) 2.dp else 1.5.dp, if (focused) colors.red else colors.green.copy(alpha = 0.55f), shape)
+                .padding(start = Spacing.s)
+                .height(48.dp)
+                .clip(CircleShape)
+                .background(if (focused) scheme.primaryContainer else scheme.surfaceContainerHigh)
+                .border(if (focused) 2.dp else 1.5.dp, if (focused) scheme.primary else scheme.secondary, CircleShape)
                 .clickable(interactionSource = interaction, indication = null) { onJoin(value.key) }
                 .semantics { contentDescription = label }
-                .padding(horizontal = 4.dp),
+                .padding(horizontal = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
-            MultiplayerAvatar(value.host, 22.dp)
+            MultiplayerAvatar(value.host, 28.dp)
             Pulse()
-            Text(listOf(value.host.nickname, roomTitle(value)).filter { it.isNotEmpty() }.joinToString(" · "), color = colors.text,
-                fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 220.dp))
-            Mono(listOfNotNull("${value.players}/${value.maximum}", (rooms.size - 1).takeIf { it > 0 }?.let { "+$it" }).joinToString(" "),
-                color = tint, size = 10.sp, spacing = 0.5.sp)
-            Box(Modifier.height(24.dp).clip(RoundedCornerShape(12.dp)).background(colors.red).padding(horizontal = 10.dp),
-                contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.mp_join).uppercase(), color = Color.White, fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold,
-                    fontSize = 11.sp)
+            Text(
+                listOf(value.host.nickname, roomTitle(value)).filter { it.isNotEmpty() }.joinToString(" · "),
+                color = if (focused) scheme.onPrimaryContainer else scheme.onSurface,
+                style = MaterialTheme.typography.titleSmallEmphasized.copy(fontSize = 12.sp),
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 220.dp),
+            )
+            Mono(
+                listOfNotNull("${value.players}/${value.maximum}", (rooms.size - 1).takeIf { it > 0 }?.let { "+$it" }).joinToString(" "),
+                color = tint, size = 10.sp, spacing = 0.5.sp,
+            )
+            Box(
+                Modifier.height(32.dp).clip(CircleShape).background(scheme.primary).padding(horizontal = Spacing.m),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(R.string.mp_join).uppercase(), color = scheme.onPrimary,
+                    style = MaterialTheme.typography.labelSmallEmphasized,
+                )
             }
         }
     }
@@ -115,27 +123,34 @@ fun MultiplayerInvitePill(onJoin: (String) -> Unit) {
 
 @Composable
 fun MultiplayerHeaderButton(onClick: () -> Unit) {
-    val colors = seedless
-    val shape = RoundedCornerShape(21.dp)
+    val scheme = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val nearby by MultiplayerNearby.rooms.collectAsState()
     Row(
-        Modifier.height(42.dp).clip(shape).background(if (colors.isDark) colors.surface2 else colors.surface3)
-            .let { if (focused) it.border(2.dp, colors.red, shape) else it }
+        Modifier.height(48.dp).clip(CircleShape).background(scheme.surfaceContainerHigh)
+            .let { if (focused) it.border(2.dp, scheme.primary, CircleShape) else it }
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
             .padding(start = 6.dp, end = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.height(24.dp).clip(RoundedCornerShape(12.dp)).background(colors.surface3).padding(horizontal = 7.dp),
-            contentAlignment = Alignment.Center) {
-            Text("SELECT", color = colors.text2, fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 9.sp, letterSpacing = 0.5.sp)
+        Box(
+            Modifier.height(24.dp).clip(CircleShape).background(scheme.surfaceContainerHighest).padding(horizontal = 7.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                "SELECT", color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmallEmphasized.copy(fontSize = 9.sp, letterSpacing = 0.5.sp),
+            )
         }
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(Spacing.s))
         if (nearby.isNotEmpty()) {
             Pulse()
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Spacing.s))
         }
-        Text(stringResource(R.string.multiplayer_title), color = colors.text, fontFamily = SpaceGrotesk, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(
+            stringResource(R.string.multiplayer_title), color = scheme.onSurface,
+            style = MaterialTheme.typography.titleMediumEmphasized.copy(fontSize = 15.sp),
+        )
     }
 }
