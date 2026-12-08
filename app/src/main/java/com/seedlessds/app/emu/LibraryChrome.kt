@@ -37,8 +37,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.ViewList
@@ -123,24 +121,12 @@ fun LibraryFilterRow(
                 LibraryFilterChip(uiContext.getString(R.string.common_all), selected == RomLibrary.Filter.ALL) { onSelect(RomLibrary.Filter.ALL) }
             }
             item {
-                LibraryFilterChip(
-                    label = uiContext.getString(R.string.common_favorites),
-                    active = selected == RomLibrary.Filter.FAVORITES,
-                    icon = Icons.Filled.Star,
-                    iconTint = FavoriteStar,
-                    onClick = { onSelect(RomLibrary.Filter.FAVORITES) },
-                )
+                LibraryFilterChip(uiContext.getString(R.string.common_favorites_filter), selected == RomLibrary.Filter.FAVORITES) { onSelect(RomLibrary.Filter.FAVORITES) }
             }
-            item { LibraryFilterChip(uiContext.getString(R.string.common_ds), selected == RomLibrary.Filter.DS) { onSelect(RomLibrary.Filter.DS) } }
+            item { LibraryFilterChip(uiContext.getString(R.string.common_ds_filter), selected == RomLibrary.Filter.DS) { onSelect(RomLibrary.Filter.DS) } }
             item { LibraryFilterChip(uiContext.getString(R.string.common_dsiware), selected == RomLibrary.Filter.DSIWARE) { onSelect(RomLibrary.Filter.DSIWARE) } }
             item {
-                LibraryFilterChip(
-                    label = uiContext.getString(R.string.library_ra),
-                    active = selected == RomLibrary.Filter.RETRO_ACHIEVEMENTS,
-                    icon = Icons.Rounded.EmojiEvents,
-                    iconTint = SeedlessColors.gold,
-                    onClick = { onSelect(RomLibrary.Filter.RETRO_ACHIEVEMENTS) },
-                )
+                LibraryFilterChip(uiContext.getString(R.string.library_ra_filter), selected == RomLibrary.Filter.RETRO_ACHIEVEMENTS) { onSelect(RomLibrary.Filter.RETRO_ACHIEVEMENTS) }
             }
         }
         Box(Modifier.padding(end = 16.dp)) { trailing() }
