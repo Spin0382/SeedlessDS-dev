@@ -22,12 +22,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -80,11 +80,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 private class SettingsOptions(private val uiContext: android.content.Context) {
     val frameskipType = listOf(uiContext.getString(R.string.common_none), uiContext.getString(R.string.settings_manual), uiContext.getString(R.string.settings_automatic))
@@ -156,7 +161,6 @@ fun SettingsScreen(
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val categories = settingsCategories(uiContext)
-    val colors = seedless
     var s by remember { mutableStateOf(initial) }
     var openCat by remember { mutableStateOf(-1) }
     var lastCat by remember { mutableStateOf(-1) }
@@ -233,6 +237,7 @@ fun SettingsScreen(
     ) { pad ->
         val scroll = rememberScrollState()
         val center = remember { CenterScroll() }
+        val sideMargin = if (LocalConfiguration.current.screenWidthDp >= 600) Spacing.xl else Spacing.l
         androidx.compose.runtime.LaunchedEffect(openCat) { if (openCat >= 0) scroll.scrollTo(0) }
         Box(Modifier.fillMaxSize().padding(pad)) {
             Column(
@@ -240,10 +245,10 @@ fun SettingsScreen(
                     .widthIn(max = SettingsMaxWidth)
                     .fillMaxWidth()
                     .align(Alignment.TopCenter)
-                    .verticalScrollbar(scroll, colors.green.copy(alpha = 0.4f))
+                    .verticalScrollbar(scroll, MaterialTheme.colorScheme.outline)
                     .centerScrollViewport(center)
                     .verticalScroll(scroll)
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = sideMargin),
             ) {
                 if (openCat < 0) {
                     val homeCursor = rememberMenuCursor(
@@ -263,7 +268,7 @@ fun SettingsScreen(
                     val twoColumns = LocalConfiguration.current.screenWidthDp >= 600
                     if (twoColumns) {
                         categories.chunked(2).forEachIndexed { rowIndex, pair ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                                 pair.forEachIndexed { colIndex, c ->
                                     val i = rowIndex * 2 + colIndex
                                     CategoryCard(
@@ -317,7 +322,7 @@ fun SettingsScreen(
                     }
                     }
                 }
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(Spacing.xl))
             }
         }
     }
@@ -325,32 +330,29 @@ fun SettingsScreen(
 
 @Composable private fun ScopeBanner(perGame: Boolean, subtitle: String?) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
-    val accent = if (perGame) colors.green else colors.text3
+    val scheme = MaterialTheme.colorScheme
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 14.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (perGame) colors.greenDim else colors.surface)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(top = Spacing.m)
+            .clip(MaterialTheme.shapes.small)
+            .background(if (perGame) scheme.secondaryContainer else scheme.surfaceContainerHigh)
+            .padding(horizontal = Spacing.m, vertical = Spacing.s),
     ) {
         Text(
             text = if (perGame) uiContext.getString(R.string.settings_per_game_settings) else uiContext.getString(R.string.settings_global_settings),
-            color = accent,
-            fontFamily = Manrope,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
+            color = if (perGame) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMediumEmphasized,
         )
         if (perGame && subtitle != null) {
             Text(
                 text = uiContext.getString(R.string.detail_suffix, subtitle),
-                color = colors.text3,
-                fontFamily = SeedlessMono,
-                fontSize = 9.5.sp,
+                color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = Spacing.s),
             )
         }
     }
@@ -358,29 +360,28 @@ fun SettingsScreen(
 
 @Composable private fun ResetToGlobalCard(onClick: () -> Unit) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    val shape = RoundedCornerShape(12.dp)
+    val shape = MaterialTheme.shapes.small
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 10.dp)
+            .padding(top = Spacing.s)
+            .heightIn(min = 48.dp)
             .clip(shape)
-            .background(colors.red.copy(alpha = 0.13f))
-            .let { if (focused) it.border(2.dp, colors.red, shape) else it }
+            .background(scheme.errorContainer)
+            .let { if (focused) it.border(2.dp, scheme.error, shape) else it }
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = Spacing.m, vertical = Spacing.m),
     ) {
-        Icon(Icons.Rounded.RestartAlt, null, tint = colors.red, modifier = Modifier.size(19.dp))
+        Icon(Icons.Rounded.RestartAlt, null, tint = scheme.onErrorContainer, modifier = Modifier.size(20.dp))
         Text(
             text = uiContext.getString(R.string.settings_reset_to_global_settings_2),
-            color = colors.red,
-            fontFamily = Manrope,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(start = 10.dp),
+            color = scheme.onErrorContainer,
+            style = MaterialTheme.typography.labelLargeEmphasized,
+            modifier = Modifier.padding(start = Spacing.s),
         )
     }
 }
@@ -760,7 +761,7 @@ fun SettingsScreen(
     var st by remember { mutableStateOf(RetroAchievements.settings) }
     fun save(n: RaSettings) { st = n; RetroAchievements.saveSettings(n) }
 
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     Group(uiContext.getString(R.string.settings_account))
     if (loggedIn) {
         RaProfileCard(
@@ -774,32 +775,29 @@ fun SettingsScreen(
         var user by remember { mutableStateOf("") }
         var pass by remember { mutableStateOf("") }
         SettingSlab {
-            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 RaField(user, { user = it }, uiContext.getString(R.string.settings_retroachievements_username))
                 RaField(pass, { pass = it }, uiContext.getString(R.string.settings_password), password = true)
                 SeedlessButton(
                     text = uiContext.getString(R.string.settings_sign_in),
-                    accent = colors.green,
+                    accent = scheme.secondary,
                     onClick = { RetroAchievements.login(user.trim(), pass) },
                     enabled = user.isNotBlank() && pass.isNotBlank(),
                     fillWidth = true,
                 )
                 Text(
                     text = uiContext.getString(R.string.settings_your_password_is_not_saved_only_an_encrypted),
-                    color = colors.text3,
-                    fontFamily = Manrope,
-                    fontSize = 11.sp,
-                    lineHeight = 14.sp,
+                    color = scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
     }
     if (status.isNotEmpty() && !loggedIn) Text(
         text = status,
-        color = colors.green,
-        fontFamily = SeedlessMono,
-        fontSize = 10.sp,
-        modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 6.dp),
+        color = scheme.secondary,
+        style = MaterialTheme.typography.bodySmall.copy(fontFamily = SeedlessMono),
+        modifier = Modifier.padding(start = Spacing.xs, top = Spacing.xs, bottom = Spacing.s),
     )
 
     Group(uiContext.getString(R.string.common_achievements))
@@ -827,20 +825,25 @@ fun SettingsScreen(
 @Composable private fun RaField(
     value: String, onChange: (String) -> Unit, label: String, password: Boolean = false
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
-        label = { Text(label, fontFamily = Manrope, fontSize = 12.sp) },
+        label = { Text(label, style = MaterialTheme.typography.labelMedium) },
         singleLine = true,
-        shape = RoundedCornerShape(10.dp),
+        shape = MaterialTheme.shapes.small,
         visualTransformation = if (password) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
-        textStyle = androidx.compose.ui.text.TextStyle(fontFamily = Manrope, fontSize = 13.sp, color = colors.text),
+        textStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface),
         colors = androidx.compose.material3.TextFieldDefaults.colors(
-            focusedContainerColor = colors.surface2,
-            unfocusedContainerColor = colors.surface2,
-            focusedIndicatorColor = colors.green,
-            unfocusedIndicatorColor = colors.line,
+            focusedTextColor = scheme.onSurface,
+            unfocusedTextColor = scheme.onSurface,
+            focusedContainerColor = scheme.surfaceContainerHigh,
+            unfocusedContainerColor = scheme.surfaceContainerHigh,
+            cursorColor = scheme.secondary,
+            focusedIndicatorColor = scheme.secondary,
+            unfocusedIndicatorColor = scheme.outlineVariant,
+            focusedLabelColor = scheme.secondary,
+            unfocusedLabelColor = scheme.onSurfaceVariant,
         ),
         modifier = Modifier.fillMaxWidth(),
     )
@@ -853,11 +856,11 @@ fun SettingsScreen(
     selected: Boolean = false,
     onClick: () -> Unit,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     val focusedByPointer by interactionSource.collectIsFocusedAsState()
     val focused = selected || focusedByPointer
-    val shape = RoundedCornerShape(15.dp)
+    val shape = MaterialTheme.shapes.medium
     val crumb = LocalSettingsCrumb.current
     androidx.compose.runtime.LaunchedEffect(focused) {
         if (focused) ExternalInfoBus.show {
@@ -868,25 +871,37 @@ fun SettingsScreen(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 8.dp)
+            .padding(top = Spacing.s)
+            .heightIn(min = 56.dp)
             .clip(shape)
-            .background(colors.surface)
-            .border(if (focused) 2.dp else 1.dp, if (focused) colors.red else colors.line, shape)
+            .background(if (focused) scheme.primaryContainer else scheme.surfaceContainerLow)
+            .border(if (focused) 2.dp else 1.dp, if (focused) scheme.primary else scheme.outlineVariant, shape)
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 13.dp),
+            .padding(horizontal = Spacing.l, vertical = Spacing.m),
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = c.title,
-                color = colors.text,
-                fontFamily = SpaceGrotesk,
-                fontSize = 14.5.sp,
-                fontWeight = FontWeight.SemiBold,
+        Box(
+            Modifier
+                .size(Spacing.xxxl)
+                .clip(MaterialTheme.shapes.small)
+                .background(if (focused) scheme.primary else scheme.surfaceContainerHigh),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                c.icon, null,
+                tint = if (focused) scheme.onPrimary else scheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
             )
         }
+        Text(
+            text = c.title,
+            color = if (focused) scheme.onPrimaryContainer else scheme.onSurface,
+            style = MaterialTheme.typography.titleMediumEmphasized,
+            modifier = Modifier.weight(1f).padding(start = Spacing.m, end = Spacing.s),
+        )
         Icon(
             Icons.AutoMirrored.Filled.KeyboardArrowRight, null,
-            tint = colors.text3, modifier = Modifier.size(19.dp),
+            tint = if (focused) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
         )
     }
 }
@@ -899,18 +914,18 @@ fun SettingsScreen(
     onSignOut: () -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
-    val shape = RoundedCornerShape(15.dp)
+    val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.medium
     val fmt = remember { java.text.NumberFormat.getIntegerInstance() }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 8.dp)
+            .padding(bottom = Spacing.s)
             .clip(shape)
-            .background(colors.surface2)
-            .border(1.dp, SeedlessColors.gold.copy(alpha = 0.35f), shape)
-            .padding(14.dp),
+            .background(scheme.surfaceContainerHigh)
+            .border(1.dp, scheme.tertiaryContainer, shape)
+            .padding(Spacing.l),
     ) {
         coil.compose.AsyncImage(
             model = avatarUrl ?: "https://media.retroachievements.org/UserPic/$username.png",
@@ -918,67 +933,70 @@ fun SettingsScreen(
             modifier = Modifier
                 .size(46.dp)
                 .clip(CircleShape)
-                .background(SeedlessColors.gold.copy(alpha = 0.18f)),
+                .background(scheme.tertiaryContainer),
         )
-        Column(Modifier.weight(1f).padding(start = 13.dp)) {
+        Column(Modifier.weight(1f).padding(start = Spacing.m)) {
             Text(
                 text = username,
-                color = colors.text,
-                fontFamily = SpaceGrotesk,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
+                color = scheme.onSurface,
+                style = MaterialTheme.typography.titleLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 2.dp),
+                modifier = Modifier.padding(top = Spacing.xs),
             )
-            Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                ScorePill(uiContext.getString(R.string.settings_hardcore, fmt.format(hardcore)), SeedlessColors.gold)
-                Box(Modifier.padding(start = 6.dp)) {
-                    ScorePill(uiContext.getString(R.string.settings_casual, fmt.format(casual)), colors.green)
+            Row(Modifier.padding(top = Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+                ScorePill(
+                    uiContext.getString(R.string.settings_hardcore, fmt.format(hardcore)),
+                    scheme.tertiaryContainer, scheme.onTertiaryContainer,
+                )
+                Box(Modifier.padding(start = Spacing.xs)) {
+                    ScorePill(
+                        uiContext.getString(R.string.settings_casual, fmt.format(casual)),
+                        scheme.secondaryContainer, scheme.onSecondaryContainer,
+                    )
                 }
             }
         }
-        SeedlessButton(uiContext.getString(R.string.settings_sign_out), colors.surface2, onSignOut)
+        SeedlessButton(uiContext.getString(R.string.settings_sign_out), scheme.surfaceContainerHigh, onSignOut)
     }
 }
 
-@Composable private fun ScorePill(text: String, accent: androidx.compose.ui.graphics.Color) {
+@Composable private fun ScorePill(
+    text: String,
+    containerColor: androidx.compose.ui.graphics.Color,
+    contentColor: androidx.compose.ui.graphics.Color,
+) {
     Text(
         text = text,
-        color = accent,
-        fontFamily = Manrope,
-        fontSize = 10.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 0.4.sp,
+        color = contentColor,
+        style = MaterialTheme.typography.labelSmallEmphasized,
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(accent.copy(alpha = 0.14f))
-            .padding(horizontal = 7.dp, vertical = 3.dp),
+            .clip(MaterialTheme.shapes.extraSmall)
+            .background(containerColor)
+            .padding(horizontal = Spacing.s, vertical = Spacing.xs),
     )
 }
 
 @Composable private fun SectionNote(text: String) {
-    val colors = seedless
     Text(
         text = text,
-        color = colors.text3,
-        fontFamily = Manrope,
-        fontSize = 11.5.sp,
-        lineHeight = 15.sp,
-        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 6.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodySmall,
+        modifier = Modifier.fillMaxWidth().padding(start = Spacing.xs, end = Spacing.xs, bottom = Spacing.s),
     )
 }
 
 @Composable private fun Group(title: String) {
-    SeedlessSectionLabel(title, Modifier.fillMaxWidth())
+    SeedlessSectionLabel(title, Modifier.fillMaxWidth().semantics { heading() })
 }
 
 @Composable private fun SettingSlab(
     onClick: (() -> Unit)? = null,
     external: (@Composable () -> Unit)? = null,
+    switchChecked: Boolean? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val rows = LocalSettingsRows.current
     val myIndex = remember { rows?.let { it.next++ } ?: -1 }
     androidx.compose.runtime.SideEffect {
@@ -994,15 +1012,30 @@ fun SettingsScreen(
             if (focused) ExternalInfoBus.show(external)
         }
     }
-    val shape = RoundedCornerShape(12.dp)
+    val shape = MaterialTheme.shapes.small
+    // Switch rows: the slab is the single toggle target (Role.Switch) and the
+    // inner switch stays visual-only, mirroring SeedlessToggleRow. The slab
+    // still registers in SettingsRowCursor, unlike SeedlessRow/LocalRowCursor.
+    val slabAction = onClick
+    val switchSemantics = if (switchChecked != null) {
+        Modifier.semantics(mergeDescendants = true) {
+            role = Role.Switch
+            toggleableState = ToggleableState(switchChecked)
+            if (slabAction != null) onClick { slabAction?.invoke(); true }
+        }
+    } else {
+        Modifier
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .then(switchSemantics)
             .centerScrollTarget(center, focused && rows != null)
-            .padding(bottom = 5.dp)
+            .padding(bottom = Spacing.s)
+            .heightIn(min = 48.dp)
             .clip(shape)
-            .background(colors.surface)
-            .let { if (focused) it.border(2.dp, colors.red, shape) else it }
+            .background(if (focused) scheme.primaryContainer else scheme.surfaceContainerLow)
+            .border(if (focused) 2.dp else 1.dp, if (focused) scheme.primary else scheme.outlineVariant, shape)
             .let {
                 if (onClick != null) {
                     it.clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
@@ -1010,7 +1043,7 @@ fun SettingsScreen(
                     it
                 }
             }
-            .padding(horizontal = 14.dp, vertical = 11.dp),
+            .padding(horizontal = Spacing.l, vertical = Spacing.m),
         content = content,
     )
 }
@@ -1035,23 +1068,19 @@ private class SettingsRowCursor {
 private val LocalSettingsRows = androidx.compose.runtime.compositionLocalOf<SettingsRowCursor?> { null }
 
 @Composable private fun RowText(title: String, desc: String, modifier: Modifier = Modifier) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     Column(modifier) {
         Text(
             text = title,
-            color = colors.text,
-            fontFamily = Manrope,
-            fontSize = 13.5.sp,
-            fontWeight = FontWeight.Medium,
+            color = scheme.onSurface,
+            style = MaterialTheme.typography.titleSmall,
         )
         if (desc.isNotBlank()) {
             Text(
                 text = desc,
-                color = colors.text3,
-                fontFamily = Manrope,
-                fontSize = 11.5.sp,
-                lineHeight = 15.sp,
-                modifier = Modifier.padding(top = 1.dp),
+                color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = Spacing.xs),
             )
         }
     }
@@ -1067,12 +1096,15 @@ private val LocalSettingsRows = androidx.compose.runtime.compositionLocalOf<Sett
     SettingSlab(
         onClick = if (enabled) ({ onChange(!value) }) else null,
         external = externalFor(title, desc),
+        switchChecked = value,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            RowText(title, desc, Modifier.weight(1f).padding(end = 12.dp).alpha(if (enabled) 1f else 0.4f))
+            RowText(title, desc, Modifier.weight(1f).padding(end = Spacing.m).alpha(if (enabled) 1f else 0.4f))
+            // Visual only: the row above owns the single Role.Switch toggle.
             SeedlessSwitch(
                 checked = value,
-                onCheckedChange = if (enabled) onChange else ({}),
+                onCheckedChange = null,
+                enabled = enabled,
                 modifier = Modifier.alpha(if (enabled) 1f else 0.4f),
             )
         }
@@ -1083,16 +1115,14 @@ private val LocalSettingsRows = androidx.compose.runtime.compositionLocalOf<Sett
     title: String, desc: String, value: Int, min: Int, max: Int, unit: String, onChange: (Int) -> Unit
 ) {
     val uiContext = LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     SettingSlab(external = externalFor(title, desc)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            RowText(title, desc, Modifier.weight(1f).padding(end = 12.dp))
+            RowText(title, desc, Modifier.weight(1f).padding(end = Spacing.m))
             Text(
                 text = uiContext.getString(R.string.slider_value_unit, value, unit),
-                color = colors.green,
-                fontFamily = SeedlessMono,
-                fontSize = 12.5.sp,
-                fontWeight = FontWeight.Bold,
+                color = scheme.secondary,
+                style = MaterialTheme.typography.labelMediumEmphasized.copy(fontFamily = SeedlessMono),
             )
         }
         Slider(
@@ -1101,13 +1131,13 @@ private val LocalSettingsRows = androidx.compose.runtime.compositionLocalOf<Sett
             valueRange = min.toFloat()..max.toFloat(),
             steps = (max - min - 1).coerceAtLeast(0),
             colors = androidx.compose.material3.SliderDefaults.colors(
-                thumbColor = colors.green,
-                activeTrackColor = colors.green,
-                inactiveTrackColor = colors.switchOff,
+                thumbColor = scheme.secondary,
+                activeTrackColor = scheme.secondary,
+                inactiveTrackColor = scheme.surfaceContainerHighest,
                 activeTickColor = Color.Transparent,
                 inactiveTickColor = Color.Transparent,
             ),
-            modifier = Modifier.padding(top = 2.dp),
+            modifier = Modifier.padding(top = Spacing.xs),
         )
     }
 }
@@ -1117,20 +1147,18 @@ private val LocalSettingsRows = androidx.compose.runtime.compositionLocalOf<Sett
     step: Int = 1, onChange: (Int) -> Unit
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     SettingSlab(external = externalFor(title, desc)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            RowText(title, desc, Modifier.weight(1f).padding(end = 12.dp))
+            RowText(title, desc, Modifier.weight(1f).padding(end = Spacing.m))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 StepperButton(Icons.Rounded.Remove, uiContext.getString(R.string.settings_decrease), value > min) {
                     onChange((value - step).coerceIn(min, max))
                 }
                 Text(
                     text = uiContext.getString(R.string.slider_value_unit, value, unit),
-                    color = colors.text,
-                    fontFamily = SeedlessMono,
-                    fontSize = 12.5.sp,
-                    fontWeight = FontWeight.Bold,
+                    color = scheme.onSurface,
+                    style = MaterialTheme.typography.labelMediumEmphasized.copy(fontFamily = SeedlessMono),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.width(56.dp),
                 )
@@ -1145,23 +1173,23 @@ private val LocalSettingsRows = androidx.compose.runtime.compositionLocalOf<Sett
 @Composable private fun StepperButton(
     icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     Box(
         Modifier
-            .size(32.dp)
-            .clip(RoundedCornerShape(9.dp))
-            .background(colors.surface2)
-            .alpha(if (enabled) 1f else 0.35f)
+            .size(48.dp)
+            .clip(MaterialTheme.shapes.extraSmall)
+            .background(scheme.surfaceContainerHigh)
+            .alpha(if (enabled) 1f else 0.4f)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, label, tint = colors.text2, modifier = Modifier.size(16.dp)) }
+    ) { Icon(icon, label, tint = scheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) }
 }
 
 @Composable private fun DropdownRow(
     title: String, desc: String, options: List<String>, selected: Int,
     enabled: Boolean = true, onSelect: (Int) -> Unit
 ) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     var open by remember { mutableStateOf(false) }
     val idx = selected.coerceIn(0, options.lastIndex)
     SettingSlab(
@@ -1172,13 +1200,11 @@ private val LocalSettingsRows = androidx.compose.runtime.compositionLocalOf<Sett
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.alpha(if (enabled) 1f else 0.4f),
         ) {
-            RowText(title, desc, Modifier.weight(1f).padding(end = 12.dp))
+            RowText(title, desc, Modifier.weight(1f).padding(end = Spacing.m))
             Text(
                 text = options[idx],
-                color = colors.green,
-                fontFamily = Manrope,
-                fontSize = 12.5.sp,
-                fontWeight = FontWeight.SemiBold,
+                color = scheme.secondary,
+                style = MaterialTheme.typography.labelLargeEmphasized,
                 textAlign = TextAlign.End,
                 maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -1186,8 +1212,8 @@ private val LocalSettingsRows = androidx.compose.runtime.compositionLocalOf<Sett
             )
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight, null,
-                tint = colors.text3,
-                modifier = Modifier.size(17.dp).padding(start = 2.dp),
+                tint = scheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp).padding(start = Spacing.xs),
             )
         }
     }
@@ -1201,27 +1227,26 @@ private val LocalSettingsRows = androidx.compose.runtime.compositionLocalOf<Sett
 }
 
 @Composable private fun NavRow(title: String, desc: String, onClick: () -> Unit) {
-    val colors = seedless
     SettingSlab(onClick = onClick, external = externalFor(title, desc)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            RowText(title, desc, Modifier.weight(1f).padding(end = 12.dp))
+            RowText(title, desc, Modifier.weight(1f).padding(end = Spacing.m))
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight, null,
-                tint = colors.text3, modifier = Modifier.size(19.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp),
             )
         }
     }
 }
 
 @Composable private fun TextFieldRow(title: String, desc: String, value: String, maxLen: Int, onChange: (String) -> Unit) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     var field by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(value, androidx.compose.ui.text.TextRange(value.length))) }
     androidx.compose.runtime.LaunchedEffect(value) { if (field.text != value) field = field.copy(text = value) }
     SettingSlab {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             RowText(title, desc, Modifier.weight(1f))
             OutlinedTextField(
@@ -1234,15 +1259,18 @@ private val LocalSettingsRows = androidx.compose.runtime.compositionLocalOf<Sett
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(
                     onDone = { focusManager.clearFocus() },
                 ),
-                shape = RoundedCornerShape(10.dp),
-                textStyle = androidx.compose.ui.text.TextStyle(
-                    fontFamily = Manrope, fontSize = 13.sp, color = colors.text,
-                ),
+                shape = MaterialTheme.shapes.small,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface),
                 colors = androidx.compose.material3.TextFieldDefaults.colors(
-                    focusedContainerColor = colors.surface2,
-                    unfocusedContainerColor = colors.surface2,
-                    focusedIndicatorColor = colors.green,
-                    unfocusedIndicatorColor = colors.line,
+                    focusedTextColor = scheme.onSurface,
+                    unfocusedTextColor = scheme.onSurface,
+                    focusedContainerColor = scheme.surfaceContainerHigh,
+                    unfocusedContainerColor = scheme.surfaceContainerHigh,
+                    cursorColor = scheme.secondary,
+                    focusedIndicatorColor = scheme.secondary,
+                    unfocusedIndicatorColor = scheme.outlineVariant,
+                    focusedLabelColor = scheme.secondary,
+                    unfocusedLabelColor = scheme.onSurfaceVariant,
                 ),
                 modifier = Modifier.width(150.dp),
             )
@@ -1261,51 +1289,66 @@ private fun daysInMonth(m: Int) = when (m) { 2 -> 29; 4, 6, 9, 11 -> 30; else ->
     val monthNames = months(uiContext)
     var open by remember { mutableStateOf(false) }
     val mCur = month.coerceIn(1, 12)
-    Row(
-        Modifier.fillMaxWidth().clickable { open = true }.padding(18.dp, 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RowText(title, desc, Modifier.weight(1f).padding(end = 12.dp))
-        Text(uiContext.getString(R.string.birthday_month_day, monthNames[mCur - 1], day), color = MaterialTheme.colorScheme.primary, fontSize = 14.sp,
-            textAlign = TextAlign.End, modifier = Modifier.width(120.dp))
+    SettingSlab(onClick = { open = true }, external = externalFor(title, desc)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            RowText(title, desc, Modifier.weight(1f).padding(end = Spacing.m))
+            Text(
+                uiContext.getString(R.string.birthday_month_day, monthNames[mCur - 1], day),
+                color = MaterialTheme.colorScheme.secondary,
+                style = MaterialTheme.typography.labelLargeEmphasized,
+                textAlign = TextAlign.End, modifier = Modifier.width(120.dp),
+            )
+        }
     }
     if (open) {
         var m by remember { mutableStateOf(mCur) }
         var d by remember { mutableStateOf(day.coerceIn(1, daysInMonth(mCur))) }
         AlertDialog(
             onDismissRequest = { open = false },
-            title = { Text(title) },
+            title = { Text(title, style = MaterialTheme.typography.titleLarge) },
             text = {
-                Row(Modifier.height(240.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.height(240.dp), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     val mScroll = rememberScrollState()
                     Column(Modifier.weight(1f)
-                        .verticalScrollbar(mScroll, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
+                        .verticalScrollbar(mScroll, MaterialTheme.colorScheme.outline)
                         .verticalScroll(mScroll)) {
                         monthNames.forEachIndexed { i, name ->
+                            val monthSelected = m == i + 1
                             Row(
-                                Modifier.fillMaxWidth().clickable {
+                                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable {
                                     m = i + 1; if (d > daysInMonth(m)) d = daysInMonth(m)
-                                }.padding(vertical = 8.dp),
+                                }.padding(vertical = Spacing.s),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                RadioButton(selected = m == i + 1, onClick = {
+                                RadioButton(selected = monthSelected, onClick = {
                                     m = i + 1; if (d > daysInMonth(m)) d = daysInMonth(m)
                                 })
-                                Text(name, fontSize = 14.sp, modifier = Modifier.padding(start = 4.dp))
+                                Text(
+                                    name,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = if (monthSelected) MaterialTheme.typography.bodyLargeEmphasized else MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.padding(start = Spacing.xs),
+                                )
                             }
                         }
                     }
                     val dScroll = rememberScrollState()
                     Column(Modifier.width(96.dp)
-                        .verticalScrollbar(dScroll, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
+                        .verticalScrollbar(dScroll, MaterialTheme.colorScheme.outline)
                         .verticalScroll(dScroll)) {
                         for (dd in 1..daysInMonth(m)) {
+                            val daySelected = d == dd
                             Row(
-                                Modifier.fillMaxWidth().clickable { d = dd }.padding(vertical = 8.dp),
+                                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { d = dd }.padding(vertical = Spacing.s),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                RadioButton(selected = d == dd, onClick = { d = dd })
-                                Text(dd.toString(), fontSize = 14.sp, modifier = Modifier.padding(start = 4.dp))
+                                RadioButton(selected = daySelected, onClick = { d = dd })
+                                Text(
+                                    dd.toString(),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = if (daySelected) MaterialTheme.typography.bodyLargeEmphasized else MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.padding(start = Spacing.xs),
+                                )
                             }
                         }
                     }
@@ -1327,25 +1370,37 @@ private fun daysInMonth(m: Int) = when (m) { 2 -> 29; 4, 6, 9, 11 -> 30; else ->
         uiContext.getString(R.string.date_time_value, android.text.format.DateFormat.getDateFormat(ctx).format(date),
             android.text.format.DateFormat.getTimeFormat(ctx).format(date))
     }
-    Row(
-        Modifier.fillMaxWidth().clickable(enabled = enabled) {
-            val c = java.util.Calendar.getInstance().apply { if (epochMillis > 0L) timeInMillis = epochMillis }
-            android.app.DatePickerDialog(ctx, { _, y, mo, dy ->
-                android.app.TimePickerDialog(ctx, { _, h, mi ->
-                    val out = java.util.Calendar.getInstance()
-                    out.set(y, mo, dy, h, mi, 0)
-                    out.set(java.util.Calendar.MILLISECOND, 0)
-                    onChange(out.timeInMillis)
-                }, c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE),
-                    android.text.format.DateFormat.is24HourFormat(ctx)).show()
-            }, c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH),
-                c.get(java.util.Calendar.DAY_OF_MONTH)).show()
-        }.padding(18.dp, 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+    SettingSlab(
+        onClick = if (enabled) {
+            {
+                val c = java.util.Calendar.getInstance().apply { if (epochMillis > 0L) timeInMillis = epochMillis }
+                android.app.DatePickerDialog(ctx, { _, y, mo, dy ->
+                    android.app.TimePickerDialog(ctx, { _, h, mi ->
+                        val out = java.util.Calendar.getInstance()
+                        out.set(y, mo, dy, h, mi, 0)
+                        out.set(java.util.Calendar.MILLISECOND, 0)
+                        onChange(out.timeInMillis)
+                    }, c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE),
+                        android.text.format.DateFormat.is24HourFormat(ctx)).show()
+                }, c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH),
+                    c.get(java.util.Calendar.DAY_OF_MONTH)).show()
+            }
+        } else {
+            null
+        },
+        external = externalFor(title, desc),
     ) {
-        RowText(title, desc, Modifier.weight(1f).padding(end = 12.dp))
-        Text(label, color = if (enabled) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 14.sp, textAlign = TextAlign.End, modifier = Modifier.width(120.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.alpha(if (enabled) 1f else 0.4f),
+        ) {
+            RowText(title, desc, Modifier.weight(1f).padding(end = Spacing.m))
+            Text(
+                label,
+                color = MaterialTheme.colorScheme.secondary,
+                style = MaterialTheme.typography.labelLargeEmphasized,
+                textAlign = TextAlign.End, modifier = Modifier.width(120.dp),
+            )
+        }
     }
 }
