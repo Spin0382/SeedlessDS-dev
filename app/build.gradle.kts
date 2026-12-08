@@ -18,7 +18,8 @@ android {
 
     defaultConfig {
         applicationId = "com.seedlessds.app"
-        minSdk = 21
+        // Material3 1.5.0 (Expressive) declares minSdk 24 in its manifest.
+        minSdk = 24
         targetSdk = 36
         versionCode = 114
         versionName = "1.0.3"
