@@ -451,7 +451,7 @@
     <string name="settings_avoids_skipping_frames_that_would_cause">"Avoids skipping frames that would cause visual glitches."</string>
     <string name="settings_behavior">"Behavior"</string>
     <string name="settings_low_latency">"Low input latency"</string>
-    <string name="settings_low_latency_description">"Reduces touchscreen latency and may use more CPU. Applies when you open the next game."</string>
+    <string name="settings_low_latency_description">"Applies when you open the next game."</string>
     <string name="settings_birthday">"Birthday"</string>
     <string name="settings_blends_frames_to_smooth_the_flicker_of_some">"Blends frames to smooth the flicker of some effects."</string>
     <string name="settings_bottom_only">"Bottom only"</string>
@@ -490,7 +490,7 @@
     <string name="settings_disable_back_button">"Disable Back button"</string>
     <string name="settings_disable_edge_marking">"Disable edge-marking"</string>
     <string name="settings_download_box_art">"Download box art"</string>
-    <string name="settings_drops_the_3d_resolution_one_step_when_the_game_falls_behind_and_raises_it_b">"Drops the 3D resolution one step when the game falls behind and raises it back when it catches up. Needs an internal resolution above 2x."</string>
+    <string name="settings_drops_the_3d_resolution_one_step_when_the_game_falls_behind_and_raises_it_b">"Needs an internal resolution above 2x."</string>
     <string name="settings_ds_firmware">"DS firmware"</string>
     <string name="settings_ds_system">"DS system"</string>
     <string name="settings_dualscreen_presets_config">"Dual screen presets"</string>
@@ -522,7 +522,7 @@
     <string name="settings_fps_with_transparent_background">"FPS with transparent background"</string>
     <string name="settings_framerate_stabilizer">"Framerate stabilizer"</string>
     <string name="settings_frames">"frames"</string>
-    <string name="settings_frames_to_hold_back_the_built_in_screen_so_it_lines_up_with_a_tv_monitor_th">"Frames to hold back the built-in screen so it lines up with a TV/monitor that shows the external screen late. 0 = off. The built-in screen shows the frame from N frames ago, so both screens stay fluid. Try 1 and 2 while watching something that crosses both screens."</string>
+    <string name="settings_frames_to_hold_back_the_built_in_screen_so_it_lines_up_with_a_tv_monitor_th">"0 = off. The built-in screen shows the frame from N frames ago."</string>
     <string name="settings_frameskip">"Frameskip"</string>
     <string name="settings_frameskip_fast_forward_3d_render_fps">"Frameskip, fast-forward, 3D render, FPS"</string>
     <string name="settings_frameskip_value">"Frameskip value"</string>
@@ -535,7 +535,7 @@
     <string name="settings_fxaa_hq" translatable="false">"FXAA HQ"</string>
     <string name="settings_gba_cartridge">"GBA Cartridge"</string>
     <string name="settings_global">"Global"</string>
-    <string name="settings_global_settings">"GLOBAL SETTINGS"</string>
+    <string name="settings_global_settings">"Global settings"</string>
     <string name="settings_got_it">"Got it"</string>
     <string name="settings_hardcore">"%1$s hardcore"</string>
     <string name="settings_hardware">"Hardware"</string>
@@ -544,7 +544,7 @@
     <string name="settings_hide_when_a_gamepad_is_connected">"Hide when a gamepad is connected"</string>
     <string name="settings_hides_the_on_screen_buttons_when_a_controller">"Hides the on-screen buttons when a controller (or built-in handheld buttons) is detected. You can still show them from the pause menu."</string>
     <string name="settings_high">"High"</string>
-    <string name="settings_how_many_frames_to_skip_manual_mode_only">"How many frames to skip (Manual mode only)."</string>
+    <string name="settings_how_many_frames_to_skip_manual_mode_only">"Manual mode only."</string>
     <string name="settings_how_the_ds_s_two_screens_are_arranged">"How the DS\'s two screens are arranged."</string>
     <string name="settings_hq2x" translatable="false">"HQ2X"</string>
     <string name="settings_identifies_the_game_and_tracks_your">"Identifies the game and tracks your achievements (Casual mode)."</string>
@@ -630,7 +630,7 @@
     <string name="settings_overlays_your_current_retroachievements_rich">"Overlays your current RetroAchievements Rich Presence text on top of the game (what RA reports as your activity)."</string>
     <string name="settings_pad_style">"Pad style"</string>
     <string name="settings_password">"Password"</string>
-    <string name="settings_per_game_settings">"PER-GAME SETTINGS"</string>
+    <string name="settings_per_game_settings">"Per-game settings"</string>
     <string name="settings_performance">"Performance"</string>
     <string name="settings_performance_cheats_bios_data">"Performance, cheats, BIOS, data"</string>
     <string name="settings_persian_orange">"Persian Orange"</string>
@@ -737,7 +737,7 @@
     <string name="settings_toolbox">"Toolbox"</string>
     <string name="settings_top_only">"Top only"</string>
     <string name="settings_tracks_achievements_without_sending_unlocks">"Tracks achievements without sending unlocks to the server."</string>
-    <string name="settings_transparency_of_the_buttons_at_0_they_re">"Transparency of the buttons. At 0 they\'re invisible but still work."</string>
+    <string name="settings_transparency_of_the_buttons_at_0_they_re">"At 0 the buttons are invisible but still work."</string>
     <string name="settings_trims_the_rom_s_padding_to_save_space">"Trims the ROM\'s padding to save space."</string>
     <string name="settings_tufts_blue">"Tufts Blue"</string>
     <string name="settings_turns_on_off_with_a_tap_instead_of_holding">"Turns on/off with a tap instead of holding."</string>
@@ -763,7 +763,7 @@
     <string name="settings_volume_latency_microphone">"Volume, latency, microphone"</string>
     <string name="settings_what_to_do_with_a_connected_external_monitor_tv">"What to do with a connected external monitor/TV."</string>
     <string name="settings_when_opening_a_game_automatically_loads_the">"When opening a game, automatically loads the last saved state."</string>
-    <string name="settings_where_game_saves_and_savestates_are_kept_next_to_the_rom_makes_them_visible">"Where game saves and savestates are kept. Next to the ROM makes them visible to file managers and other emulators; existing app saves are copied over on first use when opening a game from the library."</string>
+    <string name="settings_where_game_saves_and_savestates_are_kept_next_to_the_rom_makes_them_visible">"Next to the ROM: visible to file managers and other emulators."</string>
     <string name="settings_where_the_leftover_space_goes_on_the_device">"Where the leftover space goes on the device."</string>
     <string name="settings_where_the_leftover_space_goes_on_the_external">"Where the leftover space goes on the external display."</string>
     <string name="settings_where_to_place_the_button_that_opens_the_game">"Where to place the ☰ button that opens the game menu."</string>
@@ -771,7 +771,7 @@
     <string name="settings_which_ds_screen_to_send_to_the_external">"Which DS screen to send to the external display. If it\'s the bottom one, touch works from that display."</string>
     <string name="settings_which_motor_to_use_for_rumble">"Which motor to use for rumble."</string>
     <string name="settings_wood">"Wood"</string>
-    <string name="settings_writes_seedlessds_log_in_your_first_rom_folder_device_library_screens_game">"Writes SeedlessDS.log in your first ROM folder: device, library, screens, game start and errors. Turn it on only when asked for a report; the file rotates at 4 MB."</string>
+    <string name="settings_writes_seedlessds_log_in_your_first_rom_folder_device_library_screens_game">"Writes SeedlessDS.log in your first ROM folder. Rotates at 4 MB."</string>
     <string name="settings_x" translatable="false">"x"</string>
     <string name="settings_your_password_is_not_saved_only_an_encrypted">"Your password is not saved; only an encrypted token is stored."</string>
     <string name="settings_zfast_lcd" translatable="false">"zfast_lcd"</string>

@@ -93,12 +93,11 @@ fun LibraryFilterChip(
             Spacer(Modifier.width(5.dp))
         }
         Text(
-            text = label.uppercase(),
+            text = label,
             color = if (active) Color.White else colors.text2,
-            fontFamily = SeedlessMono,
-            fontSize = 10.5.sp,
+            fontFamily = Manrope,
+            fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.5.sp,
         )
     }
 }
@@ -207,12 +206,11 @@ fun SortChip(
             .padding(horizontal = 9.dp, vertical = 5.dp),
     ) {
         Text(
-            text = label.uppercase(),
+            text = label,
             color = if (active) colors.green else colors.text3,
-            fontFamily = SeedlessMono,
-            fontSize = 8.5.sp,
+            fontFamily = Manrope,
+            fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.5.sp,
         )
         if (active) {
             Text(

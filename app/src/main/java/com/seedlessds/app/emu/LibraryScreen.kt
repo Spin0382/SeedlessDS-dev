@@ -410,7 +410,7 @@ fun LibraryScreen(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = uiContext.resources.getQuantityString(R.plurals.library_games_profile, games.size, games.size, profile),
+                                text = uiContext.resources.getQuantityString(R.plurals.common_games, games.size, games.size),
                                 color = colors.text3,
                                 fontFamily = SeedlessMono,
                                 fontSize = 9.sp,
@@ -418,7 +418,7 @@ fun LibraryScreen(
                         }
                     } else {
                         SeedlessBrandHeader(
-                            subtitle = uiContext.resources.getQuantityString(R.plurals.library_games_profile, games.size, games.size, profile),
+                            subtitle = uiContext.resources.getQuantityString(R.plurals.common_games, games.size, games.size),
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -1069,7 +1069,7 @@ private fun GameDetailDialog(
                 )
                 Text(
                     text = buildString {
-                        append(uiContext.getString(R.string.library_platform_profile, RomLibrary.platformLabel(uiContext, platform), profile).uppercase())
+                        append(uiContext.getString(R.string.library_platform_profile, RomLibrary.platformLabel(uiContext, platform), profile))
                         if (stats.playTimeMs >= 60_000L) append(uiContext.getString(R.string.detail_suffix, RomLibrary.formatPlayTime(uiContext, stats.playTimeMs)))
                     },
                     color = colors.text3,
@@ -1288,11 +1288,6 @@ private fun EmptyLibrary(onAddFolder: () -> Unit, onOpenSingle: () -> Unit, modi
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val colors = seedless
     Column(modifier.padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-        Box(
-            Modifier.size(72.dp).clip(RoundedCornerShape(18.dp)).background(colors.greenDim),
-            contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Rounded.VideogameAsset, null, tint = colors.green, modifier = Modifier.size(34.dp)) }
-        Spacer(Modifier.height(18.dp))
         Text(
             text = uiContext.getString(R.string.library_your_library_is_empty),
             color = colors.text,

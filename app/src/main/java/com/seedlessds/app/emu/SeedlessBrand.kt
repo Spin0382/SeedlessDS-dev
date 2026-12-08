@@ -169,12 +169,11 @@ fun SeedlessScreenScaffold(
                         )
                         if (subtitle != null) {
                             Text(
-                                text = subtitle.uppercase(),
+                                text = subtitle,
                                 color = colors.text3,
-                                fontFamily = SeedlessMono,
-                                fontSize = 9.sp,
-                                lineHeight = 12.sp,
-                                letterSpacing = 0.6.sp,
+                                fontFamily = Manrope,
+                                fontSize = 11.sp,
+                                lineHeight = 14.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )

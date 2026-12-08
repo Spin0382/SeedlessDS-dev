@@ -112,12 +112,11 @@ fun SeedlessSectionLabel(
 ) {
     val colors = seedless
     Text(
-        text = text.uppercase(),
+        text = text,
         color = colors.text3,
-        fontFamily = SeedlessMono,
-        fontSize = 10.sp,
+        fontFamily = Manrope,
+        fontSize = 12.sp,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = 0.8.sp,
         modifier = modifier.padding(start = 2.dp, top = 20.dp, bottom = 9.dp),
     )
 }
