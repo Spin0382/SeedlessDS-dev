@@ -14,15 +14,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Info
@@ -32,6 +31,7 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,14 +43,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.seedlessds.app.ra.RaLbEntry
 import com.seedlessds.app.ra.RaLeaderboard
@@ -72,7 +69,7 @@ fun LeaderboardsScreen(onBack: () -> Unit) {
     val current = openLb
     if (current != null) { LeaderboardEntries(current) { openLb = null }; return }
 
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     SeedlessRailScaffold(
         onBack = onBack,
         acceptLabel = uiContext.getString(R.string.common_view),
@@ -80,16 +77,13 @@ fun LeaderboardsScreen(onBack: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(
                     text = uiContext.getString(R.string.common_leaderboards),
-                    color = colors.text,
-                    fontFamily = SpaceGrotesk,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.onSurface,
+                    style = MaterialTheme.typography.titleMediumEmphasized,
                 )
                 Text(
                     text = title ?: uiContext.getString(R.string.common_no_game_identified),
-                    color = colors.text3,
-                    fontFamily = SeedlessMono,
-                    fontSize = 9.sp,
+                    color = scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -122,22 +116,21 @@ fun LeaderboardsScreen(onBack: () -> Unit) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.widthIn(max = 760.dp).fillMaxSize().align(Alignment.TopCenter)) {
                 if (loggedIn && buckets.isNotEmpty()) Row(
-                    Modifier.fillMaxWidth().padding(16.dp, 8.dp, 16.dp, 4.dp),
+                    Modifier.fillMaxWidth().padding(start = Spacing.l, top = Spacing.s, end = Spacing.l, bottom = Spacing.xs),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Rounded.Info, null, tint = colors.text3, modifier = Modifier.size(13.dp))
+                    Icon(Icons.Rounded.Info, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                     Text(
                         text = uiContext.getString(R.string.leaderboards_live_tracking_and_submission_require_hardcore),
-                        color = colors.text3,
-                        fontFamily = Manrope,
-                        fontSize = 11.sp,
-                        modifier = Modifier.padding(start = 6.dp),
+                        color = scheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(start = Spacing.s),
                     )
                 }
                 when {
                     !loggedIn -> LbEmpty(uiContext.getString(R.string.leaderboards_sign_in_at_settings_retroachievements_to_see))
                     loading && buckets.isEmpty() -> Box(Modifier.fillMaxSize(), Alignment.Center) {
-                        CircularProgressIndicator(color = colors.green)
+                        CircularProgressIndicator()
                     }
                     buckets.isEmpty() -> LbEmpty(
                         if (title == null) uiContext.getString(R.string.achievements_this_game_isn_t_identified_in_retroachievements)
@@ -146,9 +139,9 @@ fun LeaderboardsScreen(onBack: () -> Unit) {
                     else -> LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize()
-                            .verticalScrollbar(listState, colors.green.copy(alpha = 0.4f)),
-                        contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp),
-                        verticalArrangement = Arrangement.spacedBy(7.dp),
+                            .verticalScrollbar(listState, scheme.secondary),
+                        contentPadding = PaddingValues(start = Spacing.l, top = Spacing.xs, end = Spacing.l, bottom = Spacing.xl),
+                        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                     ) {
                         buckets.forEach { bucket ->
                             item(key = "lh-${bucket.type}") {
@@ -157,9 +150,13 @@ fun LeaderboardsScreen(onBack: () -> Unit) {
                                     Modifier.fillMaxWidth(),
                                 )
                             }
-                            items(bucket.leaderboards, key = { "l-${it.id}" }) { lb ->
+                            itemsIndexed(bucket.leaderboards, key = { _, lb -> "l-${lb.id}" }) { index, lb ->
                                 val i = flat.indexOf(lb)
-                                LeaderboardRow(lb, i == cursor.index) {
+                                LeaderboardRow(
+                                    lb = lb,
+                                    shape = ListItemDefaults.segmentedShapes(index, bucket.leaderboards.size),
+                                    selected = i == cursor.index,
+                                ) {
                                     cursor.select(i)
                                     openLb = lb
                                 }
@@ -173,11 +170,17 @@ fun LeaderboardsScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun LeaderboardRow(lb: RaLeaderboard, selected: Boolean, onClick: () -> Unit) {
+private fun LeaderboardRow(
+    lb: RaLeaderboard,
+    shape: Shape,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     SeedlessRow(
-        minHeight = 54.dp,
+        minHeight = 56.dp,
+        shape = shape,
         selected = selected,
         external = {
             ExternalSettingInfo(
@@ -188,23 +191,19 @@ private fun LeaderboardRow(lb: RaLeaderboard, selected: Boolean, onClick: () -> 
         },
         onClick = onClick,
     ) {
-        Icon(Icons.Rounded.Leaderboard, null, tint = colors.text2, modifier = Modifier.size(19.dp))
-        Column(Modifier.weight(1f).padding(start = 11.dp)) {
+        Icon(Icons.Rounded.Leaderboard, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+        Column(Modifier.weight(1f).padding(start = Spacing.m)) {
             Text(
                 text = lb.title.ifBlank { uiContext.getString(R.string.unknown_symbol) },
-                color = colors.text,
-                fontFamily = Manrope,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
+                color = scheme.onSurface,
+                style = MaterialTheme.typography.titleSmallEmphasized,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             if (lb.description.isNotBlank()) Text(
                 text = lb.description,
-                color = colors.text3,
-                fontFamily = Manrope,
-                fontSize = 11.5.sp,
-                lineHeight = 15.sp,
+                color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -212,15 +211,13 @@ private fun LeaderboardRow(lb: RaLeaderboard, selected: Boolean, onClick: () -> 
         if (lb.trackerValue.isNotBlank() && lb.state in 1..2) {
             Text(
                 text = lb.trackerValue,
-                color = colors.green,
-                fontFamily = SeedlessMono,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
+                color = scheme.onSecondaryContainer,
+                style = MaterialTheme.typography.labelMediumEmphasized.copy(fontFeatureSettings = "tnum"),
                 modifier = Modifier
-                    .padding(start = 8.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(colors.greenDim)
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                    .padding(start = Spacing.s)
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .background(scheme.secondaryContainer)
+                    .padding(horizontal = Spacing.s, vertical = Spacing.xs),
             )
         }
     }
@@ -237,25 +234,22 @@ private fun LeaderboardEntries(lb: RaLeaderboard, onBack: () -> Unit) {
 
     LaunchedEffect(lb.id, aroundMe) { RetroAchievements.fetchLbEntries(lb.id, lb.title, aroundUser = aroundMe) }
 
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     SeedlessRailScaffold(
         onBack = onBack,
         header = {
             Column(Modifier.weight(1f)) {
                 Text(
                     text = lb.title.ifBlank { uiContext.getString(R.string.leaderboards_leaderboard) },
-                    color = colors.text,
-                    fontFamily = SpaceGrotesk,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.onSurface,
+                    style = MaterialTheme.typography.titleMediumEmphasized,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (lb.description.isNotBlank()) Text(
                     text = lb.description,
-                    color = colors.text3,
-                    fontFamily = SeedlessMono,
-                    fontSize = 9.sp,
+                    color = scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -277,25 +271,34 @@ private fun LeaderboardEntries(lb: RaLeaderboard, onBack: () -> Unit) {
                     options = listOf(uiContext.getString(R.string.common_top), uiContext.getString(R.string.leaderboards_around_me)),
                     selected = if (aroundMe) 1 else 0,
                     onSelect = { aroundMe = it == 1 },
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m),
                 )
                 when {
                     loading && entries.isEmpty() -> Box(Modifier.fillMaxSize(), Alignment.Center) {
-                        CircularProgressIndicator(color = colors.green)
+                        CircularProgressIndicator()
                     }
-                    error != null -> LbEmpty(error ?: uiContext.getString(R.string.common_couldn_t_load_entries))
+                    error != null -> LbEmpty(
+                        msg = error ?: uiContext.getString(R.string.common_couldn_t_load_entries),
+                        isError = true,
+                    )
                     entries.isEmpty() -> LbEmpty(uiContext.getString(R.string.leaderboards_no_entries_yet))
                     else -> LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize()
-                            .verticalScrollbar(listState, colors.green.copy(alpha = 0.4f)),
-                        contentPadding = PaddingValues(16.dp, 0.dp, 16.dp, 24.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                            .verticalScrollbar(listState, scheme.secondary),
+                        contentPadding = PaddingValues(start = Spacing.l, top = Spacing.xs, end = Spacing.l, bottom = Spacing.xl),
+                        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                     ) {
                         itemsIndexed(
                             entries,
                             key = { _, e -> "e-${e.rank}-${e.user}" },
-                        ) { i, e -> EntryRow(e, i == cursor.index) }
+                        ) { i, e ->
+                            EntryRow(
+                                e = e,
+                                shape = ListItemDefaults.segmentedShapes(i, entries.size),
+                                selected = i == cursor.index,
+                            )
+                        }
                     }
                 }
             }
@@ -304,10 +307,9 @@ private fun LeaderboardEntries(lb: RaLeaderboard, onBack: () -> Unit) {
 }
 
 @Composable
-private fun EntryRow(e: RaLbEntry, selected: Boolean) {
+private fun EntryRow(e: RaLbEntry, shape: Shape, selected: Boolean) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
-    val shape = RoundedCornerShape(12.dp)
+    val scheme = MaterialTheme.colorScheme
     if (selected) {
         LaunchedEffect(e.rank, e.user) {
             ExternalInfoBus.show {
@@ -323,42 +325,37 @@ private fun EntryRow(e: RaLbEntry, selected: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .clip(shape)
-            .background(if (e.isYou) colors.greenDim else colors.surface)
+            .background(if (e.isYou) scheme.secondaryContainer else scheme.surfaceContainerLow)
             .let {
                 when {
-                    selected -> it.border(2.dp, colors.red, shape)
-                    e.isYou -> it.border(1.dp, colors.green.copy(alpha = 0.4f), shape)
+                    selected -> it.border(2.dp, scheme.primary, shape)
+                    e.isYou -> it.border(1.dp, scheme.secondary, shape)
                     else -> it
                 }
             }
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = Spacing.m, vertical = Spacing.s),
     ) {
         Text(
             text = uiContext.getString(R.string.leaderboard_rank, e.rank),
-            color = if (e.isYou) colors.green else colors.text3,
-            fontFamily = SeedlessMono,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
+            color = if (e.isYou) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMediumEmphasized.copy(fontFeatureSettings = "tnum"),
             modifier = Modifier.width(48.dp),
         )
-        Avatar(e.avatarUrl, 28.dp)
+        Avatar(e.avatarUrl, 32.dp)
         Text(
             text = e.user,
-            color = colors.text,
-            fontFamily = Manrope,
-            fontSize = 13.sp,
-            fontWeight = if (e.isYou) FontWeight.Bold else FontWeight.Medium,
+            color = if (e.isYou) scheme.onSecondaryContainer else scheme.onSurface,
+            style = if (e.isYou) MaterialTheme.typography.titleSmallEmphasized else MaterialTheme.typography.titleSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).padding(start = 10.dp),
+            modifier = Modifier.weight(1f).padding(start = Spacing.m),
         )
         Text(
             text = e.display,
-            color = colors.text,
-            fontFamily = SeedlessMono,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
+            color = if (e.isYou) scheme.onSecondaryContainer else scheme.onSurface,
+            style = MaterialTheme.typography.titleMediumEmphasized.copy(fontFeatureSettings = "tnum"),
         )
     }
 }
@@ -366,12 +363,12 @@ private fun EntryRow(e: RaLbEntry, selected: Boolean) {
 @Composable
 private fun Avatar(url: String?, size: androidx.compose.ui.unit.Dp) {
     if (url.isNullOrBlank()) {
-        val colors = seedless
+        val scheme = MaterialTheme.colorScheme
         Box(
-            Modifier.size(size).clip(CircleShape).background(colors.surface2),
+            Modifier.size(size).clip(CircleShape).background(scheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Rounded.Person, null, tint = colors.text3, modifier = Modifier.size(size * 0.6f))
+            Icon(Icons.Rounded.Person, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(size * 0.6f))
         }
     } else {
         AsyncImage(model = url, contentDescription = null, modifier = Modifier.size(size).clip(CircleShape))
@@ -379,16 +376,15 @@ private fun Avatar(url: String?, size: androidx.compose.ui.unit.Dp) {
 }
 
 @Composable
-private fun LbEmpty(msg: String) {
-    val colors = seedless
-    Box(Modifier.fillMaxSize().padding(32.dp), Alignment.Center) {
+private fun LbEmpty(msg: String, isError: Boolean = false) {
+    val scheme = MaterialTheme.colorScheme
+    Box(Modifier.fillMaxSize().padding(Spacing.xxl), Alignment.Center) {
         Text(
             text = msg,
-            color = colors.text3,
-            fontFamily = Manrope,
-            fontSize = 13.sp,
-            lineHeight = 19.sp,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            color = if (isError) scheme.error else scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.widthIn(max = 420.dp),
         )
     }
 }

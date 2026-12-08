@@ -5,11 +5,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -33,10 +30,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -46,15 +43,14 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.WorkspacePremium
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -66,15 +62,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.seedlessds.app.ra.RaAchievement
 import com.seedlessds.app.ra.RaBucket
@@ -85,7 +76,7 @@ import com.seedlessds.app.ra.RetroAchievements
 @Composable
 fun AchievementsScreen(onBack: () -> Unit) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     val buckets by RetroAchievements.achievements
     val loading by RetroAchievements.achLoading
     val loggedIn by RetroAchievements.loggedIn
@@ -130,16 +121,13 @@ fun AchievementsScreen(onBack: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(
                     text = uiContext.getString(R.string.common_achievements),
-                    color = colors.text,
-                    fontFamily = SpaceGrotesk,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.onSurface,
+                    style = MaterialTheme.typography.titleMediumEmphasized,
                 )
                 Text(
                     text = title ?: uiContext.getString(R.string.common_no_game_identified),
-                    color = colors.text3,
-                    fontFamily = SeedlessMono,
-                    fontSize = 9.sp,
+                    color = scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -156,7 +144,7 @@ fun AchievementsScreen(onBack: () -> Unit) {
             when {
                 !loggedIn -> EmptyMsg(uiContext.getString(R.string.achievements_sign_in_at_settings_retroachievements_to_see))
                 loading && buckets.isEmpty() -> Box(Modifier.fillMaxSize(), Alignment.Center) {
-                    CircularProgressIndicator(color = colors.green)
+                    CircularProgressIndicator()
                 }
                 buckets.isEmpty() -> EmptyMsg(
                     if (title == null) uiContext.getString(R.string.achievements_this_game_isn_t_identified_in_retroachievements)
@@ -168,16 +156,20 @@ fun AchievementsScreen(onBack: () -> Unit) {
                         .widthIn(max = 760.dp)
                         .fillMaxSize()
                         .align(Alignment.TopCenter)
-                        .verticalScrollbar(listState, colors.green.copy(alpha = 0.4f)),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp, 4.dp, 16.dp, 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(7.dp),
+                        .verticalScrollbar(listState, scheme.secondary),
+                    contentPadding = PaddingValues(start = Spacing.l, top = Spacing.xs, end = Spacing.l, bottom = Spacing.xl),
+                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                 ) {
                     buckets.forEach { bucket ->
                         item(key = "h-${bucket.type}") { BucketHeader(bucket) }
-                        items(bucket.achievements, key = { "a-${it.id}" }) { a ->
+                        itemsIndexed(
+                            bucket.achievements,
+                            key = { _, a -> "a-${a.id}" },
+                        ) { index, a ->
                             val flatIndex = flat.indexOf(a)
                             AchievementRow(
                                 a = a,
+                                shape = ListItemDefaults.segmentedShapes(index, bucket.achievements.size),
                                 selected = flatIndex == cursor.index,
                                 onFocused = { pushAchievementToExternal(uiContext, a) },
                             ) {
@@ -195,24 +187,20 @@ fun AchievementsScreen(onBack: () -> Unit) {
 @Composable
 private fun SummaryChip(unlocked: Int, total: Int, score: Int) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     Column(
         horizontalAlignment = Alignment.End,
-        modifier = Modifier.padding(end = 6.dp),
+        modifier = Modifier.padding(end = Spacing.s),
     ) {
         Text(
             text = uiContext.getString(R.string.achievement_count_ratio, unlocked, total),
-            color = colors.text,
-            fontFamily = SeedlessMono,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
+            color = scheme.onSurface,
+            style = MaterialTheme.typography.titleMediumEmphasized.copy(fontFeatureSettings = "tnum"),
         )
         Text(
             text = uiContext.getString(R.string.common_pts, score),
-            color = SeedlessColors.gold,
-            fontFamily = SeedlessMono,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.SemiBold,
+            color = scheme.onTertiaryContainer,
+            style = MaterialTheme.typography.labelSmallEmphasized.copy(fontFeatureSettings = "tnum"),
         )
     }
 }
@@ -227,13 +215,13 @@ private fun BucketHeader(bucket: RaBucket) =
 @Composable
 private fun AchievementRow(
     a: RaAchievement,
+    shape: Shape,
     selected: Boolean,
     onFocused: (RaAchievement) -> Unit,
     onClick: () -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
-    val shape = RoundedCornerShape(13.dp)
+    val scheme = MaterialTheme.colorScheme
     val focused = selected
     LaunchedEffect(focused) { if (focused) onFocused(a) }
     Row(
@@ -241,73 +229,62 @@ private fun AchievementRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(if (a.unlocked) colors.greenDim else colors.surface)
+            .background(if (a.unlocked) scheme.secondaryContainer else scheme.surfaceContainerLow)
             .border(
                 width = if (focused) 2.dp else 1.dp,
-                color = when {
-                    focused -> colors.red
-                    a.unlocked -> colors.green.copy(alpha = 0.35f)
-                    else -> colors.line
-                },
+                color = if (focused) scheme.primary else scheme.outlineVariant,
                 shape = shape,
             )
             .clickable(onClick = onClick)
-            .padding(11.dp),
+            .padding(Spacing.m),
     ) {
-        Badge(a.badgeUrl, 42.dp, dim = !a.unlocked)
-        Column(Modifier.weight(1f).padding(start = 11.dp)) {
+        Badge(a.badgeUrl, 48.dp)
+        Column(Modifier.weight(1f).padding(start = Spacing.m)) {
             Text(
                 text = a.title.ifBlank { uiContext.getString(R.string.unknown_symbol) },
-                color = colors.text,
-                fontFamily = Manrope,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
+                color = if (a.unlocked) scheme.onSecondaryContainer else scheme.onSurface,
+                style = MaterialTheme.typography.titleSmallEmphasized,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = a.description,
-                color = colors.text3,
-                fontFamily = Manrope,
-                fontSize = 11.5.sp,
-                lineHeight = 15.sp,
+                color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
             if (!a.unlocked && a.percent in 1..99) {
-                Spacer(Modifier.size(6.dp))
+                Spacer(Modifier.size(Spacing.s))
                 LinearProgressIndicator(
                     progress = { a.percent / 100f },
-                    color = colors.green,
-                    trackColor = colors.switchOff,
-                    modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)),
+                    color = scheme.secondary,
+                    trackColor = scheme.surfaceContainerHighest,
+                    modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
                 )
                 Text(
                     text = a.progress ?: uiContext.getString(R.string.progress_percentage, a.percent),
-                    color = colors.text3,
-                    fontFamily = SeedlessMono,
-                    fontSize = 9.sp,
-                    modifier = Modifier.padding(top = 3.dp),
+                    color = scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    modifier = Modifier.padding(top = Spacing.xs),
                 )
             }
         }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(start = 8.dp),
+            modifier = Modifier.padding(start = Spacing.s),
         ) {
             Icon(
                 imageVector = if (a.unlocked) Icons.Rounded.CheckCircle else Icons.Rounded.Lock,
                 contentDescription = null,
-                tint = if (a.unlocked) colors.green else colors.text3,
-                modifier = Modifier.size(16.dp),
+                tint = if (a.unlocked) scheme.secondary else scheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
             )
             Text(
                 text = uiContext.getString(R.string.number_value, a.points),
-                color = SeedlessColors.gold,
-                fontFamily = SeedlessMono,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 2.dp),
+                color = scheme.onTertiaryContainer,
+                style = MaterialTheme.typography.labelMediumEmphasized.copy(fontFeatureSettings = "tnum"),
+                modifier = Modifier.padding(top = Spacing.xs),
             )
         }
     }
@@ -329,104 +306,102 @@ private fun pushAchievementToExternal(uiContext: android.content.Context, a: RaA
 @Composable
 private fun AchievementDetailDialog(a: RaAchievement, onDismiss: () -> Unit) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     SeedlessDialog(onDismiss = onDismiss, width = 380.dp) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 22.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xl, vertical = Spacing.xl),
         ) {
-            Badge(a.badgeUrl, 76.dp, dim = !a.unlocked)
-            Spacer(Modifier.size(14.dp))
+            Badge(a.badgeUrl, 76.dp)
+            Spacer(Modifier.size(Spacing.m))
             Text(
                 text = a.title.ifBlank { uiContext.getString(R.string.unknown_symbol) },
-                color = colors.text,
-                fontFamily = SpaceGrotesk,
-                fontSize = 17.sp,
-                lineHeight = 22.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                color = scheme.onSurface,
+                style = MaterialTheme.typography.headlineSmallEmphasized,
+                textAlign = TextAlign.Center,
             )
             Text(
                 text = a.description,
-                color = colors.text2,
-                fontFamily = Manrope,
-                fontSize = 12.5.sp,
-                lineHeight = 17.sp,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = Modifier.padding(top = 8.dp),
+                color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = Spacing.s),
             )
-            Spacer(Modifier.size(14.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.size(Spacing.m))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+            ) {
                 Icon(
                     imageVector = if (a.unlocked) Icons.Rounded.CheckCircle else Icons.Rounded.Lock,
                     contentDescription = null,
-                    tint = if (a.unlocked) colors.green else colors.text3,
-                    modifier = Modifier.size(15.dp),
+                    tint = if (a.unlocked) scheme.secondary else scheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
                 )
                 Text(
-                    text = (if (a.unlocked) uiContext.getString(R.string.achievements_unlocked) else uiContext.getString(R.string.achievements_locked)) + uiContext.getString(R.string.common_pts_2, a.points),
-                    color = if (a.unlocked) colors.green else colors.text3,
-                    fontFamily = SeedlessMono,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
+                    text = if (a.unlocked) uiContext.getString(R.string.achievements_unlocked) else uiContext.getString(R.string.achievements_locked),
+                    color = if (a.unlocked) scheme.secondary else scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMediumEmphasized,
+                )
+                Text(
+                    text = uiContext.getString(R.string.common_pts_2, a.points),
+                    color = scheme.onTertiaryContainer,
+                    style = MaterialTheme.typography.labelMediumEmphasized.copy(fontFeatureSettings = "tnum"),
                 )
             }
             if (!a.unlocked && a.percent in 1..99) {
-                Spacer(Modifier.size(12.dp))
+                Spacer(Modifier.size(Spacing.m))
                 LinearProgressIndicator(
                     progress = { a.percent / 100f },
-                    color = colors.green,
-                    trackColor = colors.switchOff,
-                    modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)),
+                    color = scheme.secondary,
+                    trackColor = scheme.surfaceContainerHighest,
+                    modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
                 )
                 Text(
                     text = a.progress ?: uiContext.getString(R.string.progress_percentage, a.percent),
-                    color = colors.text3,
-                    fontFamily = SeedlessMono,
-                    fontSize = 9.5.sp,
-                    modifier = Modifier.padding(top = 5.dp),
+                    color = scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    modifier = Modifier.padding(top = Spacing.s),
                 )
             }
-            Spacer(Modifier.size(18.dp))
-            SeedlessButton(uiContext.getString(R.string.common_close), colors.surface2, onDismiss, fillWidth = true)
+            Spacer(Modifier.size(Spacing.l))
+            SeedlessButton(uiContext.getString(R.string.common_close), scheme.surfaceContainerHigh, onDismiss, fillWidth = true)
         }
     }
 }
 
 @Composable
-private fun Badge(url: String?, size: androidx.compose.ui.unit.Dp, dim: Boolean) {
-    val colors = seedless
-    val shape = RoundedCornerShape(9.dp)
+private fun Badge(url: String?, size: androidx.compose.ui.unit.Dp) {
+    val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.extraSmall
     if (url.isNullOrBlank()) {
         Box(
-            Modifier.size(size).clip(shape).background(colors.surface2),
+            Modifier.size(size).clip(shape).background(scheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 Icons.Rounded.EmojiEvents, null,
-                tint = colors.text3, modifier = Modifier.size(size * 0.5f),
+                tint = scheme.onSurfaceVariant, modifier = Modifier.size(size * 0.5f),
             )
         }
     } else {
         AsyncImage(
             model = url,
             contentDescription = null,
-            modifier = Modifier.size(size).clip(shape).alpha(if (dim) 0.45f else 1f),
+            modifier = Modifier.size(size).clip(shape),
         )
     }
 }
 
 @Composable
 private fun EmptyMsg(msg: String) {
-    val colors = seedless
-    Box(Modifier.fillMaxSize().padding(32.dp), Alignment.Center) {
+    val scheme = MaterialTheme.colorScheme
+    Box(Modifier.fillMaxSize().padding(Spacing.xxl), Alignment.Center) {
         Text(
             text = msg,
-            color = colors.text3,
-            fontFamily = Manrope,
-            fontSize = 13.sp,
-            lineHeight = 19.sp,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            color = scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = 420.dp),
         )
     }
@@ -443,52 +418,45 @@ private fun RaCard(
     subtitleLines: Int = 1,
     fallbackIcon: ImageVector = Icons.Rounded.EmojiEvents,
 ) {
-    val gold = SeedlessColors.gold
-    val shape = RoundedCornerShape(15.dp)
+    val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.medium
     Box(
-        Modifier.padding(12.dp).widthIn(max = 400.dp)
+        Modifier.padding(Spacing.m).widthIn(max = 400.dp)
             .shadow(10.dp, shape)
-            .background(Color(0xF21E1D24), shape)
-            .border(1.dp, gold.copy(alpha = 0.35f), shape)
+            .background(scheme.surfaceContainerHighest, shape)
+            .border(1.dp, scheme.tertiary, shape)
     ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(Spacing.m), verticalAlignment = Alignment.CenterVertically) {
             if (iconUrl.isNullOrBlank()) {
-                Box(Modifier.size(48.dp).clip(iconShape).background(gold.copy(alpha = 0.18f)), Alignment.Center) {
-                    Icon(fallbackIcon, null, tint = gold, modifier = Modifier.size(26.dp))
+                Box(Modifier.size(48.dp).clip(iconShape).background(scheme.tertiaryContainer), Alignment.Center) {
+                    Icon(fallbackIcon, null, tint = scheme.onTertiaryContainer, modifier = Modifier.size(26.dp))
                 }
             } else {
                 AsyncImage(model = iconUrl, contentDescription = null,
                     modifier = Modifier.size(48.dp).clip(iconShape))
             }
-            Column(Modifier.padding(start = 12.dp)) {
+            Column(Modifier.padding(start = Spacing.m)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(eyebrowIcon, null, tint = gold, modifier = Modifier.size(12.dp))
+                    Icon(eyebrowIcon, null, tint = scheme.onTertiaryContainer, modifier = Modifier.size(16.dp))
                     Text(
                         text = eyebrow,
-                        color = gold,
-                        fontFamily = SeedlessMono,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.8.sp,
-                        modifier = Modifier.padding(start = 5.dp),
+                        color = scheme.onTertiaryContainer,
+                        style = MaterialTheme.typography.labelSmallEmphasized.copy(fontFeatureSettings = "tnum"),
+                        modifier = Modifier.padding(start = Spacing.s),
                     )
                 }
                 Text(
                     text = title,
-                    color = Color.White,
-                    fontFamily = SpaceGrotesk,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.onSurface,
+                    style = MaterialTheme.typography.titleMediumEmphasized,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 2.dp),
+                    modifier = Modifier.padding(top = Spacing.xs),
                 )
                 if (subtitle.isNotBlank()) Text(
                     text = subtitle,
-                    color = Color.White.copy(alpha = 0.62f),
-                    fontFamily = Manrope,
-                    fontSize = 11.5.sp,
-                    lineHeight = 15.sp,
+                    color = scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
                     maxLines = subtitleLines,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -506,13 +474,13 @@ fun RaUnlockOverlay(modifier: Modifier = Modifier) {
     }
     AnimatedVisibility(
         visible = unlock != null,
-        enter = slideInVertically { -it } + fadeIn(),
-        exit = slideOutVertically { -it } + fadeOut(),
+        enter = slideInVertically { -it } + fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
+        exit = slideOutVertically { -it } + fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
         modifier = modifier
     ) {
         val u = unlock ?: return@AnimatedVisibility
         RaCard(
-            iconUrl = u.badgeUrl, iconShape = RoundedCornerShape(10.dp),
+            iconUrl = u.badgeUrl, iconShape = MaterialTheme.shapes.extraSmall,
             eyebrowIcon = Icons.Rounded.EmojiEvents,
             eyebrow = if (u.points > 0) uiContext.getString(R.string.achievements_achievement_unlocked, u.points) else uiContext.getString(R.string.achievements_achievement_unlocked_2),
             title = u.title, subtitle = u.description, subtitleLines = 2,
@@ -524,15 +492,15 @@ fun RaUnlockOverlay(modifier: Modifier = Modifier) {
 fun RaRichPresenceBar(modifier: Modifier = Modifier) {
     val rp by RetroAchievements.richPresence
     val text = rp
-    if (!text.isNullOrBlank()) Box(modifier.background(Color(0x8C000000), RoundedCornerShape(8.dp))) {
+    val scheme = MaterialTheme.colorScheme
+    if (!text.isNullOrBlank()) Box(modifier.background(scheme.inverseSurface, MaterialTheme.shapes.extraSmall)) {
         Text(
             text = text,
-            color = Color.White.copy(alpha = 0.85f),
-            fontFamily = SeedlessMono,
-            fontSize = 10.sp,
+            color = scheme.inverseOnSurface,
+            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp).widthIn(max = 280.dp),
+            modifier = Modifier.padding(horizontal = Spacing.s, vertical = Spacing.xs).widthIn(max = 280.dp),
         )
     }
 }
@@ -553,49 +521,59 @@ private fun ChallengeBadge(id: Int, ch: RaChallenge) {
     LaunchedEffect(ch.phase) {
         if (ch.phase != 0) { kotlinx.coroutines.delay(1600); RetroAchievements.clearChallenge(id) }
     }
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.small
     val ring by animateColorAsState(
         when (ch.phase) {
-            1 -> colors.green
-            2 -> colors.red
-            else -> Color(0x59FFFFFF)
-        }, tween(250), label = "ra-challenge-ring"
+            1 -> scheme.secondary
+            2 -> scheme.error
+            else -> scheme.inverseOnSurface
+        },
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "ra-challenge-ring"
     )
     Box(
         Modifier
             .size(40.dp)
-            .alpha(if (ch.phase == 0) 0.72f else 1f)
-            .clip(RoundedCornerShape(11.dp))
-            .background(Color(0x66000000))
-            .border(2.dp, ring, RoundedCornerShape(11.dp))
-            .padding(2.dp),
+            .clip(shape)
+            .background(scheme.inverseSurface)
+            .border(2.dp, ring, shape)
+            .padding(Spacing.xs),
         contentAlignment = Alignment.Center
     ) {
-        Badge(ch.badgeUrl, 34.dp, dim = ch.phase == 2)
+        Badge(ch.badgeUrl, 34.dp)
     }
 }
 
 @Composable
 private fun RaCompactIndicator(iconUrl: String?, value: String, bold: Boolean = false) {
-    val colors = seedless
+    val scheme = MaterialTheme.colorScheme
     var faded by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(3000)
         faded = true
     }
-    val opacity by animateFloatAsState(if (faded) 0.5f else 1f, label = "ra-indicator-opacity")
-    Surface(modifier = Modifier.graphicsLayer { alpha = opacity }, shape = RoundedCornerShape(4.dp),
-        color = colors.surface, shadowElevation = 4.dp) {
-        Row(Modifier.padding(2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Badge(iconUrl, 20.dp, dim = false)
+    val container by animateColorAsState(
+        targetValue = if (faded) scheme.surfaceContainerLowest else scheme.surfaceContainerHigh,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "ra-indicator-container",
+    )
+    val content by animateColorAsState(
+        targetValue = if (faded) scheme.onSurfaceVariant else scheme.onSurface,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "ra-indicator-content",
+    )
+    Surface(shape = MaterialTheme.shapes.extraSmall, color = container, shadowElevation = 4.dp) {
+        Row(Modifier.padding(Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+            Badge(iconUrl, 20.dp)
             Text(
                 text = value,
-                color = colors.text,
-                fontSize = 11.sp,
-                fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
+                color = content,
+                style = (if (bold) MaterialTheme.typography.labelMediumEmphasized else MaterialTheme.typography.labelMedium)
+                    .copy(fontFeatureSettings = "tnum"),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 3.dp).widthIn(max = 200.dp),
+                modifier = Modifier.padding(start = Spacing.xs).widthIn(max = 200.dp),
             )
         }
     }
@@ -606,7 +584,9 @@ fun RaProgressPopup(modifier: Modifier = Modifier) {
     val prog by RetroAchievements.progressPopup
     AnimatedVisibility(
         visible = prog != null,
-        enter = fadeIn(tween(150)), exit = fadeOut(tween(150)), modifier = modifier
+        enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
+        exit = fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
+        modifier = modifier
     ) {
         val p = prog ?: return@AnimatedVisibility
         RaCompactIndicator(p.badgeUrl, p.progress)
@@ -637,11 +617,11 @@ fun RaWelcomeOverlay(modifier: Modifier = Modifier) {
     }
     AnimatedVisibility(
         visible = phaseState.intValue >= 0,
-        enter = slideInVertically { -it } + fadeIn(),
-        exit = slideOutVertically { -it } + fadeOut(),
+        enter = slideInVertically { -it } + fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
+        exit = slideOutVertically { -it } + fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
         modifier = modifier
     ) {
-        Crossfade(targetState = phaseState.intValue.coerceAtLeast(0), animationSpec = tween(400), label = "ra-welcome") { p ->
+        Crossfade(targetState = phaseState.intValue.coerceAtLeast(0), animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(), label = "ra-welcome") { p ->
             if (p == 0) RaCard(
                 iconUrl = avatar, iconShape = CircleShape,
                 eyebrowIcon = Icons.Rounded.EmojiEvents, eyebrow = uiContext.getString(R.string.common_retroachievements),
@@ -649,7 +629,7 @@ fun RaWelcomeOverlay(modifier: Modifier = Modifier) {
                 subtitle = if (score > 0) uiContext.resources.getQuantityString(R.plurals.achievements_points_casual, score, score) else uiContext.getString(R.string.achievements_casual_mode),
             )
             else RaCard(
-                iconUrl = gameIcon, iconShape = RoundedCornerShape(10.dp),
+                iconUrl = gameIcon, iconShape = MaterialTheme.shapes.extraSmall,
                 eyebrowIcon = Icons.Rounded.SportsEsports, eyebrow = uiContext.getString(R.string.achievements_now_playing),
                 title = title ?: "",
                 subtitle = uiContext.resources.getQuantityString(R.plurals.achievements_achievements_casual, total, unlocked, total),
@@ -667,8 +647,10 @@ fun RaMasteryOverlay(modifier: Modifier = Modifier) {
     }
     AnimatedVisibility(
         visible = mastery != null,
-        enter = fadeIn(tween(400)) + scaleIn(initialScale = 0.85f, animationSpec = tween(400)),
-        exit = fadeOut(tween(400)) + scaleOut(targetScale = 0.9f),
+        enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
+            scaleIn(initialScale = 0.85f, animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
+        exit = fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
+            scaleOut(targetScale = 0.9f, animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
         modifier = modifier
     ) {
         MasteryCard(mastery ?: return@AnimatedVisibility)
@@ -678,44 +660,38 @@ fun RaMasteryOverlay(modifier: Modifier = Modifier) {
 @Composable
 private fun MasteryCard(m: RaMastery) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val gold = SeedlessColors.gold
-    val shape = RoundedCornerShape(17.dp)
+    val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.largeIncreased
     Box(
-        Modifier.padding(16.dp).widthIn(max = 420.dp)
-            .shadow(16.dp, shape).background(Color(0xF2141317), shape)
-            .border(BorderStroke(1.5.dp, Brush.linearGradient(listOf(gold, Color(0xFFB98A2E)))), shape)
+        Modifier.padding(Spacing.l).widthIn(max = 420.dp)
+            .shadow(16.dp, shape).background(scheme.surfaceContainerHighest, shape)
+            .border(2.dp, scheme.tertiary, shape)
     ) {
         Column(
-            Modifier.padding(horizontal = 22.dp, vertical = 18.dp),
+            Modifier.padding(horizontal = Spacing.xl, vertical = Spacing.l),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.WorkspacePremium, null, tint = gold, modifier = Modifier.size(15.dp))
+                Icon(Icons.Rounded.WorkspacePremium, null, tint = scheme.onTertiaryContainer, modifier = Modifier.size(20.dp))
                 Text(
                     text = if (m.isSubset) uiContext.getString(R.string.achievements_subset_completed) else uiContext.getString(R.string.achievements_game_completed),
-                    color = gold,
-                    fontFamily = SeedlessMono,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.4.sp,
-                    modifier = Modifier.padding(start = 6.dp),
+                    color = scheme.onTertiaryContainer,
+                    style = MaterialTheme.typography.labelMediumEmphasized,
+                    modifier = Modifier.padding(start = Spacing.s),
                 )
             }
-            Spacer(Modifier.size(14.dp))
+            Spacer(Modifier.size(Spacing.m))
             if (m.iconUrl.isNullOrBlank())
-                Box(Modifier.size(76.dp).clip(RoundedCornerShape(14.dp)).background(gold.copy(alpha = 0.2f)),
-                    Alignment.Center) { Icon(Icons.Rounded.WorkspacePremium, null, tint = gold, modifier = Modifier.size(42.dp)) }
+                Box(Modifier.size(76.dp).clip(MaterialTheme.shapes.small).background(scheme.tertiaryContainer),
+                    Alignment.Center) { Icon(Icons.Rounded.WorkspacePremium, null, tint = scheme.onTertiaryContainer, modifier = Modifier.size(42.dp)) }
             else
                 AsyncImage(model = m.iconUrl, contentDescription = null,
-                    modifier = Modifier.size(76.dp).clip(RoundedCornerShape(14.dp)))
-            Spacer(Modifier.size(12.dp))
+                    modifier = Modifier.size(76.dp).clip(MaterialTheme.shapes.small))
+            Spacer(Modifier.size(Spacing.m))
             Text(
                 text = m.title,
-                color = Color.White,
-                fontFamily = SpaceGrotesk,
-                fontSize = 17.sp,
-                lineHeight = 22.sp,
-                fontWeight = FontWeight.Bold,
+                color = scheme.onSurface,
+                style = MaterialTheme.typography.headlineSmallEmphasized,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
@@ -723,10 +699,9 @@ private fun MasteryCard(m: RaMastery) {
             Text(
                 text = if (m.isSubset) uiContext.getString(R.string.achievements_all_achievements_earned_casual)
                     else uiContext.resources.getQuantityString(R.plurals.achievements_all_achievements_earned_casual_2, m.count, m.count),
-                color = Color.White.copy(alpha = 0.62f),
-                fontFamily = Manrope,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(top = 4.dp),
+                color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+                modifier = Modifier.padding(top = Spacing.xs),
             )
         }
     }
@@ -753,12 +728,13 @@ fun RaScoreboardPopup(modifier: Modifier = Modifier) {
     }
     AnimatedVisibility(
         visible = sb != null,
-        enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut(),
+        enter = slideInVertically { it } + fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
+        exit = slideOutVertically { it } + fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
         modifier = modifier
     ) {
         val s = sb ?: return@AnimatedVisibility
         RaCard(
-            iconUrl = null, iconShape = RoundedCornerShape(10.dp),
+            iconUrl = null, iconShape = MaterialTheme.shapes.extraSmall,
             eyebrowIcon = Icons.Rounded.Leaderboard, eyebrow = uiContext.getString(R.string.achievements_leaderboard),
             title = s.title.ifBlank { uiContext.getString(R.string.achievements_result_submitted) },
             subtitle = uiContext.getString(R.string.achievements_rank_of, s.rank, s.total, s.submitted),
@@ -771,17 +747,20 @@ fun RaScoreboardPopup(modifier: Modifier = Modifier) {
 fun RaLbToast(modifier: Modifier = Modifier) {
     val msg by RetroAchievements.lbToast
     LaunchedEffect(msg) { if (msg != null) { kotlinx.coroutines.delay(2500); RetroAchievements.clearLbToast() } }
-    AnimatedVisibility(visible = msg != null, enter = fadeIn(), exit = fadeOut(), modifier = modifier) {
+    AnimatedVisibility(
+        visible = msg != null,
+        enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
+        exit = fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
+        modifier = modifier,
+    ) {
         val m = msg ?: return@AnimatedVisibility
-        val colors = seedless
-        Box(Modifier.padding(8.dp).background(colors.red.copy(alpha = 0.92f), RoundedCornerShape(10.dp))) {
+        val scheme = MaterialTheme.colorScheme
+        Box(Modifier.padding(Spacing.s).background(scheme.errorContainer, MaterialTheme.shapes.extraSmall)) {
             Text(
                 text = m,
-                color = Color.White,
-                fontFamily = Manrope,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                color = scheme.onErrorContainer,
+                style = MaterialTheme.typography.labelMediumEmphasized,
+                modifier = Modifier.padding(horizontal = Spacing.m, vertical = Spacing.s),
             )
         }
     }
