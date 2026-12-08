@@ -12,7 +12,8 @@ val coreDir = (project.findProperty("coreDir") as String?)
 
 android {
     namespace = "com.seedlessds.app"
-    compileSdk = 37
+    // Compose 1.13 AAR metadata asks for android-37.1; the integer form only reaches 37.0.
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
     ndkVersion = "25.2.9519653"
 
     defaultConfig {
