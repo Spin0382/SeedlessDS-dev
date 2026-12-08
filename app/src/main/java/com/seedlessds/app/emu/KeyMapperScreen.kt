@@ -100,7 +100,7 @@ fun KeyMapperScreen(onBack: () -> Unit) {
                     Modifier.padding(horizontal = Spacing.m),
                 )
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = Spacing.l, top = Spacing.s),
+                    Modifier.fillMaxWidth().padding(start = Spacing.l, end = Spacing.l, top = Spacing.s),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.s)
                 ) {
                     (0..2).forEach { pr ->

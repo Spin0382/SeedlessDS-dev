@@ -154,7 +154,7 @@ fun LeaderboardsScreen(onBack: () -> Unit) {
                                 val i = flat.indexOf(lb)
                                 LeaderboardRow(
                                     lb = lb,
-                                    shape = ListItemDefaults.segmentedShapes(index, bucket.leaderboards.size),
+                                    shape = ListItemDefaults.segmentedShapes(index, bucket.leaderboards.size).shape,
                                     selected = i == cursor.index,
                                 ) {
                                     cursor.select(i)
@@ -295,7 +295,7 @@ private fun LeaderboardEntries(lb: RaLeaderboard, onBack: () -> Unit) {
                         ) { i, e ->
                             EntryRow(
                                 e = e,
-                                shape = ListItemDefaults.segmentedShapes(i, entries.size),
+                                shape = ListItemDefaults.segmentedShapes(i, entries.size).shape,
                                 selected = i == cursor.index,
                             )
                         }

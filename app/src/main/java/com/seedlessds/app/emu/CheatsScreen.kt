@@ -465,7 +465,7 @@ private fun CheatEditorScreen(editIdx: Int, onDone: () -> Unit, onBack: () -> Un
             TopAppBar(
                 title = {
                     Column {
-                        Text(if (isNew) uiContext.getString(R.string.cheats_add_cheat))
+                        Text(if (isNew) uiContext.getString(R.string.cheats_add_cheat) else uiContext.getString(R.string.cheats_edit_cheat))
                         Text(if (isNew) uiContext.getString(R.string.cheats_new_custom_code) else name.ifEmpty { uiContext.getString(R.string.cheats_custom_cheat) },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)

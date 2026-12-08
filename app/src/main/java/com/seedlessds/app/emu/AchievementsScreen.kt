@@ -169,7 +169,7 @@ fun AchievementsScreen(onBack: () -> Unit) {
                             val flatIndex = flat.indexOf(a)
                             AchievementRow(
                                 a = a,
-                                shape = ListItemDefaults.segmentedShapes(index, bucket.achievements.size),
+                                shape = ListItemDefaults.segmentedShapes(index, bucket.achievements.size).shape,
                                 selected = flatIndex == cursor.index,
                                 onFocused = { pushAchievementToExternal(uiContext, a) },
                             ) {
