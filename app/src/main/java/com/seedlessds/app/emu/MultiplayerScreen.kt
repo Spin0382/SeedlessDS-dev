@@ -447,9 +447,11 @@ fun MultiplayerHub(
         }
         Column(Modifier.weight(1f).padding(start = 16.dp, top = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val nearbyHeading: @Composable () -> Unit = {
-                Text(stringResource(R.string.mp_nearby), color = scheme.onSurface, style = MaterialTheme.typography.headlineMedium)
-                Pulse()
-                Mono(stringResource(R.string.mp_searching).uppercase())
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(stringResource(R.string.mp_nearby), color = scheme.onSurface, style = MaterialTheme.typography.headlineMedium)
+                    Pulse()
+                    Mono(stringResource(R.string.mp_searching).uppercase())
+                }
             }
             val roomCount: @Composable () -> Unit = {
                 Mono(pluralStringResource(R.plurals.mp_rooms, nearby.size, nearby.size), color = scheme.onSurfaceVariant, size = 11.sp, spacing = 0.sp)

@@ -4,6 +4,7 @@ package com.seedlessds.app.emu
 import com.seedlessds.app.R
 import androidx.compose.foundation.background
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.mutableIntStateOf
@@ -72,6 +73,12 @@ fun LibraryFilterChip(
     // short labels ("All", "DS") pills instead of collapsing into circles.
     // MaterialShapes.Pill.toShape() distorts on wide bounds (tilted oval).
     val shape = CircleShape
+    val bg by animateColorAsState(
+        targetValue = if (active) scheme.secondaryContainer else scheme.surfaceContainerLow,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(), label = "chipBg")
+    val chipBorder by animateColorAsState(
+        targetValue = when { focused -> scheme.primary; active -> scheme.secondaryContainer; else -> scheme.outlineVariant },
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(), label = "chipBorder")
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -79,12 +86,12 @@ fun LibraryFilterChip(
             .widthIn(min = 72.dp)
             .heightIn(min = 48.dp)
             .clip(shape)
-            .background(if (active) scheme.secondaryContainer else scheme.surfaceContainerLow)
+            .background(bg)
             .let {
                 when {
-                    focused -> it.border(2.dp, scheme.primary, shape)
+                    focused -> it.border(2.dp, chipBorder, shape)
                     active -> it
-                    else -> it.border(1.dp, scheme.outlineVariant, shape)
+                    else -> it.border(1.dp, chipBorder, shape)
                 }
             }
             .selectable(interactionSource = interactionSource, indication = null, selected = active, role = Role.RadioButton, onClick = onClick)
@@ -307,11 +314,14 @@ private fun ViewModeSegment(
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val shape = MaterialTheme.shapes.medium
+    val bg by animateColorAsState(
+        targetValue = if (active) scheme.secondaryContainer else Color.Transparent,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(), label = "viewModeBg")
     Box(
         Modifier
             .size(40.dp)
             .clip(shape)
-            .background(if (active) scheme.secondaryContainer else Color.Transparent)
+            .background(bg)
             .let { if (focused) it.border(2.dp, scheme.primary, shape) else it }
             .selectable(interactionSource = interactionSource, indication = null, selected = active, role = Role.RadioButton) { onSelect(value) },
         contentAlignment = Alignment.Center,
@@ -336,11 +346,14 @@ fun LibraryToolbarAction(
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val shape = MaterialTheme.shapes.medium
+    val bg by animateColorAsState(
+        targetValue = if (focused) scheme.surfaceContainerHighest else Color.Transparent,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(), label = "toolbarBg")
     Box(
         Modifier
             .size(44.dp)
             .clip(shape)
-            .background(if (focused) scheme.surfaceContainerHighest else Color.Transparent)
+            .background(bg)
             .let { if (focused) it.border(2.dp, scheme.primary, shape) else it }
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -365,12 +378,15 @@ fun LibraryToolbarLabeledAction(
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val shape = MaterialTheme.shapes.medium
+    val bg by animateColorAsState(
+        targetValue = if (focused) scheme.surfaceContainerHighest else Color.Transparent,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(), label = "toolbarLabeledBg")
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .heightIn(min = 44.dp)
             .clip(shape)
-            .background(if (focused) scheme.surfaceContainerHighest else Color.Transparent)
+            .background(bg)
             .let { if (focused) it.border(2.dp, scheme.primary, shape) else it }
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
             .padding(horizontal = Spacing.m),

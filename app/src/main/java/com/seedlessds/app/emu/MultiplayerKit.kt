@@ -364,6 +364,7 @@ fun KeyCap(key: String, color: Color = MaterialTheme.colorScheme.onSurfaceVarian
 
 @Composable
 fun Hint(key: String, text: String) {
+    if (!rememberGamepadConnected()) return
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         KeyCap(key)
         Text(
@@ -387,17 +388,18 @@ fun MultiplayerFooter(
     content: @Composable RowScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    Box(Modifier.fillMaxWidth().height(1.dp).background(scheme.outlineVariant))
+    val connected = rememberGamepadConnected()
+    if (connected) Box(Modifier.fillMaxWidth().height(1.dp).background(scheme.outlineVariant))
     if (compactContent != null && compactMultiplayerLayout()) {
         FlowRow(
-            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 6.dp),
+            Modifier.fillMaxWidth().then(if (connected) Modifier.heightIn(min = 56.dp) else Modifier).padding(horizontal = 12.dp, vertical = if (connected) 6.dp else 0.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp, if (centered) Alignment.CenterHorizontally else Alignment.End),
             verticalArrangement = Arrangement.Center,
         ) { compactContent() }
         return
     }
     Row(
-        Modifier.fillMaxWidth().height(56.dp).padding(start = 18.dp, end = 12.dp),
+        Modifier.fillMaxWidth().heightIn(min = if (connected) 56.dp else 0.dp).padding(start = 18.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (centered) Arrangement.spacedBy(22.dp, Alignment.CenterHorizontally) else Arrangement.spacedBy(18.dp),
         content = content,
@@ -457,7 +459,7 @@ fun MultiplayerHeader(
         }
         if (compact) {
             FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.Start),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = tags)

@@ -2,6 +2,11 @@ package com.seedlessds.app.emu
 
 import com.seedlessds.app.R
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -254,6 +259,23 @@ fun SeedlessToggleRow(
 
 data class GamepadHint(val button: String?, val label: String)
 
+@Composable
+fun rememberGamepadConnected(): Boolean {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val connected = remember { androidx.compose.runtime.mutableStateOf(KeyMap.hasGamepad()) }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        val im = ctx.getSystemService(android.content.Context.INPUT_SERVICE) as android.hardware.input.InputManager
+        val l = object : android.hardware.input.InputManager.InputDeviceListener {
+            override fun onInputDeviceAdded(id: Int) { connected.value = KeyMap.hasGamepad() }
+            override fun onInputDeviceRemoved(id: Int) { connected.value = KeyMap.hasGamepad() }
+            override fun onInputDeviceChanged(id: Int) { connected.value = KeyMap.hasGamepad() }
+        }
+        im.registerInputDeviceListener(l, null)
+        onDispose { im.unregisterInputDeviceListener(l) }
+    }
+    return connected.value
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GamepadHintsFooter(
@@ -306,7 +328,16 @@ fun GamepadHintsFooter(
             }
         }
     }
-    Column(modifier = modifier.fillMaxWidth()) {
+    val gamepadConnected = rememberGamepadConnected()
+    AnimatedVisibility(
+        visible = gamepadConnected,
+        modifier = modifier,
+        enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
+            expandVertically(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
+        exit = fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
+            shrinkVertically(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
+    ) {
+        Column(Modifier.fillMaxWidth()) {
         if (showTopBorder) {
             Box(Modifier.fillMaxWidth().height(1.dp).background(scheme.outlineVariant))
         }
@@ -319,6 +350,7 @@ fun GamepadHintsFooter(
             Row(modifier = rowModifier, horizontalArrangement = arrangement,
                 verticalAlignment = Alignment.CenterVertically) { hintContent() }
         }
+    }
     }
 }
 

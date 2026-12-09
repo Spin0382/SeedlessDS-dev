@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -311,7 +312,10 @@ fun LibraryScreen(
                 if (!searchOpen && openFolder == null) {
                     TopAppBar(
                         title = {
-                            Column {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                SeedlessLogo(width = 34.dp)
+                                Spacer(Modifier.width(Spacing.s))
+                                Column {
                                 Text(
                                     text = androidx.compose.ui.text.buildAnnotatedString {
                                         append("seedless")
@@ -327,6 +331,7 @@ fun LibraryScreen(
                                     style = MaterialTheme.typography.labelMedium.copy(fontFamily = SeedlessMono),
                                     maxLines = 1,
                                 )
+                            }
                             }
                         },
                         actions = {
@@ -348,6 +353,7 @@ fun LibraryScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .statusBarsPadding()
                         .padding(start = Spacing.l, end = Spacing.s, top = Spacing.xs, bottom = Spacing.xs),
                 ) {
                     val folder = openFolder

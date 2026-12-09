@@ -889,6 +889,15 @@ fun SettingsScreen(
     val focusedByPointer by interactionSource.collectIsFocusedAsState()
     val focused = selected || focusedByPointer
     val shape = MaterialTheme.shapes.medium
+    val bg by androidx.compose.animation.animateColorAsState(
+        targetValue = if (focused) scheme.surfaceContainerHigh else scheme.surfaceContainerLow,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(), label = "catBg")
+    val cardBorder by androidx.compose.animation.animateColorAsState(
+        targetValue = if (focused) scheme.primary else scheme.outlineVariant,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(), label = "catBorder")
+    val tileBg by androidx.compose.animation.animateColorAsState(
+        targetValue = if (focused) scheme.primaryContainer else scheme.surfaceContainerHigh,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(), label = "catTileBg")
     val crumb = LocalSettingsCrumb.current
     androidx.compose.runtime.LaunchedEffect(focused) {
         if (focused) ExternalInfoBus.show {
@@ -902,8 +911,8 @@ fun SettingsScreen(
             .padding(top = 2.dp)
             .heightIn(min = 56.dp)
             .clip(shape)
-            .background(if (focused) scheme.surfaceContainerHigh else scheme.surfaceContainerLow)
-            .border(if (focused) 2.dp else 1.dp, if (focused) scheme.primary else scheme.outlineVariant, shape)
+            .background(bg)
+            .border(if (focused) 2.dp else 1.dp, cardBorder, shape)
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
             .padding(horizontal = Spacing.l, vertical = Spacing.m),
     ) {
@@ -912,7 +921,7 @@ fun SettingsScreen(
             Modifier
                 .size(Spacing.xxxl)
                 .clip(tileShape)
-                .background(if (focused) scheme.primaryContainer else scheme.surfaceContainerHigh),
+                .background(tileBg)
             contentAlignment = Alignment.Center,
         ) {
             Icon(
