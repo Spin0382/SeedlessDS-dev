@@ -186,7 +186,7 @@ fun StateMenu(
                     .widthIn(max = 760.dp)
                     .fillMaxSize()
                     .align(Alignment.TopCenter)
-                    .verticalScrollbar(gridState, scheme.secondary),
+                    .verticalScrollbar(gridState, scheme.outline),
                 contentPadding = PaddingValues(Spacing.l),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.m),
                 verticalArrangement = Arrangement.spacedBy(Spacing.s),
@@ -226,7 +226,7 @@ fun StateMenu(
                     item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
                         Text(
                             text = msg,
-                            color = scheme.secondary,
+                            color = scheme.onSurfaceVariant,
                             style = MaterialTheme.typography.labelSmallEmphasized.copy(fontFamily = SeedlessMono),
                             modifier = Modifier.padding(top = Spacing.m),
                         )
@@ -276,12 +276,12 @@ private fun SlotRow(
             .fillMaxWidth()
             .clip(shape)
             .alpha(if (enabled) 1f else 0.45f)
-            .background(if (focused) scheme.primaryContainer else scheme.surfaceContainerLow)
+            .background(if (focused) scheme.surfaceContainerHigh else scheme.surfaceContainerLow)
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = when {
                     focused -> scheme.primary
-                    quick -> scheme.primary
+                    quick -> scheme.tertiary
                     else -> scheme.outlineVariant
                 },
                 shape = shape,
@@ -305,7 +305,7 @@ private fun SlotRow(
                 if (quick) {
                     Text(
                         text = uiContext.getString(R.string.common_quick),
-                        color = scheme.primary,
+                        color = scheme.tertiary,
                         style = MaterialTheme.typography.labelSmallEmphasized.copy(fontFamily = SeedlessMono),
                         modifier = Modifier.padding(start = Spacing.s),
                     )

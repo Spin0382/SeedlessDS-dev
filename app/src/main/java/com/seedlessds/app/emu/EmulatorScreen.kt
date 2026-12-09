@@ -612,7 +612,7 @@ private fun SurfacePerfOverlay(glView: DsGlView, width: Int, controls: List<Rect
         val horizontal = with(density) { Spacing.s.roundToPx() }
         val vertical = with(density) { Spacing.xs.roundToPx() }
         //(extraSmall corner, drawn into the GL surface bitmap; mirrors the Compose fallback chip below.)
-        val radius = with(density) { 8.dp.toPx() }
+        val radius = with(density) { 4.dp.toPx() }
         val maxWidth = (width - with(density) { 90.dp.roundToPx() } - 2 * horizontal).coerceAtLeast(1)
         val scope = CanvasDrawScope()
         var ticks = 0
@@ -841,9 +841,9 @@ private fun GameMenu(
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
                 state = menuGrid,
-                modifier = Modifier.weight(1f).verticalScrollbar(menuGrid, scheme.secondary),
+                modifier = Modifier.weight(1f).verticalScrollbar(menuGrid, scheme.outline),
                 contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.m),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
                 verticalArrangement = Arrangement.spacedBy(Spacing.s),
             ) {
                 itemsIndexed(options) { index, option ->
@@ -891,16 +891,16 @@ private fun MenuTile(option: MenuOption, selected: Boolean, onFocus: () -> Unit)
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.small
-    // One strong fill per group: highlighted (Resume) is primary; gamepad
-    // selection adds primaryContainer + border (two cues), as in SeedlessRow.
-    val isPrimaryFill = option.highlighted && !selected
+    // One strong fill per group: highlighted (Resume) is primary and keeps
+    // its fill under gamepad focus (focus border switches to onPrimary).
+    // Other tiles: focus only steps the surface up + primary border.
+    val isPrimaryFill = option.highlighted
     val container = when {
-        selected -> scheme.primaryContainer
         isPrimaryFill -> scheme.primary
+        selected -> scheme.surfaceContainerHigh
         else -> scheme.surfaceContainerLow
     }
     val onContainer = when {
-        selected -> scheme.onPrimaryContainer
         isPrimaryFill -> scheme.onPrimary
         else -> scheme.onSurface
     }
@@ -911,7 +911,7 @@ private fun MenuTile(option: MenuOption, selected: Boolean, onFocus: () -> Unit)
             .heightIn(min = 48.dp)
             .clip(shape)
             .background(container)
-            .let { if (selected) it.border(2.dp, scheme.primary, shape) else it }
+            .let { if (selected) it.border(2.dp, if (isPrimaryFill) scheme.onPrimary else scheme.primary, shape) else it }
             .clickable { onFocus(); option.onClick() }
             .padding(horizontal = Spacing.l, vertical = Spacing.m),
     ) {
@@ -930,12 +930,16 @@ private fun MenuTile(option: MenuOption, selected: Boolean, onFocus: () -> Unit)
             modifier = Modifier.weight(1f).padding(start = Spacing.m),
         )
         if (option.trailing != null) {
+            val isActive = option.trailing == uiContext.getString(R.string.common_active_3)
+            if (isActive) {
+                Box(Modifier.padding(start = Spacing.m).size(8.dp).clip(CircleShape).background(scheme.tertiary)) {}
+            }
             Text(
                 text = option.trailing,
-                color = if (option.trailing == uiContext.getString(R.string.common_active_3)) scheme.secondary else scheme.onSurfaceVariant,
+                color = if (isActive) scheme.tertiary else scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmallEmphasized.copy(fontFamily = SeedlessMono),
                 maxLines = 1,
-                modifier = Modifier.padding(start = Spacing.m),
+                modifier = Modifier.padding(start = if (isActive) Spacing.s else Spacing.m),
             )
         }
     }
@@ -1236,7 +1240,7 @@ private fun EditActionBar(onDrag: (Int, Int) -> Unit, onSave: () -> Unit, onRese
             },
             contentAlignment = Alignment.Center,
         ) { Icon(Icons.Rounded.DragIndicator, uiContext.getString(R.string.menu_move_toolbar), tint = scheme.onSurfaceVariant, modifier = Modifier.size(20.dp)) }
-        SeedlessButton(uiContext.getString(R.string.common_save), scheme.secondary, onSave, Modifier.padding(horizontal = Spacing.xs))
+        SeedlessButton(uiContext.getString(R.string.common_save), scheme.primary, onSave, Modifier.padding(horizontal = Spacing.xs))
         SeedlessButton(uiContext.getString(R.string.common_reset), scheme.surfaceContainerHighest, onReset, Modifier.padding(horizontal = Spacing.xs))
         SeedlessButton(uiContext.getString(R.string.common_cancel), scheme.surfaceContainerHighest, onCancel, Modifier.padding(horizontal = Spacing.xs))
     }
@@ -1273,8 +1277,8 @@ private fun EditSizeBar(
             valueRange = range,
             modifier = Modifier.width(158.dp).padding(horizontal = Spacing.s),
             colors = androidx.compose.material3.SliderDefaults.colors(
-                thumbColor = scheme.secondary,
-                activeTrackColor = scheme.secondary,
+                thumbColor = scheme.primary,
+                activeTrackColor = scheme.primary,
                 inactiveTrackColor = scheme.surfaceContainerHighest,
             ),
         )

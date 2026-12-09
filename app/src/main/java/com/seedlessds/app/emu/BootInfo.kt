@@ -162,7 +162,7 @@ fun BootInfoCard(
                 ) {
                     Text(
                         text = (statusText?.takeIf { it.isNotBlank() } ?: uiContext.getString(R.string.boot_starting_game)).uppercase(),
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = Color.White.copy(alpha = 0.85f),
                         fontFamily = SeedlessMono,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
