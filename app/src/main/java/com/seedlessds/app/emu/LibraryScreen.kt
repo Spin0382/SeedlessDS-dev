@@ -1006,7 +1006,10 @@ private fun ContinuePlayingHero(
     val focused by interactionSource.collectIsFocusedAsState()
     val shape = MaterialTheme.shapes.medium
     val heroHeight = if (LocalConfiguration.current.screenHeightDp < 500) 104.dp else 128.dp
-    val artWidth = if (LocalConfiguration.current.screenHeightDp < 500) 80.dp else 104.dp
+    // The cover keeps its own 512:458 frame at a fixed height, so a wider
+    // window grows the art instead of cropping it, and the row never squeezes
+    // the art into a truncated sliver after returning from Settings.
+    val artHeight = heroHeight - Spacing.s * 2
     LaunchedEffect(focused) { if (focused) onHighlight() }
 
     Row(
@@ -1026,8 +1029,8 @@ private fun ContinuePlayingHero(
     ) {
         Box(
             Modifier
-                .width(artWidth)
-                .heightIn(min = heroHeight)
+                .height(artHeight)
+                .aspectRatio(DsBoxArtAspectRatio)
                 .clip(shape),
         ) {
             GameArt(entry.title, art.icon, Modifier.fillMaxSize(),

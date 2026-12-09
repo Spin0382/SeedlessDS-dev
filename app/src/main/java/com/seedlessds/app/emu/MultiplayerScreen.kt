@@ -8,7 +8,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.shadow
@@ -41,7 +45,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -69,6 +72,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
@@ -76,6 +80,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -205,12 +210,22 @@ fun MultiplayerScreen(viewModel: MultiplayerViewModel, pad: SharedFlow<Int>, act
         }
     }
     LaunchedEffect(page) { pageEnter.animateTo(1f, pageEnterSpec) }
+    // Background stays put while only the page content moves, so the transition
+    // never fades through a black frame. The content eases in on the spatial
+    // spring (travel + slight scale) instead of snapping at alpha 0.
     BoxWithConstraints(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()
-            .graphicsLayer {
-                alpha = pageEnter.value
-                translationX = (1f - pageEnter.value) * slideDirState * 48.dp.toPx()
-            },
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding(),
+    ) {
+    BoxWithConstraints(
+        Modifier.fillMaxSize().graphicsLayer {
+            alpha = pageEnter.value
+            val eased = pageEnter.value
+            translationX = (1f - eased) * slideDirState * 56.dp.toPx()
+            val s = 0.985f + 0.015f * eased
+            scaleX = s
+            scaleY = s
+            transformOrigin = TransformOrigin(0.5f, 0.5f)
+        },
     ) {
         val wide = maxWidth >= 800.dp && maxWidth / maxHeight > 1.5f
         when (page) {
@@ -289,6 +304,7 @@ fun MultiplayerScreen(viewModel: MultiplayerViewModel, pad: SharedFlow<Int>, act
                 onBack = { page = previous.takeIf { it != MultiplayerPage.PROFILE } ?: MultiplayerPage.HUB },
             )
         }
+    }
     }
 }
 
@@ -492,99 +508,221 @@ fun MultiplayerHub(
         }
     }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-    Column(Modifier.widthIn(max = 600.dp).fillMaxHeight()) {
-        MultiplayerHeader(multiplayerTitle(), onBack = null, trailingBesideTitle = true) {
-            Pressable(onClick = onProfile, modifier = Modifier.size(48.dp), shape = CircleShape, background = scheme.surfaceContainerHigh, border = null,
-                label = stringResource(R.string.mp_profile_cd, profile.nickname)) {
-                Box(Modifier.align(Alignment.Center).size(40.dp), contentAlignment = Alignment.Center) {
-                    MultiplayerAvatar(profile, 40.dp)
-                }
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Pressable(
-                onClick = onCreate,
-                modifier = Modifier.weight(1f).height(52.dp).focusRequester(focus)
-                    .onFocusChanged { if (it.isFocused) viewModel.focus.value = null },
-                shape = MaterialTheme.shapes.small,
-                background = scheme.primary,
-                border = null,
-                label = stringResource(R.string.mp_create_title),
-            ) {
-                Row(
-                    Modifier.align(Alignment.CenterStart).padding(horizontal = Spacing.m),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Filled.Add, null, tint = scheme.onPrimary, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(Spacing.s))
-                    TileTitle(stringResource(R.string.mp_create_title), Modifier.weight(1f), color = scheme.onPrimary)
-                }
-            }
-            Pressable(
-                onClick = onCode,
-                modifier = Modifier.weight(1f).height(52.dp)
-                    .onFocusChanged { if (it.isFocused) viewModel.focus.value = null },
-                shape = MaterialTheme.shapes.small,
-                background = scheme.secondaryContainer,
-                border = scheme.outlineVariant,
-                label = stringResource(R.string.mp_enter_code),
-            ) {
-                Row(
-                    Modifier.align(Alignment.CenterStart).padding(horizontal = Spacing.m),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Filled.Keyboard, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(Spacing.s))
-                    TileTitle(stringResource(R.string.mp_enter_code), Modifier.weight(1f), color = scheme.onSecondaryContainer)
-                }
-            }
-        }
-        Column(Modifier.weight(1f).padding(start = 16.dp, top = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(
-                Modifier.fillMaxWidth().padding(end = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(stringResource(R.string.mp_nearby), color = scheme.onSurface, style = MaterialTheme.typography.titleLargeEmphasized)
-                Pulse()
-                Mono(stringResource(R.string.mp_searching), Modifier.weight(1f, fill = false))
-                Mono(pluralStringResource(R.plurals.mp_rooms, nearby.size, nearby.size), color = scheme.onSurfaceVariant, size = 11.sp, spacing = 0.sp)
-            }
-            failure?.let { value ->
-                if (value is MultiplayerViewModel.Failure.Message) Text(
-                    stringResource(value.text), color = scheme.error,
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(end = 16.dp),
-                )
-            }
-            if (nearby.isEmpty()) {
-                Text(
-                    stringResource(R.string.mp_nearby_empty), color = scheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 21.sp),
-                    modifier = Modifier.widthIn(max = 520.dp).padding(end = 16.dp),
-                )
-            } else {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(end = 16.dp)) {
-                    items(nearby, key = { it.key }) { room ->
-                        RoomCard(room, matchRom(library.asSequence(), room.game), onJoin) { viewModel.focus.value = MultiplayerFocus.Room(room) }
+        Column(Modifier.widthIn(max = 760.dp).fillMaxHeight()) {
+            MultiplayerHeader(multiplayerTitle(), onBack = null, trailingBesideTitle = true) {
+                Pressable(onClick = onProfile, modifier = Modifier.size(48.dp), shape = CircleShape, background = scheme.surfaceContainerHigh, border = null,
+                    label = stringResource(R.string.mp_profile_cd, profile.nickname)) {
+                    Box(Modifier.align(Alignment.Center).size(40.dp), contentAlignment = Alignment.Center) {
+                        MultiplayerAvatar(profile, 40.dp)
                     }
                 }
             }
-        }
-        MultiplayerFooter(centered = true, compactContent = {
-            Hint("A", stringResource(R.string.mp_join))
-            Hint("X", stringResource(R.string.mp_hint_create))
-            Hint("Y", stringResource(R.string.mp_code_title))
-            Hint("SELECT", stringResource(R.string.mp_hint_profile))
-            Hint("B", stringResource(R.string.mp_hint_library))
-        }) {
-            Hint("A", stringResource(R.string.mp_join))
-            Hint("X", stringResource(R.string.mp_hint_create))
-            Hint("Y", stringResource(R.string.mp_code_title))
-            Hint("SELECT", stringResource(R.string.mp_hint_profile))
-            Hint("B", stringResource(R.string.mp_hint_library))
+            Column(
+                Modifier.weight(1f).fillMaxWidth()
+                    .padding(horizontal = Spacing.l, vertical = Spacing.m),
+                verticalArrangement = Arrangement.spacedBy(Spacing.l),
+            ) {
+                // Two actions share one row and one size: create leads with the
+                // only filled colour, code stays tonal.
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    Pressable(
+                        onClick = onCreate,
+                        modifier = Modifier.weight(1f).height(56.dp).focusRequester(focus)
+                            .onFocusChanged { if (it.isFocused) viewModel.focus.value = null },
+                        shape = MaterialTheme.shapes.small,
+                        background = scheme.primary,
+                        border = null,
+                        label = stringResource(R.string.mp_create_title),
+                    ) {
+                        Row(
+                            Modifier.align(Alignment.CenterStart).padding(horizontal = Spacing.l),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(Icons.Filled.Add, null, tint = scheme.onPrimary, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(Spacing.s))
+                            TileTitle(stringResource(R.string.mp_create_title), Modifier.weight(1f), color = scheme.onPrimary)
+                        }
+                    }
+                    Pressable(
+                        onClick = onCode,
+                        modifier = Modifier.weight(1f).height(56.dp)
+                            .onFocusChanged { if (it.isFocused) viewModel.focus.value = null },
+                        shape = MaterialTheme.shapes.small,
+                        background = scheme.secondaryContainer,
+                        border = null,
+                        label = stringResource(R.string.mp_enter_code),
+                    ) {
+                        Row(
+                            Modifier.align(Alignment.CenterStart).padding(horizontal = Spacing.l),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(Icons.Filled.Keyboard, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(Spacing.s))
+                            TileTitle(stringResource(R.string.mp_enter_code), Modifier.weight(1f), color = scheme.onSecondaryContainer)
+                        }
+                    }
+                }
+                // The search state is one calm strip under the actions instead of
+                // a header row plus a lone paragraph.
+                NearbyStatusRow(
+                    count = nearby.size,
+                    searching = nearby.isEmpty(),
+                    failure = (failure as? MultiplayerViewModel.Failure.Message)?.let { stringResource(it.text) },
+                )
+                if (nearby.isEmpty()) {
+                    SearchingCanvas(
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        emptyText = stringResource(R.string.mp_nearby_empty),
+                    )
+                } else {
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 168.dp),
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.m),
+                        contentPadding = PaddingValues(bottom = Spacing.s),
+                    ) {
+                        gridItems(nearby, key = { it.key }) { room ->
+                            RoomCard(
+                                room, matchRom(library.asSequence(), room.game), onJoin,
+                                Modifier.fillMaxWidth(),
+                            ) { viewModel.focus.value = MultiplayerFocus.Room(room) }
+                        }
+                    }
+                }
+            }
+            MultiplayerFooter(centered = true, compactContent = {
+                Hint("A", stringResource(R.string.mp_join))
+                Hint("X", stringResource(R.string.mp_hint_create))
+                Hint("Y", stringResource(R.string.mp_code_title))
+                Hint("SELECT", stringResource(R.string.mp_hint_profile))
+                Hint("B", stringResource(R.string.mp_hint_library))
+            }) {
+                Hint("A", stringResource(R.string.mp_join))
+                Hint("X", stringResource(R.string.mp_hint_create))
+                Hint("Y", stringResource(R.string.mp_code_title))
+                Hint("SELECT", stringResource(R.string.mp_hint_profile))
+                Hint("B", stringResource(R.string.mp_hint_library))
+            }
         }
     }
+}
+
+@Composable
+private fun NearbyStatusRow(count: Int, searching: Boolean, failure: String?) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+    ) {
+        if (searching) SearchingShape() else Pulse()
+        Text(
+            stringResource(R.string.mp_nearby), color = scheme.onSurface,
+            style = MaterialTheme.typography.titleMediumEmphasized,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        Spacer(Modifier.weight(1f))
+        Mono(
+            if (searching) stringResource(R.string.mp_searching)
+            else pluralStringResource(R.plurals.mp_rooms, count, count),
+            color = scheme.onSurfaceVariant, size = 11.sp, spacing = 0.5.sp,
+        )
+    }
+    if (failure != null) {
+        Text(
+            failure, color = scheme.error,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(top = Spacing.xs),
+        )
+    }
+}
+
+/**
+ * Rounded-square "searching" signal: an M3 Expressive shape that keeps
+ * rotating and breathing on the motion scheme's spatial spring, instead of a
+ * bare dot pulsing on a linear tween.
+ */
+@Composable
+fun SearchingShape(size: Dp = 14.dp) {
+    val scheme = MaterialTheme.colorScheme
+    val transition = rememberInfiniteTransition(label = "searchingShape")
+    // Spin keeps a constant angular speed (as a real spinning object would),
+    // but the breath rides the spatial spring so it eases out of each extreme
+    // instead of bouncing between two stops.
+    val spin by transition.animateFloat(
+        0f, 360f,
+        infiniteRepeatable(tween(2400, easing = androidx.compose.animation.core.LinearEasing), RepeatMode.Restart),
+        label = "spin",
+    )
+    val breath by transition.animateFloat(
+        0.82f, 1.08f,
+        infiniteRepeatable(
+            tween(1400, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+            RepeatMode.Reverse,
+        ),
+        label = "breath",
+    )
+    Box(
+        Modifier
+            .size(size)
+            .graphicsLayer { rotationZ = spin; scaleX = breath; scaleY = breath }
+            .clip(RoundedCornerShape(size / 3f))
+            .background(scheme.tertiary),
+    )
+}
+
+/**
+ * Empty nearby state: the freed vertical space becomes the search itself --
+ * three rings breathing outward from a rotating shape set on the tertiary
+ * container. The copy sits underneath, so the canvas is the screen, not
+ * decoration next to a sentence.
+ */
+@Composable
+private fun SearchingCanvas(modifier: Modifier = Modifier, emptyText: String) {
+    val scheme = MaterialTheme.colorScheme
+    val transition = rememberInfiniteTransition(label = "searchingCanvas")
+    // Rings launch fast and slow down as they widen: a ripple spreading
+    // through water, not a clock hand sweeping at constant speed.
+    val phase by transition.animateFloat(
+        0f, 1f,
+        infiniteRepeatable(
+            tween(3200, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+            RepeatMode.Restart,
+        ),
+        label = "ringPhase",
+    )
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val maxRadius = with(LocalDensity.current) { minOf(maxWidth, maxHeight).toPx() * 0.46f }
+        val radius = with(LocalDensity.current) { 56.dp.toPx() }
+        val outer = maxRadius.coerceAtLeast(radius + 24.dp.toPx())
+        (0 until 3).forEach { index ->
+            val p = (phase + index / 3f) % 1f
+            val ringRadius = with(LocalDensity.current) { (radius + (outer - radius) * p).toDp() }
+            Box(
+                Modifier
+                    .size(ringRadius * 2f)
+                    .alpha(0.5f * (1f - p))
+                    .clip(CircleShape)
+                    .border(2.dp, scheme.tertiary, CircleShape),
+            )
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            Box(
+                Modifier.size(96.dp).clip(MaterialTheme.shapes.large).background(scheme.tertiaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                    SearchingShape(44.dp)
+                }
+            }
+            Text(
+                emptyText, color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.widthIn(max = 260.dp),
+            )
+        }
     }
 }
 
@@ -619,15 +757,38 @@ fun roomMeta(room: MultiplayerViewModel.Nearby): Pair<String, Color> {
 }
 
 @Composable
-private fun RoomCard(room: MultiplayerViewModel.Nearby, rom: LibraryGame?, onJoin: (MultiplayerViewModel.Nearby) -> Unit, onFocused: () -> Unit) {
+private fun RoomCard(
+    room: MultiplayerViewModel.Nearby,
+    rom: LibraryGame?,
+    onJoin: (MultiplayerViewModel.Nearby) -> Unit,
+    modifier: Modifier = Modifier,
+    onFocused: () -> Unit = {},
+) {
     val scheme = MaterialTheme.colorScheme
     val (meta, tint) = roomMeta(room)
     val name = stringResource(R.string.mp_room_of, room.host.nickname)
-    Column(Modifier.width(136.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Pressable(onClick = { onJoin(room) }, modifier = Modifier.size(136.dp, 122.dp).onFocusChanged { if (it.isFocused) onFocused() }, border = scheme.outlineVariant, label = name) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Pressable(
+            onClick = { onJoin(room) },
+            modifier = Modifier.fillMaxWidth().aspectRatio(DsBoxArtAspectRatio).onFocusChanged { if (it.isFocused) onFocused() },
+            border = scheme.outlineVariant,
+            label = name,
+        ) {
             RoomArt(rom, roomTitle(room), Modifier.fillMaxSize())
-            Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(38.dp).clip(CircleShape).background(scheme.background), contentAlignment = Alignment.Center) {
-                MultiplayerAvatar(room.host, 34.dp)
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(Spacing.s).size(36.dp)
+                    .clip(CircleShape).background(scheme.background), contentAlignment = Alignment.Center,
+            ) {
+                MultiplayerAvatar(room.host, 32.dp)
+            }
+            if (room.players > 0) {
+                Box(
+                    Modifier.align(Alignment.BottomStart).padding(Spacing.s)
+                        .clip(CircleShape).background(scheme.background.copy(alpha = 0.82f))
+                        .padding(horizontal = Spacing.s, vertical = 2.dp),
+                ) {
+                    Mono("${room.players}/${room.maximum}", color = scheme.onSurface, size = 10.sp, spacing = 0.5.sp)
+                }
             }
         }
         Text(
