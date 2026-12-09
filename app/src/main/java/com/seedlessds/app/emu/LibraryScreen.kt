@@ -82,8 +82,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -311,7 +314,13 @@ fun LibraryScreen(
                     TopAppBar(
                         title = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                SeedlessLogo(width = 34.dp)
+                                val intro = LocalBrandIntroTarget.current
+                                SeedlessLogo(
+                                    Modifier
+                                        .onGloballyPositioned { intro?.bounds = it.boundsInRoot() }
+                                        .alpha(if (intro == null) 1f else 0f),
+                                    width = 34.dp,
+                                )
                                 Spacer(Modifier.width(Spacing.s))
                                 SeedlessWordmark()
                             }

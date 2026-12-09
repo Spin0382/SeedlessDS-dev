@@ -86,7 +86,7 @@ fun SeedlessLaunchIntro(enabled: Boolean, alternative: Boolean, content: @Compos
                 val travel = FastOutSlowInEasing.transform(t.phase(if (alternative) .56f else .76f, 1f))
                 val startEdge = minOf(168.dp.toPx(), size.minDimension * .44f)
                 val hasTarget = target.bounds != Rect.Zero
-                val endEdge = if (hasTarget) target.bounds.width * melon.width / melonBounds.width else startEdge
+                val endEdge = introEndEdge(hasTarget, target.bounds.width, melon.width, melonBounds.width.toFloat(), startEdge)
                 val edge = startEdge + (endEdge - startEdge) * travel
                 val start = Offset((size.width - startEdge) / 2, (size.height - startEdge) / 2)
                 val end = if (hasTarget) target.bounds.topLeft - Offset(
@@ -106,7 +106,22 @@ fun SeedlessLaunchIntro(enabled: Boolean, alternative: Boolean, content: @Compos
     }
 }
 
-private fun Float.phase(start: Float, end: Float) = ((this - start) / (end - start)).coerceIn(0f, 1f)
+internal fun Float.phase(start: Float, end: Float) = ((this - start) / (end - start)).coerceIn(0f, 1f)
+
+/** Size of the full melon image at flight end: scaled so the visible slice
+ *  exactly matches the captured Library logo bounds. Without a captured
+ *  target it stays at startEdge (the pre-fix bug: no flight, snap at end). */
+internal fun introEndEdge(
+    hasTarget: Boolean,
+    targetWidthPx: Float,
+    melonWidthPx: Int,
+    melonBoundsWidthPx: Float,
+    startEdgePx: Float,
+): Float = if (hasTarget) {
+    targetWidthPx * melonWidthPx / melonBoundsWidthPx
+} else {
+    startEdgePx
+}
 
 private fun DrawScope.drawUnitImage(image: ImageBitmap, alpha: Float = 1f, colorFilter: ColorFilter? = null) {
     if (alpha <= 0f) return
