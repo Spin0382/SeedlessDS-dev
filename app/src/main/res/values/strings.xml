@@ -291,6 +291,7 @@
     <string name="library_rom_folders">"ROM folders"</string>
     <string name="library_search">"Search"</string>
     <string name="library_search_games">"Search games"</string>
+    <string name="library_sort_order">"Sort order"</string>
     <string name="library_start_a_new_game_from_the_beginning">"Start a new game from the beginning."</string>
     <string name="library_start_game">"Start game"</string>
     <string name="library_this_removes_its_settings_and_key_mappings_it">"This removes its settings and key mappings. It can\'t be undone."</string>

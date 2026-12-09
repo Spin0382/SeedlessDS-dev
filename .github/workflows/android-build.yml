@@ -31,6 +31,8 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
             "platforms;android-35" "platforms;android-37.1" "build-tools;36.0.0" \
             "ndk;25.2.9519653" "cmake;3.22.1"
+      - name: Unit tests
+        run: chmod +x gradlew && ./gradlew --no-daemon testDebugUnitTest
       - name: Build debug APK
         run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
