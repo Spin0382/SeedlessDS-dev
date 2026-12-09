@@ -179,8 +179,8 @@ fun Pressable(
 fun tileColor(focused: Boolean, selected: Boolean): Color {
     val scheme = MaterialTheme.colorScheme
     return when {
-        focused -> scheme.primaryContainer
-        selected -> scheme.surfaceContainerHigh
+        focused -> scheme.surfaceContainerHigh
+        selected -> scheme.surfaceContainerHighest
         else -> scheme.surfaceContainerLow
     }
 }
@@ -411,10 +411,11 @@ fun MultiplayerHeader(
     title: String,
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    trailingBesideTitle: Boolean = false,
     tags: @Composable RowScope.() -> Unit = {},
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
-    MultiplayerHeader(AnnotatedString(title), onBack, modifier, tags = tags, trailing = trailing)
+    MultiplayerHeader(AnnotatedString(title), onBack, modifier, trailingBesideTitle = trailingBesideTitle, tags = tags, trailing = trailing)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -424,6 +425,7 @@ fun MultiplayerHeader(
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
     leading: @Composable RowScope.() -> Unit = {},
+    trailingBesideTitle: Boolean = false,
     tags: @Composable RowScope.() -> Unit = {},
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
@@ -449,13 +451,13 @@ fun MultiplayerHeader(
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     title, color = scheme.onSurface,
-                    style = if (compact) MaterialTheme.typography.headlineSmallEmphasized else MaterialTheme.typography.headlineLarge,
+                    style = MaterialTheme.typography.titleLargeEmphasized,
                     maxLines = if (compact) 2 else 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 if (!compact) tags()
             }
-            if (!compact) trailing()
+            if (!compact || trailingBesideTitle) trailing()
         }
         if (compact) {
             FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -463,7 +465,7 @@ fun MultiplayerHeader(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = tags)
-                Row(verticalAlignment = Alignment.CenterVertically, content = trailing)
+                if (!trailingBesideTitle) Row(verticalAlignment = Alignment.CenterVertically, content = trailing)
             }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(scheme.outlineVariant))
@@ -476,11 +478,11 @@ enum class TagKind { GOOD, HOST, NEUTRAL, BAD, APP }
 fun Tag(text: String, kind: TagKind) {
     val scheme = MaterialTheme.colorScheme
     val (background, ink) = when (kind) {
-        TagKind.GOOD -> scheme.secondaryContainer to scheme.onSecondaryContainer
+        TagKind.GOOD -> scheme.tertiaryContainer to scheme.onTertiaryContainer
         TagKind.HOST -> scheme.primaryContainer to scheme.onPrimaryContainer
         TagKind.NEUTRAL -> scheme.surfaceContainerHigh to scheme.onSurfaceVariant
         TagKind.BAD -> scheme.errorContainer to scheme.onErrorContainer
-        TagKind.APP -> scheme.tertiaryContainer to scheme.onTertiaryContainer
+        TagKind.APP -> scheme.secondaryContainer to scheme.onSecondaryContainer
     }
     val shape = MaterialTheme.shapes.extraSmall
     Box(

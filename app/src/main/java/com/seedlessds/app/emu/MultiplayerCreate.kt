@@ -249,7 +249,7 @@ fun MultiplayerCreate(
         failure?.let { value ->
             if (value is MultiplayerViewModel.Failure.Message) {
                 Text(
-                    stringResource(value.text), color = scheme.onTertiaryContainer,
+                    stringResource(value.text), color = scheme.error,
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
                 )
@@ -343,7 +343,7 @@ private fun ModeStep(play: MultiplayerRoom.Play, bios: Boolean, onBios: () -> Un
                     TileTitle(stringResource(title), Modifier.weight(1f), lines = if (compact) 2 else 1)
                     Mono(
                         if (locked) "BIOS" else stringResource(R.string.mp_max, if (mode == MultiplayerRoom.Play.CHAT) 16 else 8),
-                        color = if (locked) scheme.onTertiaryContainer else scheme.onSurfaceVariant, spacing = 0.5.sp,
+                        color = scheme.onSurfaceVariant, spacing = 0.5.sp,
                     )
                 }
             }
@@ -385,7 +385,7 @@ private fun ModeStep(play: MultiplayerRoom.Play, bios: Boolean, onBios: () -> Un
                     play == MultiplayerRoom.Play.DOWNLOAD -> R.string.mp_meta_download
                     else -> R.string.mp_meta_chat
                 }).uppercase(),
-                color = if (locked) scheme.onTertiaryContainer else scheme.onSurfaceVariant, size = 11.sp, spacing = 0.5.sp,
+                color = scheme.onSurfaceVariant, size = 11.sp, spacing = 0.5.sp,
                 lines = if (compact) Int.MAX_VALUE else 2,
             )
         }
@@ -431,7 +431,7 @@ internal fun ConsoleNeed(play: MultiplayerRoom.Play, index: Int) {
         }
         val (text, background, ink) = when {
             play == MultiplayerRoom.Play.CHAT -> Triple(stringResource(R.string.mp_need_menu), scheme.surfaceContainerHighest, scheme.onSurface)
-            receives -> Triple(stringResource(R.string.mp_need_receives), scheme.secondaryContainer, scheme.onSecondaryContainer)
+            receives -> Triple(stringResource(R.string.mp_need_receives), scheme.tertiaryContainer, scheme.onTertiaryContainer)
             else -> Triple("ROM", scheme.surfaceContainerHighest, scheme.onSurface)
         }
         Box(Modifier.height(24.dp).clip(MaterialTheme.shapes.extraSmall).background(background).alpha(if (receives) wave else 1f)

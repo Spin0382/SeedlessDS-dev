@@ -87,8 +87,8 @@ fun MultiplayerInvitePill(onJoin: (String) -> Unit) {
                 .padding(start = Spacing.s)
                 .height(48.dp)
                 .clip(CircleShape)
-                .background(if (focused) scheme.primaryContainer else scheme.surfaceContainerHigh)
-                .border(if (focused) 2.dp else 1.5.dp, if (focused) scheme.primary else scheme.secondary, CircleShape)
+                .background(scheme.surfaceContainerHigh)
+                .border(if (focused) 2.dp else 1.5.dp, if (focused) scheme.primary else scheme.tertiary, CircleShape)
                 .clickable(interactionSource = interaction, indication = null) { onJoin(value.key) }
                 .semantics { contentDescription = label }
                 .padding(horizontal = Spacing.xs),
@@ -99,7 +99,7 @@ fun MultiplayerInvitePill(onJoin: (String) -> Unit) {
             Pulse()
             Text(
                 listOf(value.host.nickname, roomTitle(value)).filter { it.isNotEmpty() }.joinToString(" · "),
-                color = if (focused) scheme.onPrimaryContainer else scheme.onSurface,
+                color = scheme.onSurface,
                 style = MaterialTheme.typography.titleSmallEmphasized.copy(fontSize = 12.sp),
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.widthIn(max = 220.dp),
@@ -109,11 +109,11 @@ fun MultiplayerInvitePill(onJoin: (String) -> Unit) {
                 color = tint, size = 10.sp, spacing = 0.5.sp,
             )
             Box(
-                Modifier.height(32.dp).clip(CircleShape).background(scheme.primary).padding(horizontal = Spacing.m),
+                Modifier.height(32.dp).clip(CircleShape).background(scheme.tertiary).padding(horizontal = Spacing.m),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    stringResource(R.string.mp_join).uppercase(), color = scheme.onPrimary,
+                    stringResource(R.string.mp_join).uppercase(), color = scheme.onTertiary,
                     style = MaterialTheme.typography.labelSmallEmphasized,
                 )
             }

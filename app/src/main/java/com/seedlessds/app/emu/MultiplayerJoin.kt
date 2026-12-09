@@ -161,11 +161,11 @@ fun MultiplayerJoin(
                             lines = if (compact) 3 else 1)
                     }
                     Row(
-                        Modifier.height(48.dp).clip(CircleShape).background(scheme.secondaryContainer).padding(horizontal = 16.dp),
+                        Modifier.height(48.dp).clip(CircleShape).background(scheme.tertiaryContainer).padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            stringResource(R.string.mp_enter), color = scheme.onSecondaryContainer,
+                            stringResource(R.string.mp_enter), color = scheme.onTertiaryContainer,
                             style = MaterialTheme.typography.titleMediumEmphasized.copy(fontSize = 15.sp),
                         )
                     }
@@ -181,7 +181,7 @@ fun MultiplayerJoin(
                     )
                 }.padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
                 Mono(stringResource(if (complete) R.string.mp_code_missing else R.string.mp_code_hint).uppercase(),
-                    color = if (complete) scheme.onTertiaryContainer else scheme.onSurfaceVariant, size = 11.sp, spacing = 1.sp, lines = if (compact) Int.MAX_VALUE else 2)
+                    color = scheme.onSurfaceVariant, size = 11.sp, spacing = 1.sp, lines = if (compact) Int.MAX_VALUE else 2)
             }
         }
     }

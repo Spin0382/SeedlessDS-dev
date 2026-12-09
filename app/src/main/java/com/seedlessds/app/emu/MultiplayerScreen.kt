@@ -28,6 +28,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.drawBehind
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -48,7 +50,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -64,7 +68,11 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -77,6 +85,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharedFlow
+import kotlin.math.cos
+import kotlin.math.sin
 import com.seedlessds.app.R
 
 private const val PENDING_JOIN_MS = 15_000L
@@ -267,7 +277,7 @@ fun MultiplayerPermission(onContinue: () -> Unit, onSkip: () -> Unit, onBack: ()
                     val text = stringResource(R.string.mp_perm_body, ask)
                     val start = text.indexOf(ask)
                     append(text)
-                    if (start >= 0) addStyle(SpanStyle(color = scheme.secondary), start, start + ask.length)
+                    if (start >= 0) addStyle(SpanStyle(color = scheme.tertiary), start, start + ask.length)
                 },
                 color = scheme.onSurface, style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(bottom = 2.dp),
@@ -329,7 +339,7 @@ private fun PermissionPoint(yes: Boolean, title: String, detail: String) {
         Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).background(tileColor(false, false)).padding(horizontal = Spacing.m, vertical = Spacing.s),
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        Mono(if (yes) "✓" else "✕", Modifier.width(18.dp).padding(top = 2.dp), color = if (yes) scheme.secondary else scheme.onSurfaceVariant, size = 11.sp)
+        Mono(if (yes) "✓" else "✕", Modifier.width(18.dp).padding(top = 2.dp), color = if (yes) scheme.tertiary else scheme.onSurfaceVariant, size = 11.sp)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, color = scheme.onSurface, style = MaterialTheme.typography.titleMediumEmphasized)
             Mono(detail.uppercase(), size = 10.sp, spacing = 0.5.sp, lines = Int.MAX_VALUE)
@@ -337,8 +347,25 @@ private fun PermissionPoint(yes: Boolean, title: String, detail: String) {
     }
 }
 
+internal fun seatAngleDegrees(index: Int, count: Int): Float {
+    if (count <= 1) return -90f
+    val start = -160f
+    val sweep = 140f
+    return start + sweep * index.coerceIn(0, count - 1) / (count - 1)
+}
+
+internal fun seatOffset(index: Int, count: Int, radiusPx: Float): Offset {
+    if (count <= 0 || radiusPx <= 0f) return Offset.Zero
+    val angleRad = seatAngleDegrees(index, count) * (Math.PI / 180.0).toFloat()
+    return Offset(cos(angleRad) * radiusPx, sin(angleRad) * radiusPx)
+}
+
+internal fun seatRadiusPx(containerPx: Float, seatPx: Float, paddingPx: Float): Float =
+    ((containerPx - seatPx) / 2f - paddingPx).coerceAtLeast(0f)
+
 @Composable
 private fun Waves(modifier: Modifier, compact: Boolean = false) {
+    val scheme = MaterialTheme.colorScheme
     val transition = rememberInfiniteTransition(label = "waves")
     val first by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(2400), RepeatMode.Restart), label = "first")
     val samples = listOf(
@@ -349,23 +376,64 @@ private fun Waves(modifier: Modifier, compact: Boolean = false) {
     )
     val ringSize = if (compact) 104.dp else 220.dp
     val stillSize = if (compact) 78.dp else 150.dp
-    Box(modifier, contentAlignment = Alignment.Center) {
+    val seatSize = if (compact) 34.dp else 56.dp
+    val avatarSize = seatSize - if (compact) 10.dp else 14.dp
+    val seatCount = 4
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier, Alignment.Center) {
+        val radiusPx = with(density) {
+            seatRadiusPx(minOf(maxWidth, maxHeight).toPx(), seatSize.toPx(), 4.dp.toPx())
+        }
         listOf(first, (first + 0.5f) % 1f).forEach { phase ->
             Box(Modifier.size(ringSize).scale(0.35f + phase * 0.65f).alpha(1f - phase).clip(CircleShape)
-                .border(2.dp, MaterialTheme.colorScheme.secondary, CircleShape))
+                .border(2.dp, scheme.tertiary, CircleShape))
         }
-        Box(Modifier.size(stillSize).border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape))
-        MultiplayerAvatar(samples[3], if (compact) 40.dp else 64.dp)
-        MultiplayerAvatar(samples[0], if (compact) 22.dp else 36.dp, Modifier.align(Alignment.TopStart).padding(start = if (compact) 14.dp else 22.dp, top = if (compact) 18.dp else 30.dp))
-        MultiplayerAvatar(samples[1], if (compact) 20.dp else 32.dp, Modifier.align(Alignment.CenterEnd).padding(end = if (compact) 10.dp else 14.dp, bottom = if (compact) 24.dp else 40.dp))
-        MultiplayerAvatar(samples[2], if (compact) 18.dp else 30.dp, Modifier.align(Alignment.BottomStart).padding(start = if (compact) 24.dp else 40.dp, bottom = if (compact) 26.dp else 44.dp))
+        Box(Modifier.size(stillSize).border(1.dp, scheme.outlineVariant, CircleShape))
+        Box(Modifier.size(if (compact) 38.dp else 60.dp).clip(CircleShape).background(scheme.tertiaryContainer)
+            .border(2.dp, scheme.tertiary, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.SportsEsports, null, tint = scheme.onTertiaryContainer,
+                modifier = Modifier.size(if (compact) 20.dp else 32.dp))
+        }
+        (0 until seatCount).forEach { index ->
+            val seat = seatOffset(index, seatCount, radiusPx)
+            val seatModifier = Modifier.offset(x = with(density) { seat.x.toDp() }, y = with(density) { seat.y.toDp() })
+            when (index) {
+                0 -> Box(seatModifier.size(seatSize), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(seatSize).clip(CircleShape).border(3.dp, scheme.primary, CircleShape)
+                        .padding(if (compact) 2.dp else 4.dp), contentAlignment = Alignment.Center) {
+                        MultiplayerAvatar(samples[0], avatarSize)
+                    }
+                    Box(Modifier.align(Alignment.TopEnd).size(if (compact) 15.dp else 20.dp).clip(CircleShape)
+                        .background(scheme.tertiary), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.Check, null, tint = scheme.onTertiary,
+                            modifier = Modifier.size(if (compact) 10.dp else 13.dp))
+                    }
+                }
+                1 -> Box(seatModifier.size(seatSize), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(seatSize).scale(0.55f + first * 0.9f).alpha(1f - first).clip(CircleShape)
+                        .border(2.dp, scheme.tertiary, CircleShape))
+                    Box(Modifier.size(seatSize).clip(CircleShape).border(3.dp, scheme.tertiary, CircleShape)
+                        .padding(if (compact) 2.dp else 4.dp), contentAlignment = Alignment.Center) {
+                        MultiplayerAvatar(samples[1], avatarSize)
+                    }
+                }
+                else -> Box(seatModifier.size(seatSize).drawBehind {
+                    val strokeWidth = 2.dp.toPx()
+                    drawCircle(scheme.outline.copy(alpha = 0.55f), size.minDimension / 2 - strokeWidth / 2,
+                        style = Stroke(strokeWidth, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))))
+                }, contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.Add, null, tint = scheme.onSurfaceVariant,
+                        modifier = Modifier.size(if (compact) 16.dp else 22.dp))
+                }
+            }
+        }
     }
 }
 
 @Composable
 fun multiplayerTitle(): AnnotatedString {
     val title = stringResource(R.string.multiplayer_title)
-    val green = MaterialTheme.colorScheme.secondary
+    val green = MaterialTheme.colorScheme.tertiary
     return buildAnnotatedString {
         if (title.startsWith("Multi") && title.length > 5) {
             append("Multi")
@@ -404,26 +472,35 @@ fun MultiplayerHub(
         }
     }
     Column(Modifier.fillMaxSize()) {
-        MultiplayerHeader(multiplayerTitle(), onBack = null, leading = { SeedlessLogo(width = 34.dp) }) {
-            Pressable(onClick = onProfile, shape = CircleShape, background = scheme.surfaceContainerHigh, border = null,
-                label = stringResource(R.string.mp_profile_cd, profile.nickname)) {
-                Row(
-                    Modifier.heightIn(min = 48.dp).padding(start = 5.dp, end = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-                ) {
-                    MultiplayerAvatar(profile, 32.dp)
-                    Text(
-                        profile.nickname, color = scheme.onSurface,
-                        style = MaterialTheme.typography.titleMediumEmphasized.copy(fontSize = 15.sp),
-                    )
+        MultiplayerHeader(multiplayerTitle(), onBack = null, leading = { SeedlessLogo(width = 34.dp) }, trailingBesideTitle = compact) {
+            if (compact) {
+                Pressable(onClick = onProfile, modifier = Modifier.size(48.dp), shape = CircleShape, background = scheme.surfaceContainerHigh, border = null,
+                    label = stringResource(R.string.mp_profile_cd, profile.nickname)) {
+                    Box(Modifier.align(Alignment.Center).size(40.dp), contentAlignment = Alignment.Center) {
+                        MultiplayerAvatar(profile, 40.dp)
+                    }
+                }
+            } else {
+                Pressable(onClick = onProfile, shape = CircleShape, background = scheme.surfaceContainerHigh, border = null,
+                    label = stringResource(R.string.mp_profile_cd, profile.nickname)) {
+                    Row(
+                        Modifier.heightIn(min = 48.dp).padding(start = 5.dp, end = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                    ) {
+                        MultiplayerAvatar(profile, 32.dp)
+                        Text(
+                            profile.nickname, color = scheme.onSurface,
+                            style = MaterialTheme.typography.titleMediumEmphasized.copy(fontSize = 15.sp),
+                        )
+                    }
                 }
             }
         }
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Pressable(
                 onClick = onCreate,
-                modifier = Modifier.weight(1f).height(52.dp).focusRequester(focus)
+                modifier = Modifier.weight(1f).then(if (compact) Modifier else Modifier.widthIn(max = 320.dp)).height(52.dp).focusRequester(focus)
                     .onFocusChanged { if (it.isFocused) viewModel.focus.value = null },
                 shape = MaterialTheme.shapes.small,
                 background = scheme.primary,
@@ -439,52 +516,56 @@ fun MultiplayerHub(
                     TileTitle(stringResource(R.string.mp_create_title), Modifier.weight(1f), color = scheme.onPrimary)
                 }
             }
-            MenuTile(onCode, Modifier.weight(1f).height(52.dp).onFocusChanged { if (it.isFocused) viewModel.focus.value = null }) {
-                Icon(Icons.Filled.Keyboard, null, tint = scheme.onSurface, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(10.dp))
-                TileTitle(stringResource(R.string.mp_enter_code), Modifier.weight(1f))
+            Pressable(
+                onClick = onCode,
+                modifier = Modifier.weight(1f).then(if (compact) Modifier else Modifier.widthIn(max = 320.dp)).height(52.dp)
+                    .onFocusChanged { if (it.isFocused) viewModel.focus.value = null },
+                shape = MaterialTheme.shapes.small,
+                background = scheme.secondaryContainer,
+                border = scheme.outlineVariant,
+                label = stringResource(R.string.mp_enter_code),
+            ) {
+                Row(
+                    Modifier.align(Alignment.CenterStart).padding(horizontal = Spacing.m),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Filled.Keyboard, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(Spacing.s))
+                    TileTitle(stringResource(R.string.mp_enter_code), Modifier.weight(1f), color = scheme.onSecondaryContainer)
+                }
             }
         }
         Column(Modifier.weight(1f).padding(start = 16.dp, top = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            val nearbyHeading: @Composable () -> Unit = {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(stringResource(R.string.mp_nearby), color = scheme.onSurface, style = MaterialTheme.typography.headlineMedium)
-                    Pulse()
-                    Mono(stringResource(R.string.mp_searching).uppercase())
-                }
-            }
-            val roomCount: @Composable () -> Unit = {
+            FlowRow(
+                Modifier.fillMaxWidth().padding(end = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Baseline,
+            ) {
+                Text(stringResource(R.string.mp_nearby), color = scheme.onSurface, style = MaterialTheme.typography.titleLargeEmphasized)
+                Pulse()
+                Mono(stringResource(R.string.mp_searching).uppercase())
                 Mono(pluralStringResource(R.plurals.mp_rooms, nearby.size, nearby.size), color = scheme.onSurfaceVariant, size = 11.sp, spacing = 0.sp)
-            }
-            if (compact) {
-                FlowRow(Modifier.padding(end = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    nearbyHeading()
-                    roomCount()
-                }
-            } else {
-                Row(Modifier.padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    nearbyHeading()
-                    Grow()
-                    roomCount()
-                }
             }
             failure?.let { value ->
                 if (value is MultiplayerViewModel.Failure.Message) Text(
-                    stringResource(value.text), color = scheme.onTertiaryContainer,
+                    stringResource(value.text), color = scheme.error,
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.padding(end = 16.dp),
                 )
             }
             if (nearby.isEmpty()) {
-                Text(
-                    stringResource(R.string.mp_nearby_empty), color = scheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 21.sp),
-                    modifier = Modifier.widthIn(max = 520.dp).padding(end = 16.dp),
-                )
-            }
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(end = 16.dp)) {
-                items(nearby, key = { it.key }) { room ->
-                    RoomCard(room, matchRom(library.asSequence(), room.game), onJoin) { viewModel.focus.value = MultiplayerFocus.Room(room) }
+                Box(Modifier.weight(1f).fillMaxWidth().padding(end = 16.dp), contentAlignment = Alignment.Center) {
+                    Text(
+                        stringResource(R.string.mp_nearby_empty), color = scheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 21.sp),
+                        modifier = Modifier.widthIn(max = 520.dp),
+                    )
+                }
+            } else {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(end = 16.dp)) {
+                    items(nearby, key = { it.key }) { room ->
+                        RoomCard(room, matchRom(library.asSequence(), room.game), onJoin) { viewModel.focus.value = MultiplayerFocus.Room(room) }
+                    }
                 }
             }
         }
@@ -509,8 +590,8 @@ fun Pulse() {
     val transition = rememberInfiniteTransition(label = "pulse")
     val phase by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(1800), RepeatMode.Restart), label = "phase")
     Box(Modifier.size(8.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(8.dp).scale(1f + phase * 1.6f).alpha(0.75f * (1f - phase)).clip(CircleShape).background(MaterialTheme.colorScheme.secondary))
-        Box(Modifier.size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondary))
+        Box(Modifier.size(8.dp).scale(1f + phase * 1.6f).alpha(0.75f * (1f - phase)).clip(CircleShape).background(MaterialTheme.colorScheme.tertiary))
+        Box(Modifier.size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.tertiary))
     }
 }
 
@@ -528,8 +609,8 @@ fun roomMeta(room: MultiplayerViewModel.Nearby): Pair<String, Color> {
         else -> stringResource(R.string.mp_tag_direct)
     }
     val color = when {
-        other -> scheme.onTertiaryContainer
-        else -> scheme.secondary
+        other -> scheme.onSecondaryContainer
+        else -> scheme.tertiary
     }
     return "${room.players}/${room.maximum} · $kind" to color
 }

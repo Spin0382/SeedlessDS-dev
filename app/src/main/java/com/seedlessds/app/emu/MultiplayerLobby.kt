@@ -373,7 +373,7 @@ fun MultiplayerLobby(
             val value = toast ?: lastToast ?: return@AnimatedVisibility
             Row(
                 Modifier.widthIn(max = 560.dp).shadow(14.dp, MaterialTheme.shapes.large).clip(MaterialTheme.shapes.large).background(scheme.surfaceContainerHigh)
-                    .border(2.dp, if (value.good) scheme.secondary else scheme.primary, MaterialTheme.shapes.large)
+                    .border(2.dp, if (value.good) scheme.tertiary else scheme.primary, MaterialTheme.shapes.large)
                     .padding(start = 6.dp, end = 18.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -440,7 +440,7 @@ private fun SeatsPanel(
         Canvas(Modifier.matchParentSize()) {
             val unit = 1.dp.toPx()
             listOf(wave, (wave + 0.5f) % 1f).forEach { phase ->
-                drawCircle(scheme.secondary.copy(alpha = (1f - phase) * 0.5f), (30 + phase * 270) * unit, style = Stroke(2 * unit))
+                drawCircle(scheme.tertiary.copy(alpha = (1f - phase) * 0.5f), (30 + phase * 270) * unit, style = Stroke(2 * unit))
             }
         }
         val width = (maxWidth - 16.dp) / columns
@@ -475,7 +475,7 @@ private fun SeatView(seat: MultiplayerViewModel.Seat, ring: androidx.compose.ui.
     val tone = when {
         gone || connecting -> scheme.onSurfaceVariant
         seat.host -> scheme.primary
-        else -> scheme.secondary
+        else -> scheme.tertiary
     }
     Column(modifier.graphicsLayer {
         scaleX = pop.value
@@ -483,7 +483,7 @@ private fun SeatView(seat: MultiplayerViewModel.Seat, ring: androidx.compose.ui.
     }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(
             Modifier.size(ring).drawBehind {
-                if (burst.value < 1f) drawCircle(scheme.secondary.copy(alpha = 1f - burst.value), size.minDimension / 2 * (1f + burst.value * 0.6f),
+                if (burst.value < 1f) drawCircle(scheme.tertiary.copy(alpha = 1f - burst.value), size.minDimension / 2 * (1f + burst.value * 0.6f),
                     style = Stroke(4.dp.toPx()))
             }.alpha(if (gone) 0.35f else if (connecting) breathe else 1f).clip(CircleShape).border(4.dp, tone, CircleShape).padding(8.dp),
             contentAlignment = Alignment.Center,
@@ -514,7 +514,7 @@ private fun FreeSeat(ring: androidx.compose.ui.unit.Dp, modifier: Modifier) {
         Box(
             Modifier.size(ring).alpha(breathe).drawBehind {
                 val width = 3.dp.toPx()
-                drawCircle(scheme.onSurfaceVariant, size.minDimension / 2 - width / 2,
+                drawCircle(scheme.outline, size.minDimension / 2 - width / 2,
                     style = Stroke(width, pathEffect = PathEffect.dashPathEffect(floatArrayOf(9.dp.toPx(), 6.dp.toPx()))))
             },
             contentAlignment = Alignment.Center,
@@ -594,7 +594,7 @@ private fun GameCard(
                 style = MaterialTheme.typography.titleMediumEmphasized.copy(fontSize = 15.sp),
                 maxLines = if (compact) 2 else 1, overflow = TextOverflow.Ellipsis,
             )
-            Mono((if (good) "✓ " else "") + subtitle.uppercase(), color = if (good) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
+            Mono((if (good) "✓ " else "") + subtitle.uppercase(), color = if (good) scheme.onTertiaryContainer else scheme.onSurfaceVariant,
                 spacing = 0.5.sp, lines = if (compact) 2 else 1)
         }
         if (action != null) {
@@ -693,7 +693,7 @@ fun MultiplayerConnecting(viewModel: MultiplayerViewModel, onCancel: () -> Unit)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         (0 until 4).forEach { index ->
                             val distance = ((phase - index).let { if (it < 0) it + 4 else it }).coerceIn(0f, 2f)
-                            Box(Modifier.size(8.dp).alpha(1f - distance * 0.4f).clip(CircleShape).background(scheme.secondary))
+                            Box(Modifier.size(8.dp).alpha(1f - distance * 0.4f).clip(CircleShape).background(scheme.tertiary))
                         }
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -749,8 +749,8 @@ private fun ProgressStep(title: String, meta: String, done: Boolean, active: Boo
         Spacer(Modifier.width(12.dp))
         Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) {
             when {
-                done -> Box(Modifier.size(26.dp).clip(CircleShape).background(scheme.secondary), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.Check, null, tint = Color(0xFF141317), modifier = Modifier.size(16.dp))
+                done -> Box(Modifier.size(26.dp).clip(CircleShape).background(scheme.tertiary), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.Check, null, tint = scheme.onTertiary, modifier = Modifier.size(16.dp))
                 }
                 active -> CircularWavyProgressIndicator(modifier = Modifier.size(24.dp), color = scheme.primary, trackColor = scheme.primaryContainer)
                 else -> Box(Modifier.size(26.dp).border(2.dp, scheme.outline, CircleShape))

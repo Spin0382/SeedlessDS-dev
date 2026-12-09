@@ -254,7 +254,7 @@ private fun ExternalGame(viewModel: MultiplayerViewModel, focus: MultiplayerFocu
                 }
                 if (rows.isEmpty()) {
                     ExternalMeta(stringResource(if (modes?.wfc == true) R.string.mp_wfc_mode_unconfirmed else R.string.mp_mode_unconfirmed).uppercase(),
-                        color = MaterialTheme.colorScheme.onTertiaryContainer)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -289,7 +289,7 @@ private fun ExternalMode(focus: MultiplayerFocus.Mode) {
             focus.play == MultiplayerRoom.Play.ROM -> R.string.mp_meta_rom
             focus.play == MultiplayerRoom.Play.DOWNLOAD -> R.string.mp_meta_download
             else -> R.string.mp_meta_chat
-        }).uppercase(), color = if (focus.locked) scheme.onTertiaryContainer else scheme.secondary)
+        }).uppercase(), color = if (focus.locked) scheme.onSurfaceVariant else scheme.tertiary)
         ExternalCrumb("${stringResource(R.string.multiplayer_title)} › ${stringResource(R.string.mp_create_title)}")
     }
 }
@@ -334,7 +334,7 @@ private fun ExternalCode(viewModel: MultiplayerViewModel, code: String) {
                 color = extScheme.onSurface, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
             )
             code.length == 4 -> Text(
-                stringResource(R.string.mp_code_missing), color = extScheme.onTertiaryContainer,
+                stringResource(R.string.mp_code_missing), color = extScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
             )
             else -> Text(
@@ -370,7 +370,7 @@ private fun ExternalLobby(viewModel: MultiplayerViewModel) {
         Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             seats.forEach { seat ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Box(Modifier.border(3.dp, if (seat.host) scheme.primary else scheme.secondary, CircleShape).padding(5.dp)) {
+                    Box(Modifier.border(3.dp, if (seat.host) scheme.primary else scheme.tertiary, CircleShape).padding(5.dp)) {
                         MultiplayerAvatar(seat.profile, 40.dp)
                     }
                     ExternalMeta(seat.profile.nickname.uppercase(), color = scheme.onSurface, size = 9.5.sp)
@@ -401,7 +401,7 @@ private fun ExternalConnecting(viewModel: MultiplayerViewModel) {
     ExternalShowcase(rom = matchRom(library.asSequence(), room.game), title = roomTitle(room)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             MultiplayerAvatar(profile, 44.dp)
-            (0 until 4).forEach { Box(Modifier.size(8.dp).clip(CircleShape).background(scheme.secondary.copy(alpha = 1f - it * 0.25f))) }
+            (0 until 4).forEach { Box(Modifier.size(8.dp).clip(CircleShape).background(scheme.tertiary.copy(alpha = 1f - it * 0.25f))) }
             MultiplayerAvatar(room.host, 44.dp)
         }
         steps.forEachIndexed { index, (text, _) ->
@@ -409,7 +409,7 @@ private fun ExternalConnecting(viewModel: MultiplayerViewModel) {
                 val done = index < position
                 val active = index == position
                 Box(Modifier.size(20.dp).clip(CircleShape)
-                    .background(if (done) scheme.secondary else Color.Transparent)
+                    .background(if (done) scheme.tertiary else Color.Transparent)
                     .border(if (done) 0.dp else 2.dp, if (active) scheme.primary else scheme.outline, CircleShape))
                 Text(
                     text,
