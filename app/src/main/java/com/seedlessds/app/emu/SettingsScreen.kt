@@ -654,7 +654,6 @@ fun SettingsScreen(
     if (s.saveLocation == SaveLocation.CUSTOM)
         NavRow(uiContext.getString(R.string.settings_custom_folder), SaveLocation.folderLabel(ctx)) { folderPicker.launch(null) }
 
-    Group(uiContext.getString(R.string.settings_autosave))
     DropdownRow(uiContext.getString(R.string.settings_autosave), "",
         options.autosave, s.autosaveMode) { set(s.copy(autosaveMode = it)) }
     SwitchRow(uiContext.getString(R.string.settings_autoload_last_game), "",
