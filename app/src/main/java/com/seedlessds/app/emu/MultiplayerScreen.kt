@@ -28,7 +28,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.drawBehind
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -539,7 +539,6 @@ fun MultiplayerHub(
             FlowRow(
                 Modifier.fillMaxWidth().padding(end = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.Baseline,
             ) {
                 Text(stringResource(R.string.mp_nearby), color = scheme.onSurface, style = MaterialTheme.typography.titleLargeEmphasized)
                 Pulse()
