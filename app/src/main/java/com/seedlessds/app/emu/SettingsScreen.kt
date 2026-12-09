@@ -342,20 +342,20 @@ fun SettingsScreen(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = Spacing.m)
+            .padding(top = Spacing.s)
             .clip(MaterialTheme.shapes.small)
-            .background(if (perGame) scheme.secondaryContainer else scheme.surfaceContainerHigh)
+            .background(if (perGame) scheme.tertiaryContainer else scheme.surfaceContainerHigh)
             .padding(horizontal = Spacing.m, vertical = Spacing.s),
     ) {
         Text(
             text = if (perGame) uiContext.getString(R.string.settings_per_game_settings) else uiContext.getString(R.string.settings_global_settings),
-            color = if (perGame) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
+            color = if (perGame) scheme.onTertiaryContainer else scheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelMediumEmphasized,
         )
         if (perGame && subtitle != null) {
             Text(
                 text = uiContext.getString(R.string.detail_suffix, subtitle),
-                color = scheme.onSurfaceVariant,
+                color = scheme.onTertiaryContainer,
                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -396,7 +396,7 @@ fun SettingsScreen(
 @Composable private fun VideoSettings(s: DsSettings, set: (DsSettings) -> Unit, gameRunning: Boolean = false) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val options = androidx.compose.runtime.remember(uiContext, androidx.compose.ui.platform.LocalConfiguration.current) { SettingsOptions(uiContext) }
-    Group(uiContext.getString(R.string.settings_performance))
+    Group(uiContext.getString(R.string.settings_performance), first = true)
     DropdownRow(uiContext.getString(R.string.settings_frameskip),
         if (s.dynamicRes) uiContext.getString(R.string.settings_off_while_dynamic_3d_resolution_is_on_the_two_never_run_together) else "",
         options.frameskipType, s.frameskipType, enabled = !s.dynamicRes) { set(s.withFrameskip(it)) }
@@ -452,7 +452,7 @@ fun SettingsScreen(
     val presetOn = s.dualScreenPreset != DualScreenPresets.OFF
     val panelNote = DeviceProfiles.current(LocalContext.current)?.let { uiContext.getString(R.string.presets_panel_sizes_from_the_profile, it.name) } ?: ""
     if (subPage == PRESETS_PAGE) {
-        Group(uiContext.getString(R.string.common_scaling))
+        Group(uiContext.getString(R.string.common_scaling), first = true)
         SwitchRow(uiContext.getString(R.string.common_keep_ds_ratio), "",
             s.dsKeepRatio, enabled = presetOn) { set(s.copy(dsKeepRatio = it)) }
         SwitchRow(uiContext.getString(R.string.presets_same_screen_size), panelNote,
@@ -478,7 +478,7 @@ fun SettingsScreen(
         return
     }
 
-    Group(uiContext.getString(R.string.common_dual_screen_presets))
+    Group(uiContext.getString(R.string.common_dual_screen_presets), first = true)
     if (presetOn) {
         SectionNote(uiContext.getString(R.string.settings_some_settings_are_hidden_the_preset_owns_them))
     }
@@ -525,7 +525,7 @@ fun SettingsScreen(
 @Composable private fun TouchSettings(s: DsSettings, set: (DsSettings) -> Unit, gameRunning: Boolean) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val options = androidx.compose.runtime.remember(uiContext, androidx.compose.ui.platform.LocalConfiguration.current) { SettingsOptions(uiContext) }
-    Group(uiContext.getString(R.string.settings_appearance))
+    Group(uiContext.getString(R.string.settings_appearance), first = true)
     DropdownRow(uiContext.getString(R.string.settings_pad_style), "",
         options.padStyle, s.padStyle) { set(s.copy(padStyle = it)) }
     SliderRow(uiContext.getString(R.string.settings_control_opacity), uiContext.getString(R.string.settings_transparency_of_the_buttons_at_0_they_re),
@@ -570,7 +570,7 @@ fun SettingsScreen(
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val options = androidx.compose.runtime.remember(uiContext, androidx.compose.ui.platform.LocalConfiguration.current) { SettingsOptions(uiContext) }
-    Group(uiContext.getString(R.string.settings_mapping))
+    Group(uiContext.getString(R.string.settings_mapping), first = true)
     NavRow(uiContext.getString(R.string.settings_map_gamepad_buttons), "", openKeyMapper)
     NavRow(uiContext.getString(R.string.settings_view_controller_mapping), "", openMappingInfo)
 
@@ -592,7 +592,7 @@ fun SettingsScreen(
 @Composable private fun AudioSettings(s: DsSettings, set: (DsSettings) -> Unit, onEnableMicrophone: () -> Unit) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val options = androidx.compose.runtime.remember(uiContext, androidx.compose.ui.platform.LocalConfiguration.current) { SettingsOptions(uiContext) }
-    Group(uiContext.getString(R.string.settings_sound))
+    Group(uiContext.getString(R.string.settings_sound), first = true)
     SwitchRow(uiContext.getString(R.string.settings_sound_enabled), "",
         s.soundEnabled) { set(s.copy(soundEnabled = it)) }
     SliderRow(uiContext.getString(R.string.settings_volume), "",
@@ -613,7 +613,7 @@ fun SettingsScreen(
 @Composable private fun SystemSettings(s: DsSettings, set: (DsSettings) -> Unit) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val options = androidx.compose.runtime.remember(uiContext, androidx.compose.ui.platform.LocalConfiguration.current) { SettingsOptions(uiContext) }
-    Group(uiContext.getString(R.string.settings_ds_firmware))
+    Group(uiContext.getString(R.string.settings_ds_firmware), first = true)
     TextFieldRow(uiContext.getString(R.string.settings_nickname), "",
         s.firmwareNick, 10) { set(s.copy(firmwareNick = it)) }
     DropdownRow(uiContext.getString(R.string.settings_system_language), "",
@@ -649,7 +649,7 @@ fun SettingsScreen(
             set(s.copy(saveLocation = SaveLocation.CUSTOM, saveFolder = tree.toString()))
         }
     }
-    Group(uiContext.getString(R.string.settings_save_files))
+    Group(uiContext.getString(R.string.settings_save_files), first = true)
     DropdownRow(uiContext.getString(R.string.settings_location), uiContext.getString(R.string.settings_where_game_saves_and_savestates_are_kept_next_to_the_rom_makes_them_visible),
         SaveLocation.labels(uiContext), s.saveLocation) { set(s.copy(saveLocation = it)) }
     if (s.saveLocation == SaveLocation.CUSTOM)
@@ -692,7 +692,7 @@ fun SettingsScreen(
         onDismiss = { confirmClear = false },
     )
 
-    Group(uiContext.getString(R.string.settings_diagnostics))
+    Group(uiContext.getString(R.string.settings_diagnostics), first = true)
     SwitchRow(uiContext.getString(R.string.settings_diagnostic_log), uiContext.getString(R.string.settings_writes_seedlessds_log_in_your_first_rom_folder_device_library_screens_game),
         s.appLogFile) { set(s.copy(appLogFile = it)); if (it) com.seedlessds.app.AppLog.start(ctx, true) else com.seedlessds.app.AppLog.close() }
 
@@ -768,7 +768,7 @@ fun SettingsScreen(
     fun save(n: RaSettings) { st = n; RetroAchievements.saveSettings(n) }
 
     val scheme = MaterialTheme.colorScheme
-    Group(uiContext.getString(R.string.settings_account))
+    Group(uiContext.getString(R.string.settings_account), first = true)
     if (loggedIn) {
         RaProfileCard(
             username = RetroAchievements.username.value ?: uiContext.getString(R.string.unknown_symbol),
@@ -801,9 +801,9 @@ fun SettingsScreen(
     }
     if (status.isNotEmpty() && !loggedIn) Text(
         text = status,
-        color = scheme.secondary,
+        color = scheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodySmall.copy(fontFamily = SeedlessMono),
-        modifier = Modifier.padding(start = Spacing.xs, top = Spacing.xs, bottom = Spacing.s),
+        modifier = Modifier.padding(start = Spacing.xs, top = Spacing.xs, bottom = 2.dp),
     )
 
     Group(uiContext.getString(R.string.common_achievements))
@@ -848,10 +848,10 @@ fun SettingsScreen(
         unfocusedTextColor = scheme.onSurface,
         focusedContainerColor = scheme.surfaceContainerHigh,
         unfocusedContainerColor = scheme.surfaceContainerHigh,
-        cursorColor = scheme.secondary,
-        focusedIndicatorColor = scheme.secondary,
+        cursorColor = scheme.primary,
+        focusedIndicatorColor = scheme.primary,
         unfocusedIndicatorColor = scheme.outlineVariant,
-        focusedLabelColor = scheme.secondary,
+        focusedLabelColor = scheme.primary,
         unfocusedLabelColor = scheme.onSurfaceVariant,
     )
     if (password) {
@@ -908,7 +908,7 @@ fun SettingsScreen(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 2.dp)
+            .padding(top = Spacing.s)
             .heightIn(min = 56.dp)
             .clip(shape)
             .background(bg)
@@ -919,7 +919,7 @@ fun SettingsScreen(
         val tileShape = MaterialTheme.shapes.medium
         Box(
             Modifier
-                .size(Spacing.xxxl)
+                .size(40.dp)
                 .clip(tileShape)
                 .background(tileBg),
             contentAlignment = Alignment.Center,
@@ -954,7 +954,7 @@ fun SettingsScreen(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = Spacing.s)
+            .padding(bottom = 2.dp)
             .clip(shape)
             .background(scheme.surfaceContainerHigh)
             .border(1.dp, scheme.tertiaryContainer, shape)
@@ -985,7 +985,7 @@ fun SettingsScreen(
                 Box(Modifier.padding(start = Spacing.xs)) {
                     ScorePill(
                         uiContext.getString(R.string.settings_casual, fmt.format(casual)),
-                        scheme.secondaryContainer, scheme.onSecondaryContainer,
+                        scheme.surfaceContainerHighest, scheme.onSurfaceVariant,
                     )
                 }
             }
@@ -1019,8 +1019,12 @@ fun SettingsScreen(
     )
 }
 
-@Composable private fun Group(title: String) {
-    SeedlessSectionLabel(title, Modifier.fillMaxWidth().semantics { heading() })
+@Composable private fun Group(title: String, first: Boolean = false) {
+    SeedlessSectionLabel(
+        title,
+        Modifier.fillMaxWidth().semantics { heading() },
+        top = if (first) Spacing.s else Spacing.xl,
+    )
 }
 
 @Composable private fun SettingSlab(
@@ -1300,8 +1304,7 @@ private fun cornerOf(shape: Shape, fallback: androidx.compose.ui.unit.Dp): Corne
     // State-based field keeping the old contract: edits go through
     // onChange(String), the length cap reverts to the last valid text, and
     // external replacements are synced into the field.
-    // TODO(1.5): restore clearFocus on IME Done via onKeyboardAction
-    // (KeyboardActionHandler semantics unconfirmed in alpha23).
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val state = rememberTextFieldState(initialText = value)
     var lastValid by remember { mutableStateOf(value) }
     androidx.compose.runtime.LaunchedEffect(state.text) {
@@ -1314,6 +1317,7 @@ private fun cornerOf(shape: Shape, fallback: androidx.compose.ui.unit.Dp): Corne
         }
     }
     androidx.compose.runtime.LaunchedEffect(value) {
+        lastValid = value
         if (state.text.toString() != value) state.setTextAndPlaceCursorAtEnd(value)
     }
     SettingSlab {
@@ -1328,6 +1332,12 @@ private fun cornerOf(shape: Shape, fallback: androidx.compose.ui.unit.Dp): Corne
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                     imeAction = androidx.compose.ui.text.input.ImeAction.Done,
                 ),
+                // M3 1.5 state-based overload: onKeyboardAction is a
+                // KeyboardActionHandler receiving performDefaultAction.
+                onKeyboardAction = { performDefaultAction ->
+                    focusManager.clearFocus()
+                    performDefaultAction()
+                },
                 shape = MaterialTheme.shapes.small,
                 textStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface),
                 colors = androidx.compose.material3.TextFieldDefaults.colors(
@@ -1335,10 +1345,10 @@ private fun cornerOf(shape: Shape, fallback: androidx.compose.ui.unit.Dp): Corne
                     unfocusedTextColor = scheme.onSurface,
                     focusedContainerColor = scheme.surfaceContainerHigh,
                     unfocusedContainerColor = scheme.surfaceContainerHigh,
-                    cursorColor = scheme.secondary,
-                    focusedIndicatorColor = scheme.secondary,
+                    cursorColor = scheme.primary,
+                    focusedIndicatorColor = scheme.primary,
                     unfocusedIndicatorColor = scheme.outlineVariant,
-                    focusedLabelColor = scheme.secondary,
+                    focusedLabelColor = scheme.primary,
                     unfocusedLabelColor = scheme.onSurfaceVariant,
                 ),
                 modifier = Modifier.width(150.dp),
