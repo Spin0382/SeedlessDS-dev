@@ -3,12 +3,23 @@
 package com.seedlessds.app.emu
 
 import com.seedlessds.app.R
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +41,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -84,10 +96,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -98,6 +112,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -310,7 +325,29 @@ fun LibraryScreen(
         containerColor = scheme.background,
         topBar = {
             Column(Modifier.background(scheme.background)) {
-                if (!searchOpen && openFolder == null) {
+                val headerState = when {
+                    searchOpen -> LibraryHeaderState.Search
+                    openFolder != null -> LibraryHeaderState.Folder
+                    else -> LibraryHeaderState.Brand
+                }
+                val headerSpatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+                val headerSpatialFloat = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+                val headerEffects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+                AnimatedContent(
+                    targetState = headerState,
+                    transitionSpec = {
+                        val direction = headerSlideDirection(initialState, targetState)
+                        if (direction == 0) {
+                            fadeIn(headerEffects) togetherWith fadeOut(headerEffects)
+                        } else {
+                            (fadeIn(headerEffects) + slideInHorizontally(headerSpatial) { direction * it }) togetherWith
+                                (fadeOut(headerEffects) + slideOutHorizontally(headerSpatial) { -direction * it })
+                        }
+                    },
+                    label = "libraryHeader",
+                ) { header ->
+                    when (header) {
+                        LibraryHeaderState.Brand -> {
                     TopAppBar(
                         title = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -330,7 +367,6 @@ fun LibraryScreen(
                                 Icon(Icons.Rounded.Search, uiContext.getString(R.string.library_search))
                             }
                             LibraryOverflowMenu(
-                                profile = profile,
                                 onProfile = { profileDialog = true },
                                 onSettings = onGlobalSettings,
                                 onRemoveFolders = { foldersDialog = true },
@@ -342,21 +378,25 @@ fun LibraryScreen(
                             scrolledContainerColor = scheme.background,
                         ),
                     )
-                } else Row(
+                        }
+                        LibraryHeaderState.Search -> Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
                         .statusBarsPadding()
                         .padding(start = Spacing.l, end = Spacing.s, top = Spacing.xs, bottom = Spacing.xs),
                 ) {
-                    val folder = openFolder
-                    if (searchOpen) {
                         val searchFocus = remember { FocusRequester() }
+                        val searchBackSource = remember { MutableInteractionSource() }
+                        val searchBackFocused by searchBackSource.collectIsFocusedAsState()
                         Box(
-                            Modifier.size(48.dp).clip(CircleShape).clickable {
-                                searchOpen = false
-                                query = ""
-                            },
+                            Modifier.size(48.dp).clip(CircleShape)
+                                .background(if (searchBackFocused) scheme.surfaceContainerHigh else Color.Transparent)
+                                .let { if (searchBackFocused) it.border(2.dp, scheme.primary, CircleShape) else it }
+                                .clickable(interactionSource = searchBackSource, indication = null) {
+                                    searchOpen = false
+                                    query = ""
+                                },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
@@ -416,9 +456,26 @@ fun LibraryScreen(
                         androidx.compose.runtime.LaunchedEffect(Unit) {
                             runCatching { searchFocus.requestFocus() }
                         }
-                        if (query.isNotEmpty()) {
+                        AnimatedVisibility(
+                            visible = query.isNotEmpty(),
+                            enter = fadeIn(headerEffects) + scaleIn(
+                                transformOrigin = TransformOrigin.Center,
+                                initialScale = 0.8f,
+                                animationSpec = headerSpatialFloat,
+                            ),
+                            exit = fadeOut(headerEffects) + scaleOut(
+                                transformOrigin = TransformOrigin.Center,
+                                targetScale = 0.8f,
+                                animationSpec = headerSpatialFloat,
+                            ),
+                        ) {
+                            val clearSource = remember { MutableInteractionSource() }
+                            val clearFocused by clearSource.collectIsFocusedAsState()
                             Box(
-                                Modifier.size(48.dp).clip(CircleShape).clickable { query = "" },
+                                Modifier.size(48.dp).clip(CircleShape)
+                                    .background(if (clearFocused) scheme.surfaceContainerHigh else Color.Transparent)
+                                    .let { if (clearFocused) it.border(2.dp, scheme.primary, CircleShape) else it }
+                                    .clickable(interactionSource = clearSource, indication = null) { query = "" },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
@@ -427,9 +484,22 @@ fun LibraryScreen(
                                 )
                             }
                         }
-                    } else if (folder != null) {
+                    }
+                        LibraryHeaderState.Folder -> Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(start = Spacing.l, end = Spacing.s, top = Spacing.xs, bottom = Spacing.xs),
+                ) {
+                    val folderBackSource = remember { MutableInteractionSource() }
+                    val folderBackFocused by folderBackSource.collectIsFocusedAsState()
+                    openFolder?.let { folder ->
                         Box(
-                            Modifier.size(48.dp).clip(CircleShape).clickable { openFolder = null },
+                            Modifier.size(48.dp).clip(CircleShape)
+                                .background(if (folderBackFocused) scheme.surfaceContainerHigh else Color.Transparent)
+                                .let { if (folderBackFocused) it.border(2.dp, scheme.primary, CircleShape) else it }
+                                .clickable(interactionSource = folderBackSource, indication = null) { openFolder = null },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
@@ -445,21 +515,16 @@ fun LibraryScreen(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f).padding(start = Spacing.s),
                         )
-                    } else {
-                        SeedlessBrandHeader(
-                            modifier = Modifier.weight(1f),
-                        )
                     }
-                    if (!searchOpen) {
-                        SeedlessHeaderAction(Icons.Rounded.Search, uiContext.getString(R.string.library_search), { searchOpen = true })
-                        Spacer(Modifier.width(Spacing.xs))
-                        LibraryOverflowMenu(
-                            profile = profile,
-                            onProfile = { profileDialog = true },
-                            onSettings = onGlobalSettings,
-                            onRemoveFolders = { foldersDialog = true },
-                            onBootFirmware = onBootFirmware,
-                        )
+                    SeedlessHeaderAction(Icons.Rounded.Search, uiContext.getString(R.string.library_search), { searchOpen = true })
+                    Spacer(Modifier.width(Spacing.xs))
+                    LibraryOverflowMenu(
+                        onProfile = { profileDialog = true },
+                        onSettings = onGlobalSettings,
+                        onRemoveFolders = { foldersDialog = true },
+                        onBootFirmware = onBootFirmware,
+                    )
+                    }
                     }
                 }
                 if (!searchOpen) {
@@ -512,6 +577,8 @@ fun LibraryScreen(
         }
 
         val gridState = rememberLazyGridState()
+        val itemFadeSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+        val itemPlacementSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
         LaunchedEffect(filter) { gridState.scrollToItem(0) }
         val showAlphabet = sorting == RomLibrary.Sorting.ALPHABETICALLY && games.size > 12
         val alphabetIndex = remember(games) {
@@ -535,7 +602,13 @@ fun LibraryScreen(
                     .weight(1f)
                     .fillMaxSize()
                     .verticalScrollbar(gridState, scheme.outline),
-                contentPadding = PaddingValues(horizontal = Spacing.screenMargin(LocalConfiguration.current.screenWidthDp < 600), vertical = Spacing.l),
+                contentPadding = PaddingValues(
+                    horizontal = Spacing.screenMargin(LocalConfiguration.current.screenWidthDp < 600),
+                    top = Spacing.l,
+                    // Outer Row already applies padding(pad); adding the bottom
+                    // inset here too would double-count it at the scroll end.
+                    bottom = Spacing.l,
+                ),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.m),
                 verticalArrangement = Arrangement.spacedBy(if (viewMode == RomLibrary.ViewMode.GRID) Spacing.m else Spacing.s),
             ) {
@@ -584,6 +657,11 @@ fun LibraryScreen(
                                             onPlay = { onPlayNew(entry) },
                                             onMenu = { detail = entry },
                                             onHighlight = { highlighted = entry },
+                                            modifier = Modifier.animateItem(
+                                                fadeInSpec = itemFadeSpec,
+                                                placementSpec = itemPlacementSpec,
+                                                fadeOutSpec = itemFadeSpec,
+                                            ),
                                         )
                                     }
                                 }
@@ -651,6 +729,11 @@ fun LibraryScreen(
                             onPlay = { onPlayNew(entry) },
                             onMenu = { detail = entry },
                             onHighlight = { highlighted = entry },
+                            modifier = Modifier.animateItem(
+                                fadeInSpec = itemFadeSpec,
+                                placementSpec = itemPlacementSpec,
+                                fadeOutSpec = itemFadeSpec,
+                            ),
                         )
                     } else {
                         GameListRow(
@@ -660,6 +743,11 @@ fun LibraryScreen(
                             onMenu = { detail = entry },
                             onFavorite = { RomLibrary.toggleFavorite(ctx, entry); browseTick++ },
                             onHighlight = { highlighted = entry },
+                            modifier = Modifier.animateItem(
+                                fadeInSpec = itemFadeSpec,
+                                placementSpec = itemPlacementSpec,
+                                fadeOutSpec = itemFadeSpec,
+                            ),
                         )
                     }
                 }
@@ -695,6 +783,19 @@ fun LibraryScreen(
             }
         }
     }
+}
+
+enum class LibraryHeaderState { Brand, Search, Folder }
+
+/**
+ * Sign of the entering header content offset: +1 enters from End, -1 from
+ * Start, 0 fade only. Exiting content moves the opposite way, so
+ * Search -> Brand collapses toward End and Folder -> Brand returns from Start.
+ */
+internal fun headerSlideDirection(from: LibraryHeaderState, to: LibraryHeaderState): Int = when {
+    from == to -> 0
+    to == LibraryHeaderState.Brand -> -1
+    else -> 1
 }
 
 private fun sortLabel(uiContext: android.content.Context, mode: RomLibrary.Sorting) = when (mode) {
@@ -746,27 +847,36 @@ private fun LibraryToolbarRow(
     onAddFolder: () -> Unit,
 ) {
     val uiContext = LocalContext.current
-    HorizontalFloatingToolbar(
-        expanded = true,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Spacing.screenMargin(LocalConfiguration.current.screenWidthDp < 600), vertical = Spacing.xs),
+    val compact = LocalConfiguration.current.screenWidthDp < 600
+    Box(
+        Modifier.fillMaxWidth().padding(vertical = Spacing.xs),
+        contentAlignment = Alignment.Center,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-            modifier = Modifier.padding(Spacing.xs),
+        // expanded is a required parameter (no default in material3); keeping
+        // it true keeps the no-FAB content visible. Width wraps content here.
+        HorizontalFloatingToolbar(
+            expanded = true,
+            contentPadding = PaddingValues(horizontal = Spacing.xs, vertical = Spacing.xs),
         ) {
-            LibraryToolbarLabeledAction(
-                label = uiContext.getString(R.string.multiplayer_title),
-                icon = Icons.Rounded.SportsEsports,
-                onClick = onMultiplayer,
-            )
-            LibraryToolbarDivider()
-            ViewModeToggle(viewMode, onViewMode)
-            LibraryToolbarDivider()
-            LibraryToolbarAction(Icons.Rounded.VideogameAsset, uiContext.getString(R.string.library_open_rom), onOpenSingle)
-            LibraryToolbarAction(Icons.Rounded.CreateNewFolder, uiContext.getString(R.string.library_add_folder), onAddFolder)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+            ) {
+                if (compact) {
+                    LibraryToolbarAction(Icons.Rounded.SportsEsports, uiContext.getString(R.string.multiplayer_title), onMultiplayer)
+                } else {
+                    LibraryToolbarLabeledAction(
+                        label = uiContext.getString(R.string.multiplayer_title),
+                        icon = Icons.Rounded.SportsEsports,
+                        onClick = onMultiplayer,
+                    )
+                }
+                LibraryToolbarDivider()
+                ViewModeToggle(viewMode, onViewMode)
+                LibraryToolbarDivider()
+                LibraryToolbarAction(Icons.Rounded.VideogameAsset, uiContext.getString(R.string.library_open_rom), onOpenSingle)
+                LibraryToolbarAction(Icons.Rounded.CreateNewFolder, uiContext.getString(R.string.library_add_folder), onAddFolder)
+            }
         }
     }
 }
@@ -779,7 +889,6 @@ private fun LibraryToolbarDivider() {
 
 @Composable
 private fun LibraryOverflowMenu(
-    profile: String,
     onProfile: () -> Unit,
     onSettings: () -> Unit,
     onRemoveFolders: () -> Unit,
@@ -789,7 +898,7 @@ private fun LibraryOverflowMenu(
     var open by remember { mutableStateOf(false) }
     val items: List<Pair<String, () -> Unit>> = listOf(
         uiContext.getString(R.string.common_settings) to onSettings,
-        uiContext.getString(R.string.library_user_profile_current, profile) to onProfile,
+        uiContext.getString(R.string.library_user_profile) to onProfile,
         uiContext.getString(R.string.library_remove_folder) to onRemoveFolders,
         uiContext.getString(R.string.firmware_boot) to onBootFirmware,
     )
@@ -874,11 +983,11 @@ private fun rememberGameArt(entry: RomLibrary.RomEntry): GameArtState {
 }
 
 /**
- * Continue-playing hero: the most recent game as a compact 128dp row, own-
- * aspect art on the left and platform badge, title and a solid primary
- * Play button on the background to the right (never text over art).
- * heightIn(min) so a two-line title never clips the 48dp button.
- * Focus/highlight and click/long-click wiring match the tile it replaces.
+ * Continue-playing hero: the most recent game as one compact row, own-aspect
+ * art on the left and title plus a visual (non-interactive) primary Start
+ * pill on the right (never text over art). The whole row is the single
+ * play target, so gamepad focus lands once with the 2dp primary border.
+ * Height follows screen height: 104dp below 500dp, otherwise 128dp.
  */
 @Composable
 private fun ContinuePlayingHero(
@@ -891,18 +1000,19 @@ private fun ContinuePlayingHero(
     val scheme = MaterialTheme.colorScheme
     val ctx = LocalContext.current
     val art = rememberGameArt(entry)
-    val platform = art.platform ?: RomLibrary.Platform.DS
     val hasRa = remember(entry.uri) { RomLibrary.hasAchievements(ctx, entry) }
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val shape = MaterialTheme.shapes.medium
+    val heroHeight = if (LocalConfiguration.current.screenHeightDp < 500) 104.dp else 128.dp
+    val artWidth = if (LocalConfiguration.current.screenHeightDp < 500) 80.dp else 104.dp
     LaunchedEffect(focused) { if (focused) onHighlight() }
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 128.dp)
+            .widthIn(max = 560.dp)
+            .heightIn(min = heroHeight)
             .clip(shape)
             .background(if (focused) scheme.surfaceContainerHigh else Color.Transparent)
             .let { if (focused) it.border(2.dp, scheme.primary, shape) else it }
@@ -915,8 +1025,8 @@ private fun ContinuePlayingHero(
     ) {
         Box(
             Modifier
-                .width(104.dp)
-                .heightIn(min = 128.dp)
+                .width(artWidth)
+                .heightIn(min = heroHeight)
                 .clip(shape),
         ) {
             GameArt(entry.title, art.icon, Modifier.fillMaxSize(),
@@ -928,21 +1038,17 @@ private fun ContinuePlayingHero(
                 .weight(1f)
                 .padding(horizontal = Spacing.m, vertical = Spacing.s),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                PlatformBadge(RomLibrary.platformLabel(uiContext, platform))
-                if (hasRa) {
-                    Spacer(Modifier.width(Spacing.xs))
-                    Box(
-                        Modifier
-                            .clip(CircleShape)
-                            .background(scheme.tertiaryContainer)
-                            .padding(horizontal = Spacing.xs, vertical = Spacing.xs),
-                    ) {
-                        Icon(
-                            Icons.Rounded.EmojiEvents, null,
-                            tint = scheme.onTertiaryContainer, modifier = Modifier.size(14.dp),
-                        )
-                    }
+            if (hasRa) {
+                Box(
+                    Modifier
+                        .clip(CircleShape)
+                        .background(scheme.tertiaryContainer)
+                        .padding(horizontal = Spacing.xs, vertical = Spacing.xs),
+                ) {
+                    Icon(
+                        Icons.Rounded.EmojiEvents, null,
+                        tint = scheme.onTertiaryContainer, modifier = Modifier.size(14.dp),
+                    )
                 }
             }
             Text(
@@ -952,13 +1058,23 @@ private fun ContinuePlayingHero(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            SeedlessButton(
-                text = uiContext.getString(R.string.library_start_game),
-                accent = scheme.primary,
-                icon = Icons.Rounded.PlayArrow,
-                onClick = onPlay,
-                height = 48.dp,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .clip(CircleShape)
+                    .background(scheme.primary)
+                    .padding(horizontal = Spacing.l),
+            ) {
+                Icon(Icons.Rounded.PlayArrow, null, tint = scheme.onPrimary, modifier = Modifier.size(18.dp))
+                Text(
+                    text = uiContext.getString(R.string.library_start_game),
+                    color = scheme.onPrimary,
+                    style = MaterialTheme.typography.labelLargeEmphasized,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }
@@ -969,21 +1085,27 @@ private fun RecentCard(
     onPlay: () -> Unit,
     onMenu: () -> Unit,
     onHighlight: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val ctx = LocalContext.current
     val art = rememberGameArt(entry)
-    val platform = art.platform ?: RomLibrary.Platform.DS
     val hasRa = remember(entry.uri) { RomLibrary.hasAchievements(ctx, entry) }
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+        label = "recentPress",
+    )
     val shape = MaterialTheme.shapes.medium
     LaunchedEffect(focused) { if (focused) onHighlight() }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .width(116.dp)
+            .scale(pressScale)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -1001,24 +1123,19 @@ private fun RecentCard(
         ) {
             GameArt(entry.title, art.icon, Modifier.fillMaxSize(),
                 coverUrl = art.coverUrl, raIconUrl = art.raIconUrl, loading = art.resolving)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.align(Alignment.TopStart).padding(Spacing.s),
-            ) {
-                PlatformBadge(RomLibrary.platformLabel(uiContext, platform))
-                if (hasRa) {
-                    Spacer(Modifier.width(Spacing.xs))
-                    Box(
-                        Modifier
-                            .clip(CircleShape)
-                            .background(scheme.tertiaryContainer)
-                            .padding(horizontal = Spacing.xs, vertical = Spacing.xs),
-                    ) {
-                        Icon(
-                            Icons.Rounded.EmojiEvents, null,
-                            tint = scheme.onTertiaryContainer, modifier = Modifier.size(12.dp),
-                        )
-                    }
+            if (hasRa) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .padding(Spacing.s)
+                        .clip(CircleShape)
+                        .background(scheme.tertiaryContainer)
+                        .padding(horizontal = Spacing.xs, vertical = Spacing.xs),
+                ) {
+                    Icon(
+                        Icons.Rounded.EmojiEvents, null,
+                        tint = scheme.onTertiaryContainer, modifier = Modifier.size(12.dp),
+                    )
                 }
             }
         }
@@ -1033,28 +1150,6 @@ private fun RecentCard(
     }
 }
 
-/** Tonal platform chip (solid secondaryContainer/onSecondaryContainer pair). */
-@Composable
-internal fun PlatformBadge(
-    text: String,
-    modifier: Modifier = Modifier,
-    fontSize: androidx.compose.ui.unit.TextUnit = 10.sp,
-) {
-    Text(
-        text = text,
-        color = MaterialTheme.colorScheme.onSecondaryContainer,
-        style = MaterialTheme.typography.labelSmall.copy(
-            fontFamily = SeedlessMono,
-            fontSize = fontSize,
-            fontWeight = FontWeight.SemiBold,
-        ),
-        modifier = modifier
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.secondaryContainer)
-            .padding(horizontal = Spacing.s, vertical = Spacing.xs),
-    )
-}
-
 @Composable
 private fun GameCard(
     entry: RomLibrary.RomEntry,
@@ -1062,21 +1157,27 @@ private fun GameCard(
     onPlay: () -> Unit,
     onMenu: () -> Unit,
     onHighlight: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val ctx = LocalContext.current
     val art = rememberGameArt(entry)
-    val platform = art.platform ?: RomLibrary.Platform.DS
     val hasRa = remember(entry.uri) { RomLibrary.hasAchievements(ctx, entry) }
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+        label = "gameCardPress",
+    )
     val shape = MaterialTheme.shapes.medium
     LaunchedEffect(focused) { if (focused) onHighlight() }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
+            .scale(pressScale)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -1098,15 +1199,11 @@ private fun GameCard(
                 RomIconBadge(art.icon)
             }
         }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.align(Alignment.TopStart).padding(Spacing.s),
-        ) {
-            PlatformBadge(RomLibrary.platformLabel(uiContext, platform))
             if (hasRa) {
-                Spacer(Modifier.width(Spacing.xs))
                 Box(
                     Modifier
+                        .align(Alignment.TopStart)
+                        .padding(Spacing.s)
                         .clip(CircleShape)
                         .background(scheme.tertiaryContainer)
                         .padding(horizontal = Spacing.xs, vertical = Spacing.xs),
@@ -1117,7 +1214,6 @@ private fun GameCard(
                     )
                 }
             }
-        }
             if (favorite) {
                 Icon(
                     imageVector = Icons.Filled.Star,
@@ -1146,6 +1242,7 @@ private fun GameListRow(
     onMenu: () -> Unit,
     onFavorite: () -> Unit,
     onHighlight: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
@@ -1161,7 +1258,7 @@ private fun GameListRow(
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .clip(shape)
@@ -1484,14 +1581,10 @@ private fun EmptyLibrary(onAddFolder: () -> Unit, onOpenSingle: () -> Unit, modi
             color = scheme.onSurface,
             style = MaterialTheme.typography.headlineMediumEmphasized,
         )
-        Text(
-            text = uiContext.getString(R.string.library_add_a_folder_with_nds_roms_or_open_one_directly),
-            color = scheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = Spacing.s, bottom = Spacing.xl),
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+            modifier = Modifier.padding(top = Spacing.l),
+        ) {
             SeedlessButton(uiContext.getString(R.string.library_add_folder), scheme.primary, icon = Icons.Rounded.CreateNewFolder, onClick = onAddFolder, height = 64.dp)
             SeedlessButton(uiContext.getString(R.string.library_open_rom), scheme.surfaceContainerHigh, icon = Icons.Rounded.Add, onClick = onOpenSingle, height = 64.dp)
         }

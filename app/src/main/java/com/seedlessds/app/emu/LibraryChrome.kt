@@ -3,8 +3,13 @@ package com.seedlessds.app.emu
 
 import com.seedlessds.app.R
 import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.mutableIntStateOf
@@ -68,16 +73,18 @@ fun LibraryFilterChip(
     val scheme = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    // Text tab, no container: 44dp row, selected = onSurface emphasized
-    // plus a 3dp primary indicator; focus only steps to surfaceContainerHigh.
+    val shape = MaterialTheme.shapes.small
+    // Text tab, no container: 48dp row, selected = onSurface plus a 3dp
+    // primary indicator; label weight stays fixed so width never jumps.
     val bg by animateColorAsState(
         targetValue = if (focused) scheme.surfaceContainerHigh else Color.Transparent,
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(), label = "chipBg")
     Box(
         modifier = Modifier
-            .height(44.dp)
-            .clip(MaterialTheme.shapes.small)
+            .height(48.dp)
+            .clip(shape)
             .background(bg)
+            .let { if (focused) it.border(2.dp, scheme.primary, shape) else it }
             .selectable(interactionSource = interactionSource, indication = null, selected = active, role = Role.RadioButton, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -98,14 +105,26 @@ fun LibraryFilterChip(
             Text(
                 text = label,
                 color = if (active) scheme.onSurface else scheme.onSurfaceVariant,
-                style = if (active) MaterialTheme.typography.labelLargeEmphasized else MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
             )
         }
-        if (active) {
+        AnimatedVisibility(
+            visible = active,
+            enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                expandVertically(
+                    expandFrom = Alignment.Bottom,
+                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                ),
+            exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                shrinkVertically(
+                    shrinkTowards = Alignment.Bottom,
+                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                ),
+            modifier = Modifier.align(Alignment.BottomCenter),
+        ) {
             Box(
                 Modifier
-                    .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .padding(horizontal = Spacing.xs)
                     .height(3.dp)
@@ -125,11 +144,11 @@ fun LibraryFilterRow(
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val sideMargin = Spacing.screenMargin(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600)
-    Row(modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
             contentPadding = PaddingValues(start = sideMargin, end = Spacing.s),
-            modifier = Modifier.weight(1f).height(44.dp),
+            modifier = Modifier.weight(1f).height(48.dp),
         ) {
             item {
                 LibraryFilterChip(uiContext.getString(R.string.common_all), selected == RomLibrary.Filter.ALL) { onSelect(RomLibrary.Filter.ALL) }
