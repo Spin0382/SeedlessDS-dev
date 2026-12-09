@@ -156,7 +156,7 @@ fun MultiplayerJoin(
                                 AppBadge(found.app)
                             }
                         }
-                        Mono(listOfNotNull(meta.substringBefore(" · "), roomTitle(found).takeIf { it.isNotEmpty() }?.uppercase(),
+                        Mono(listOfNotNull(meta.substringBefore(" · "), roomTitle(found).takeIf { it.isNotEmpty() },
                             meta.substringAfter(" · ")).joinToString(" · "), color = tint, size = 10.sp, spacing = 0.5.sp,
                             lines = if (compact) 3 else 1)
                     }
@@ -180,7 +180,7 @@ fun MultiplayerJoin(
                         style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))),
                     )
                 }.padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
-                Mono(stringResource(if (complete) R.string.mp_code_missing else R.string.mp_code_hint).uppercase(),
+                Mono(stringResource(if (complete) R.string.mp_code_missing else R.string.mp_code_hint),
                     color = scheme.onSurfaceVariant, size = 11.sp, spacing = 1.sp, lines = if (compact) Int.MAX_VALUE else 2)
             }
         }
@@ -325,13 +325,13 @@ fun MultiplayerProfileScreen(viewModel: MultiplayerViewModel, pad: SharedFlow<In
                         style = MaterialTheme.typography.headlineMediumEmphasized,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
-                    if (draft.message.isNotEmpty()) Mono("\"${draft.message.uppercase()}\"", size = 10.sp, spacing = 0.5.sp)
+                    if (draft.message.isNotEmpty()) Mono("\"${draft.message}\"", size = 10.sp, spacing = 0.5.sp)
                 }
             }
             ProfileField(stringResource(R.string.mp_name), draft.nickname, { draft = draft.copy(nickname = it.take(MultiplayerProfile.NICKNAME_LENGTH)) })
             ProfileField(stringResource(R.string.mp_message), draft.message, { draft = draft.copy(message = it.take(MultiplayerProfile.MESSAGE_LENGTH)) })
             MenuTile({ picker = 2 }, Modifier.fillMaxWidth().height(50.dp).focusRequester(birthdayFocus), label = stringResource(R.string.mp_birthday)) {
-                Mono(stringResource(R.string.mp_birthday).uppercase(), Modifier.widthIn(min = 74.dp).padding(end = 6.dp), size = 10.sp)
+                Mono(stringResource(R.string.mp_birthday), Modifier.widthIn(min = 74.dp).padding(end = 6.dp), size = 10.sp)
                 TileTitle(stringResource(R.string.mp_birthday_value, draft.birthdayDay, months[draft.birthdayMonth - 1]), Modifier.weight(1f), size = 15.sp)
             }
         }
@@ -339,8 +339,8 @@ fun MultiplayerProfileScreen(viewModel: MultiplayerViewModel, pad: SharedFlow<In
     val profileSelectors: @Composable (Modifier) -> Unit = { modifier ->
         Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Mono(stringResource(R.string.mp_colour).uppercase())
-                Mono(colourNames[draft.colour].uppercase(), color = scheme.onSurface)
+                Mono(stringResource(R.string.mp_colour))
+                Mono(colourNames[draft.colour], color = scheme.onSurface)
             }
             (0 until 2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -355,8 +355,8 @@ fun MultiplayerProfileScreen(viewModel: MultiplayerViewModel, pad: SharedFlow<In
                 }
             }
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Mono(stringResource(R.string.mp_symbol).uppercase())
-                Mono(symbolNames[MultiplayerProfile.SYMBOLS.indexOf(draft.symbol).coerceAtLeast(0)].uppercase(), color = scheme.onSurface)
+                Mono(stringResource(R.string.mp_symbol))
+                Mono(symbolNames[MultiplayerProfile.SYMBOLS.indexOf(draft.symbol).coerceAtLeast(0)], color = scheme.onSurface)
             }
             (0 until 2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -388,7 +388,7 @@ fun MultiplayerProfileScreen(viewModel: MultiplayerViewModel, pad: SharedFlow<In
         val compactProfile = maxWidth < 600.dp
         CompositionLocalProvider(LocalMultiplayerInteractive provides (picker == 0)) {
             Column(Modifier.fillMaxSize()) {
-                val profileSubtitle = stringResource(R.string.mp_profile_sub).uppercase()
+                val profileSubtitle = stringResource(R.string.mp_profile_sub)
                 MultiplayerHeader(stringResource(R.string.mp_profile_title), onBack = onBack) {
                     if (!compactProfile) Mono(profileSubtitle)
                 }
@@ -454,7 +454,7 @@ private fun ProfileField(label: String, value: String, onChange: (String) -> Uni
         }
     } else {
         MenuTile({ editing = true }, Modifier.fillMaxWidth().height(50.dp).focusRequester(button), label = label) {
-            Mono(label.uppercase(), Modifier.width(74.dp), size = 10.sp)
+            Mono(label, Modifier.width(74.dp), size = 10.sp)
             TileTitle(value, Modifier.weight(1f), size = 15.sp)
         }
         LaunchedEffect(restore) {

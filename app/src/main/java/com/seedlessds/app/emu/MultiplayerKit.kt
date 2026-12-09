@@ -1,11 +1,14 @@
 package com.seedlessds.app.emu
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -39,6 +42,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
@@ -152,15 +156,22 @@ fun Pressable(
     val active = enabled && LocalMultiplayerInteractive.current
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val pressed by interaction.collectIsPressedAsState()
     val ring = when {
         focused -> if (background == scheme.primary) scheme.onPrimary else scheme.primary
         selected -> scheme.primary
         else -> null
     }
+    // Focused tiles take the surfaceContainerHigh step (tileColor's focused colour);
+    // filled colours (primary, secondaryContainer, palette) keep their fill.
+    val target = if (focused && background == tileColor(false, selected)) scheme.surfaceContainerHigh else background
+    val animatedBackground by animateColorAsState(target, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "pressableBackground")
+    val pressScale by animateFloatAsState(if (pressed) 0.98f else 1f, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "pressScale")
     Box(
         modifier = modifier
             .clip(shape)
-            .background(background)
+            .background(animatedBackground)
+            .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
             .let { base ->
                 when {
                     ring != null -> base.border(if (focused) 3.dp else 2.dp, ring, shape)
@@ -199,11 +210,15 @@ fun MenuTile(
     val active = enabled && LocalMultiplayerInteractive.current
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val pressed by interaction.collectIsPressedAsState()
     val shape = MaterialTheme.shapes.small
+    val animatedBackground by animateColorAsState(tileColor(focused, selected), MaterialTheme.motionScheme.defaultEffectsSpec(), label = "menuTileBackground")
+    val pressScale by animateFloatAsState(if (pressed) 0.98f else 1f, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "pressScale")
     Row(
         modifier = modifier
             .clip(shape)
-            .background(tileColor(focused, selected))
+            .background(animatedBackground)
+            .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
             .border(
                 if (focused) 2.dp else 1.dp,
                 when {

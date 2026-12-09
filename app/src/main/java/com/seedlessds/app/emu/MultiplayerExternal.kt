@@ -105,13 +105,13 @@ private fun ExternalShowcase(
                 modifier = Modifier.fillMaxSize().blur(18.dp))
         }
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.72f), Color.Black.copy(alpha = 0.35f)))))
-        Row(Modifier.fillMaxSize().padding(horizontal = 36.dp, vertical = 30.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 36.dp, vertical = 30.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             Box(Modifier.width(150.dp)) {
                 RoomArt(rom, title, Modifier.fillMaxWidth().aspectRatio(DsBoxArtAspectRatio).shadow(14.dp, MaterialTheme.shapes.small)
                     .clip(MaterialTheme.shapes.small).border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small))
                 overlay()
             }
-            Spacer(Modifier.width(26.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
         }
     }
@@ -144,7 +144,7 @@ private fun ExternalMeta(
 @Composable
 private fun ExternalCrumb(text: String) {
     Text(
-        text.uppercase(), color = MaterialTheme.colorScheme.onSurfaceVariant,
+        text, color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.labelSmall.copy(
             fontFamily = SeedlessMono, fontSize = 9.5.sp, letterSpacing = 0.6.sp,
         ),
@@ -253,7 +253,7 @@ private fun ExternalGame(viewModel: MultiplayerViewModel, focus: MultiplayerFocu
                     }
                 }
                 if (rows.isEmpty()) {
-                    ExternalMeta(stringResource(if (modes?.wfc == true) R.string.mp_wfc_mode_unconfirmed else R.string.mp_mode_unconfirmed).uppercase(),
+                    ExternalMeta(stringResource(if (modes?.wfc == true) R.string.mp_wfc_mode_unconfirmed else R.string.mp_mode_unconfirmed),
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -289,7 +289,7 @@ private fun ExternalMode(focus: MultiplayerFocus.Mode) {
             focus.play == MultiplayerRoom.Play.ROM -> R.string.mp_meta_rom
             focus.play == MultiplayerRoom.Play.DOWNLOAD -> R.string.mp_meta_download
             else -> R.string.mp_meta_chat
-        }).uppercase(), color = if (focus.locked) scheme.onSurfaceVariant else scheme.tertiary)
+        }), color = if (focus.locked) scheme.onSurfaceVariant else scheme.tertiary)
         ExternalCrumb("${stringResource(R.string.multiplayer_title)} › ${stringResource(R.string.mp_create_title)}")
     }
 }
@@ -359,7 +359,7 @@ private fun ExternalLobby(viewModel: MultiplayerViewModel) {
         val code = info?.code.orEmpty()
         if (code.isNotEmpty()) {
             ExternalMeta(
-                "${stringResource(R.string.mp_code_label)} ${stringResource(R.string.mp_code_for)}".uppercase(),
+                "${stringResource(R.string.mp_code_label)} ${stringResource(R.string.mp_code_for)}",
                 color = scheme.onSurfaceVariant,
             )
             CodeBoxes(code, code.length, 84.dp, 108.dp, 62.sp, cursor = false)
@@ -373,7 +373,7 @@ private fun ExternalLobby(viewModel: MultiplayerViewModel) {
                     Box(Modifier.border(3.dp, if (seat.host) scheme.primary else scheme.tertiary, CircleShape).padding(5.dp)) {
                         MultiplayerAvatar(seat.profile, 40.dp)
                     }
-                    ExternalMeta(seat.profile.nickname.uppercase(), color = scheme.onSurface, size = 9.5.sp)
+                    ExternalMeta(seat.profile.nickname, color = scheme.onSurface, size = 9.5.sp)
                 }
             }
         }
@@ -420,7 +420,7 @@ private fun ExternalConnecting(viewModel: MultiplayerViewModel) {
             }
         }
         ExternalMeta(listOf(stringResource(R.string.mp_step_of, (position + 1).coerceAtMost(steps.size), steps.size),
-            stringResource(R.string.mp_joining_network_sub)).joinToString(" · ").uppercase())
+            stringResource(R.string.mp_joining_network_sub)).joinToString(" · "))
     }
 }
 
@@ -447,7 +447,7 @@ private fun ExternalProfile(profile: MultiplayerProfile) {
                 }
                 Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                     ExternalMeta(listOfNotNull(colours.getOrNull(profile.colour), symbols.getOrNull(MultiplayerProfile.SYMBOLS.indexOf(profile.symbol))
-                        ?.takeIf { it.isNotBlank() }).joinToString(" · ").uppercase(), size = 10.sp)
+                        ?.takeIf { it.isNotBlank() }).joinToString(" · "), size = 10.sp)
                     Spacer(Modifier.weight(1f))
                     ExternalCrumb("${stringResource(R.string.multiplayer_title)} › ${stringResource(R.string.mp_profile_title)}")
                 }

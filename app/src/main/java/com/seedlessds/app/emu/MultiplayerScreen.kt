@@ -3,8 +3,6 @@ package com.seedlessds.app.emu
 import android.view.KeyEvent
 import android.os.Build
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -17,7 +15,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -266,7 +263,6 @@ fun MultiplayerPermission(onContinue: () -> Unit, onSkip: () -> Unit, onBack: ()
     val radar: @Composable (Modifier) -> Unit = { modifier ->
         Box(modifier.panel(), contentAlignment = Alignment.Center) {
             Waves(Modifier.size(if (compact) 116.dp else 220.dp), compact)
-            Mono(stringResource(R.string.mp_perm_radar), Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp), size = 10.sp)
         }
     }
     val explanation: @Composable (Modifier) -> Unit = { modifier ->
@@ -301,9 +297,7 @@ fun MultiplayerPermission(onContinue: () -> Unit, onSkip: () -> Unit, onBack: ()
         }
     }
     Column(Modifier.fillMaxSize()) {
-        MultiplayerHeader(stringResource(R.string.mp_perm_title), onBack = onBack) {
-            Mono(stringResource(R.string.mp_first_time))
-        }
+        MultiplayerHeader(stringResource(R.string.mp_perm_title), onBack = onBack)
         if (compact) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -322,12 +316,12 @@ fun MultiplayerPermission(onContinue: () -> Unit, onSkip: () -> Unit, onBack: ()
             }
         }
         MultiplayerFooter(compactContent = {
-            Mono(stringResource(R.string.mp_direct_permission).uppercase(), size = 10.sp, spacing = 0.5.sp, lines = 2)
+            Mono(stringResource(R.string.mp_direct_permission), size = 10.sp, spacing = 0.5.sp, lines = 2)
         }) {
             Hint("A", stringResource(R.string.mp_hint_choose))
             Hint("B", stringResource(R.string.multiplayer_back))
             Grow()
-            Mono(stringResource(R.string.mp_direct_permission).uppercase(), size = 10.sp, spacing = 0.5.sp)
+            Mono(stringResource(R.string.mp_direct_permission), size = 10.sp, spacing = 0.5.sp)
         }
     }
 }
@@ -342,7 +336,7 @@ private fun PermissionPoint(yes: Boolean, title: String, detail: String) {
         Mono(if (yes) "✓" else "✕", Modifier.width(18.dp).padding(top = 2.dp), color = if (yes) scheme.tertiary else scheme.onSurfaceVariant, size = 11.sp)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, color = scheme.onSurface, style = MaterialTheme.typography.titleMediumEmphasized)
-            Mono(detail.uppercase(), size = 10.sp, spacing = 0.5.sp, lines = Int.MAX_VALUE)
+            Mono(detail, size = 10.sp, spacing = 0.5.sp, lines = Int.MAX_VALUE)
         }
     }
 }
@@ -371,8 +365,6 @@ private fun Waves(modifier: Modifier, compact: Boolean = false) {
     val samples = listOf(
         MultiplayerProfile("Mara", "", 8, "diamond", 1, 1),
         MultiplayerProfile("Leo", "", 11, "bolt", 1, 1),
-        MultiplayerProfile("Sofi", "", 5, "flower", 1, 1),
-        MultiplayerProfile("", "", 2, "star", 1, 1),
     )
     val ringSize = if (compact) 104.dp else 220.dp
     val stillSize = if (compact) 78.dp else 150.dp
@@ -431,18 +423,8 @@ private fun Waves(modifier: Modifier, compact: Boolean = false) {
 }
 
 @Composable
-fun multiplayerTitle(): AnnotatedString {
-    val title = stringResource(R.string.multiplayer_title)
-    val green = MaterialTheme.colorScheme.tertiary
-    return buildAnnotatedString {
-        if (title.startsWith("Multi") && title.length > 5) {
-            append("Multi")
-            withStyle(SpanStyle(color = green)) { append(title.substring(5)) }
-        } else append(title)
-    }
-}
+fun multiplayerTitle(): AnnotatedString = AnnotatedString(stringResource(R.string.multiplayer_title))
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MultiplayerHub(
     viewModel: MultiplayerViewModel,
@@ -454,7 +436,6 @@ fun MultiplayerHub(
     onBack: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val compact = compactMultiplayerLayout()
     val profile by viewModel.profile.collectAsState()
     val nearby by viewModel.nearby.collectAsState()
     val failure by viewModel.failure.collectAsState()
@@ -471,36 +452,20 @@ fun MultiplayerHub(
             }
         }
     }
-    Column(Modifier.fillMaxSize()) {
-        MultiplayerHeader(multiplayerTitle(), onBack = null, leading = { SeedlessLogo(width = 34.dp) }, trailingBesideTitle = compact) {
-            if (compact) {
-                Pressable(onClick = onProfile, modifier = Modifier.size(48.dp), shape = CircleShape, background = scheme.surfaceContainerHigh, border = null,
-                    label = stringResource(R.string.mp_profile_cd, profile.nickname)) {
-                    Box(Modifier.align(Alignment.Center).size(40.dp), contentAlignment = Alignment.Center) {
-                        MultiplayerAvatar(profile, 40.dp)
-                    }
-                }
-            } else {
-                Pressable(onClick = onProfile, shape = CircleShape, background = scheme.surfaceContainerHigh, border = null,
-                    label = stringResource(R.string.mp_profile_cd, profile.nickname)) {
-                    Row(
-                        Modifier.heightIn(min = 48.dp).padding(start = 5.dp, end = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-                    ) {
-                        MultiplayerAvatar(profile, 32.dp)
-                        Text(
-                            profile.nickname, color = scheme.onSurface,
-                            style = MaterialTheme.typography.titleMediumEmphasized.copy(fontSize = 15.sp),
-                        )
-                    }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    Column(Modifier.widthIn(max = 600.dp).fillMaxHeight()) {
+        MultiplayerHeader(multiplayerTitle(), onBack = null, trailingBesideTitle = true) {
+            Pressable(onClick = onProfile, modifier = Modifier.size(48.dp), shape = CircleShape, background = scheme.surfaceContainerHigh, border = null,
+                label = stringResource(R.string.mp_profile_cd, profile.nickname)) {
+                Box(Modifier.align(Alignment.Center).size(40.dp), contentAlignment = Alignment.Center) {
+                    MultiplayerAvatar(profile, 40.dp)
                 }
             }
         }
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Pressable(
                 onClick = onCreate,
-                modifier = Modifier.weight(1f).then(if (compact) Modifier else Modifier.widthIn(max = 320.dp)).height(52.dp).focusRequester(focus)
+                modifier = Modifier.weight(1f).height(52.dp).focusRequester(focus)
                     .onFocusChanged { if (it.isFocused) viewModel.focus.value = null },
                 shape = MaterialTheme.shapes.small,
                 background = scheme.primary,
@@ -518,7 +483,7 @@ fun MultiplayerHub(
             }
             Pressable(
                 onClick = onCode,
-                modifier = Modifier.weight(1f).then(if (compact) Modifier else Modifier.widthIn(max = 320.dp)).height(52.dp)
+                modifier = Modifier.weight(1f).height(52.dp)
                     .onFocusChanged { if (it.isFocused) viewModel.focus.value = null },
                 shape = MaterialTheme.shapes.small,
                 background = scheme.secondaryContainer,
@@ -536,13 +501,14 @@ fun MultiplayerHub(
             }
         }
         Column(Modifier.weight(1f).padding(start = 16.dp, top = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            FlowRow(
+            Row(
                 Modifier.fillMaxWidth().padding(end = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(stringResource(R.string.mp_nearby), color = scheme.onSurface, style = MaterialTheme.typography.titleLargeEmphasized)
                 Pulse()
-                Mono(stringResource(R.string.mp_searching).uppercase())
+                Mono(stringResource(R.string.mp_searching), Modifier.weight(1f, fill = false))
                 Mono(pluralStringResource(R.plurals.mp_rooms, nearby.size, nearby.size), color = scheme.onSurfaceVariant, size = 11.sp, spacing = 0.sp)
             }
             failure?.let { value ->
@@ -553,13 +519,11 @@ fun MultiplayerHub(
                 )
             }
             if (nearby.isEmpty()) {
-                Box(Modifier.weight(1f).fillMaxWidth().padding(end = 16.dp), contentAlignment = Alignment.Center) {
-                    Text(
-                        stringResource(R.string.mp_nearby_empty), color = scheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 21.sp),
-                        modifier = Modifier.widthIn(max = 520.dp),
-                    )
-                }
+                Text(
+                    stringResource(R.string.mp_nearby_empty), color = scheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 21.sp),
+                    modifier = Modifier.widthIn(max = 520.dp).padding(end = 16.dp),
+                )
             } else {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(end = 16.dp)) {
                     items(nearby, key = { it.key }) { room ->
@@ -581,6 +545,7 @@ fun MultiplayerHub(
             Hint("SELECT", stringResource(R.string.mp_hint_profile))
             Hint("B", stringResource(R.string.mp_hint_library))
         }
+    }
     }
 }
 

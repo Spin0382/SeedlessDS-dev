@@ -324,7 +324,7 @@ private fun ModeStep(play: MultiplayerRoom.Play, bios: Boolean, onBios: () -> Un
     val chatLocked = !bios
     val options: @Composable (Modifier) -> Unit = { modifier ->
         Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Mono(stringResource(R.string.mp_how_play).trimEnd('?', '¿').trimStart('¿').uppercase(), Modifier.padding(start = 2.dp, bottom = 2.dp))
+            Mono(stringResource(R.string.mp_how_play).trimEnd('?', '¿').trimStart('¿'), Modifier.padding(start = 2.dp, bottom = 2.dp))
             listOf(
                 Triple(MultiplayerRoom.Play.ROM, Icons.Filled.SportsEsports, R.string.mp_play_rom),
                 Triple(MultiplayerRoom.Play.DOWNLOAD, Icons.Filled.Wifi, R.string.mp_play_download),
@@ -384,7 +384,7 @@ private fun ModeStep(play: MultiplayerRoom.Play, bios: Boolean, onBios: () -> Un
                     play == MultiplayerRoom.Play.ROM -> R.string.mp_meta_rom
                     play == MultiplayerRoom.Play.DOWNLOAD -> R.string.mp_meta_download
                     else -> R.string.mp_meta_chat
-                }).uppercase(),
+                }),
                 color = scheme.onSurfaceVariant, size = 11.sp, spacing = 0.5.sp,
                 lines = if (compact) Int.MAX_VALUE else 2,
             )
@@ -486,9 +486,9 @@ private fun GameStep(
         val filters: @Composable () -> Unit = {
             listOf(0 to R.string.mp_filter_library, 1 to R.string.mp_filter_recent,
                 2 to R.string.mp_filter_favorites).forEach { (value, label) ->
-                FilterChip(stringResource(label).uppercase(), filter == value && !searching) { onFilter(value) }
+                FilterChip(stringResource(label), filter == value && !searching) { onFilter(value) }
             }
-            FilterChip(stringResource(R.string.mp_show_all).uppercase(), showAll, onShowAll)
+            FilterChip(stringResource(R.string.mp_show_all), showAll, onShowAll)
         }
         val resultCount: @Composable () -> Unit = {
             Mono(
@@ -497,7 +497,7 @@ private fun GameStep(
                     filter == 1 -> pluralStringResource(R.plurals.mp_count_recent, shown.size, shown.size)
                     filter == 2 -> pluralStringResource(R.plurals.mp_count_favorites, shown.size, shown.size)
                     else -> pluralStringResource(R.plurals.mp_count_games, shown.size, shown.size)
-                }.uppercase(),
+                },
                 size = 11.sp, spacing = 0.sp,
             )
         }
@@ -559,8 +559,6 @@ private fun GameStep(
                             label = name,
                         ) {
                             RoomArt(item, name, Modifier.fillMaxSize())
-                            PlatformBadge(RomLibrary.platformLabel(context, RomLibrary.platform(context, item.entry)),
-                                Modifier.align(Alignment.TopStart).padding(start = 6.dp, top = 6.dp))
                             Column(Modifier.align(Alignment.TopEnd).padding(6.dp), horizontalAlignment = Alignment.End,
                                 verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 if (players >= 2) CapabilityBadge(players.toString(), people = true)

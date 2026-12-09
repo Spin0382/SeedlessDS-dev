@@ -358,12 +358,12 @@ fun MultiplayerLobby(
                 }
             } else {
                 MultiplayerFooter(compactContent = {
-                    Mono(stringResource(R.string.mp_pause_warning).uppercase(), size = 11.sp, spacing = 0.5.sp, lines = 2)
+                    Mono(stringResource(R.string.mp_pause_warning), size = 11.sp, spacing = 0.5.sp, lines = 2)
                 }) {
                     Hint("A", stringResource(R.string.mp_hint_open))
                     Hint("B", stringResource(R.string.mp_hint_leave))
                     Grow()
-                    Mono(stringResource(R.string.mp_pause_warning).uppercase(), size = 11.sp, spacing = 0.5.sp)
+                    Mono(stringResource(R.string.mp_pause_warning), size = 11.sp, spacing = 0.5.sp)
                 }
             }
         }
@@ -539,7 +539,7 @@ private fun CodeCard(code: String, modifier: Modifier) {
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Mono(stringResource(R.string.mp_code_label), size = 10.sp, spacing = 1.sp)
-            Mono(stringResource(R.string.mp_code_for).uppercase(), size = 10.sp, spacing = 1.sp)
+            Mono(stringResource(R.string.mp_code_for), size = 10.sp, spacing = 1.sp)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             code.padEnd(4).take(4).forEach { char ->
@@ -594,7 +594,7 @@ private fun GameCard(
                 style = MaterialTheme.typography.titleMediumEmphasized.copy(fontSize = 15.sp),
                 maxLines = if (compact) 2 else 1, overflow = TextOverflow.Ellipsis,
             )
-            Mono((if (good) "✓ " else "") + subtitle.uppercase(), color = if (good) scheme.onTertiaryContainer else scheme.onSurfaceVariant,
+            Mono((if (good) "✓ " else "") + subtitle, color = if (good) scheme.onTertiaryContainer else scheme.onSurfaceVariant,
                 spacing = 0.5.sp, lines = if (compact) 2 else 1)
         }
         if (action != null) {
@@ -624,7 +624,7 @@ private fun DetailsOverlay(info: MultiplayerRoom.Info?, onDismiss: () -> Unit) {
                 stringResource(R.string.mp_details), color = scheme.onSurface,
                 style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f),
             )
-            Mono(stringResource(R.string.mp_net_direct).uppercase())
+            Mono(stringResource(R.string.mp_net_direct))
         }
         if (info?.code?.isNotEmpty() == true) CredentialRow(stringResource(R.string.mp_code_label), info.code, code = true)
         if (network != null) CredentialRow(stringResource(R.string.mp_network), network.name)
@@ -643,7 +643,7 @@ fun CredentialRow(label: String, value: String, code: Boolean = false, small: Bo
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Mono(label.uppercase(), Modifier.width(92.dp))
+        Mono(label, Modifier.width(92.dp))
         if (code) Text(
             value, color = scheme.onSurface,
             style = MaterialTheme.typography.displaySmall.copy(letterSpacing = 4.sp),
@@ -688,7 +688,7 @@ fun MultiplayerConnecting(viewModel: MultiplayerViewModel, onCancel: () -> Unit)
                     horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         MultiplayerAvatar(profile, 48.dp)
-                        Mono(stringResource(R.string.mp_you).uppercase(), color = scheme.onSurfaceVariant, size = 10.sp, spacing = 1.sp)
+                        Mono(stringResource(R.string.mp_you), color = scheme.onSurfaceVariant, size = 10.sp, spacing = 1.sp)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         (0 until 4).forEach { index ->
@@ -706,7 +706,7 @@ fun MultiplayerConnecting(viewModel: MultiplayerViewModel, onCancel: () -> Unit)
         val progress: @Composable (Modifier) -> Unit = { modifier ->
             Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 steps.forEachIndexed { index, (title, meta, _) ->
-                    ProgressStep(title, meta.uppercase(), done = index < position, active = index == position)
+                    ProgressStep(title, meta, done = index < position, active = index == position)
                 }
             }
         }
@@ -817,7 +817,7 @@ fun MultiplayerDirectFail(
                     listOf(
                         stringResource(R.string.mp_fail_closer, room.host.nickname),
                         stringResource(R.string.mp_fail_wifi),
-                    ).forEach { line -> Mono("· " + line.uppercase(), color = scheme.onSurfaceVariant, spacing = 0.5.sp, lines = 2) }
+                    ).forEach { line -> Mono("· " + line, color = scheme.onSurfaceVariant, spacing = 0.5.sp, lines = 2) }
                 }
             }
         }

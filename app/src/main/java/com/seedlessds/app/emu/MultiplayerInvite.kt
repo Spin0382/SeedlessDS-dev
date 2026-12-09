@@ -113,7 +113,7 @@ fun MultiplayerInvitePill(onJoin: (String) -> Unit) {
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    stringResource(R.string.mp_join).uppercase(), color = scheme.onTertiary,
+                    stringResource(R.string.mp_join), color = scheme.onTertiary,
                     style = MaterialTheme.typography.labelSmallEmphasized,
                 )
             }
