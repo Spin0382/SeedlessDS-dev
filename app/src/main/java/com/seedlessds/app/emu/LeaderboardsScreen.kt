@@ -2,6 +2,7 @@ package com.seedlessds.app.emu
 
 import com.seedlessds.app.R
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.widthIn
@@ -156,6 +157,11 @@ fun LeaderboardsScreen(onBack: () -> Unit) {
                                     lb = lb,
                                     shape = ListItemDefaults.segmentedShapes(index, bucket.leaderboards.size).shape,
                                     selected = i == cursor.index,
+                                    modifier = Modifier.animateItem(
+                                        fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                                        placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                                        fadeOutSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                                    ),
                                 ) {
                                     cursor.select(i)
                                     openLb = lb
@@ -174,11 +180,13 @@ private fun LeaderboardRow(
     lb: RaLeaderboard,
     shape: Shape,
     selected: Boolean,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
     SeedlessRow(
+        modifier = modifier,
         minHeight = 56.dp,
         shape = shape,
         selected = selected,
@@ -297,6 +305,11 @@ private fun LeaderboardEntries(lb: RaLeaderboard, onBack: () -> Unit) {
                                 e = e,
                                 shape = ListItemDefaults.segmentedShapes(i, entries.size).shape,
                                 selected = i == cursor.index,
+                                modifier = Modifier.animateItem(
+                                    fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                                    placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                                    fadeOutSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                                ),
                             )
                         }
                     }
@@ -307,7 +320,7 @@ private fun LeaderboardEntries(lb: RaLeaderboard, onBack: () -> Unit) {
 }
 
 @Composable
-private fun EntryRow(e: RaLbEntry, shape: Shape, selected: Boolean) {
+private fun EntryRow(e: RaLbEntry, shape: Shape, selected: Boolean, modifier: Modifier = Modifier) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
     if (selected) {
@@ -321,19 +334,22 @@ private fun EntryRow(e: RaLbEntry, shape: Shape, selected: Boolean) {
             }
         }
     }
+    val rowBg by animateColorAsState(
+        targetValue = when {
+            selected -> scheme.surfaceContainerHigh
+            e.isYou -> scheme.tertiaryContainer
+            else -> scheme.surfaceContainerLow
+        },
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "entry-row-bg",
+    )
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(shape)
-            .background(
-                when {
-                    selected -> scheme.surfaceContainerHigh
-                    e.isYou -> scheme.tertiaryContainer
-                    else -> scheme.surfaceContainerLow
-                }
-            )
+            .background(rowBg)
             .let {
                 when {
                     selected -> it.border(2.dp, scheme.primary, shape)

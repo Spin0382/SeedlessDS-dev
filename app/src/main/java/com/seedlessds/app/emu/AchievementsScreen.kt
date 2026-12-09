@@ -172,6 +172,11 @@ fun AchievementsScreen(onBack: () -> Unit) {
                                 shape = ListItemDefaults.segmentedShapes(index, bucket.achievements.size).shape,
                                 selected = flatIndex == cursor.index,
                                 onFocused = { pushAchievementToExternal(uiContext, a) },
+                                modifier = Modifier.animateItem(
+                                    fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                                    placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                                    fadeOutSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                                ),
                             ) {
                                 cursor.select(flatIndex)
                                 detail = a
@@ -218,24 +223,28 @@ private fun AchievementRow(
     shape: Shape,
     selected: Boolean,
     onFocused: (RaAchievement) -> Unit,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val focused = selected
     LaunchedEffect(focused) { if (focused) onFocused(a) }
+    val rowBg by animateColorAsState(
+        targetValue = when {
+            focused -> scheme.surfaceContainerHigh
+            a.unlocked -> scheme.tertiaryContainer
+            else -> scheme.surfaceContainerLow
+        },
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "achievement-row-bg",
+    )
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(
-                when {
-                    focused -> scheme.surfaceContainerHigh
-                    a.unlocked -> scheme.tertiaryContainer
-                    else -> scheme.surfaceContainerLow
-                }
-            )
+            .background(rowBg)
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = if (focused) scheme.primary else scheme.outlineVariant,
@@ -715,12 +724,13 @@ private fun MasteryCard(m: RaMastery) {
 
 @Composable
 fun RaLeaderboardTrackers(modifier: Modifier = Modifier) {
+    val uiContext = androidx.compose.ui.platform.LocalContext.current
     val trackers = RetroAchievements.trackers
     val gameIcon by RetroAchievements.gameIconUrl
     if (trackers.isEmpty()) return
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         trackers.entries.sortedBy { it.key }.take(4).forEach { (id, display) ->
-            key(id) { RaCompactIndicator(gameIcon, display.ifBlank { "--" }, bold = true) }
+            key(id) { RaCompactIndicator(gameIcon, display.ifBlank { uiContext.getString(R.string.common_not_available) }, bold = true) }
         }
     }
 }
