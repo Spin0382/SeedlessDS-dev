@@ -42,7 +42,7 @@ fun rememberMenuCursor(
     val tab by androidx.compose.runtime.rememberUpdatedState(onTab)
 
     DisposableEffect(count, columns) {
-        MenuKeyRouter.handler = handler@{ key ->
+        val installed: (Int) -> Boolean = handler@{ key ->
             if (MenuKeyRouter.isCancel(key)) { cancel(); return@handler true }
             tab?.let { switch ->
                 if (MenuKeyRouter.isPrevTab(key)) { switch(-1); return@handler true }
@@ -61,7 +61,9 @@ fun rememberMenuCursor(
             }
             true
         }
-        onDispose { MenuKeyRouter.handler = null }
+        MenuKeyRouter.handler = installed
+        // An exiting screen's dispose must not clear a successor's handler.
+        onDispose { if (MenuKeyRouter.handler === installed) MenuKeyRouter.handler = null }
     }
     return cursor
 }

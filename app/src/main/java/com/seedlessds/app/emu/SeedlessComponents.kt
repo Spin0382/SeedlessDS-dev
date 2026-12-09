@@ -194,6 +194,17 @@ fun SeedlessRow(
     val center = LocalCenterScroll.current
     val scheme = MaterialTheme.colorScheme
     val effectiveShape = shape ?: MaterialTheme.shapes.small
+    // Focus is the primary border; the fill only steps one surface up.
+    // Selected steps one more, so focus and selection never look alike.
+    val rowBg by animateColorAsState(
+        targetValue = when {
+            isFocused -> scheme.surfaceContainerHigh
+            selected -> scheme.surfaceContainerHighest
+            else -> Color.Transparent
+        },
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "rowBg",
+    )
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -202,15 +213,7 @@ fun SeedlessRow(
             .heightIn(min = minHeight)
             .clip(effectiveShape)
             .alpha(if (enabled) 1f else 0.4f)
-            .background(
-                when {
-                    // Focus is the primary border; the fill only steps one surface up.
-                    // Selected steps one more, so focus and selection never look alike.
-                    isFocused -> scheme.surfaceContainerHigh
-                    selected -> scheme.surfaceContainerHighest
-                    else -> Color.Transparent
-                }
-            )
+            .background(rowBg)
             .let { if (isFocused) it.border(2.dp, scheme.primary, effectiveShape) else it }
             .let { if (focusRequester != null) it.focusRequester(focusRequester) else it }
             .clickable(
