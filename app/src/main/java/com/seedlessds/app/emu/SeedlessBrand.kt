@@ -29,8 +29,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -118,6 +121,7 @@ fun SeedlessBrandHeader(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SeedlessScreenScaffold(
     title: String,
@@ -135,51 +139,39 @@ fun SeedlessScreenScaffold(
         containerColor = scheme.background,
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
-            Column(Modifier.background(scheme.background).statusBarsPadding()) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = Spacing.s, end = Spacing.l, top = Spacing.xs, bottom = Spacing.xs),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(scheme.surfaceContainerHigh)
-                            .clickable(onClick = onBack),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = uiContext.getString(R.string.common_back),
-                            tint = scheme.onSurface,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                    Spacer(Modifier.width(Spacing.m))
-                    Column(Modifier.weight(1f)) {
+            MediumFlexibleTopAppBar(
+                title = {
+                    Text(
+                        text = title,
+                        color = scheme.onSurface,
+                        style = MaterialTheme.typography.headlineSmallEmphasized,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                subtitle = {
+                    if (subtitle != null) {
                         Text(
-                            text = title,
-                            color = scheme.onSurface,
-                            style = MaterialTheme.typography.titleLarge,
+                            text = subtitle,
+                            color = scheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        if (subtitle != null) {
-                            Text(
-                                text = subtitle,
-                                color = scheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodySmall,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
                     }
-                    actions?.invoke(RowScopeShim)
-                }
-                Box(Modifier.fillMaxWidth().height(1.dp).background(scheme.outlineVariant))
-            }
+                },
+                navigationIcon = {
+                    FilledTonalIconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = uiContext.getString(R.string.common_back),
+                        )
+                    }
+                },
+                actions = { actions?.invoke(RowScopeShim) },
+                expandedHeight = 88.dp,
+                collapsedHeight = 64.dp,
+            )
         },
         bottomBar = {
             GamepadHintsFooter(
