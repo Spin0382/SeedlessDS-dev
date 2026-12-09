@@ -156,7 +156,7 @@ fun AchievementsScreen(onBack: () -> Unit) {
                         .widthIn(max = 760.dp)
                         .fillMaxSize()
                         .align(Alignment.TopCenter)
-                        .verticalScrollbar(listState, scheme.secondary),
+                        .verticalScrollbar(listState, scheme.outline),
                     contentPadding = PaddingValues(start = Spacing.l, top = Spacing.xs, end = Spacing.l, bottom = Spacing.xl),
                     verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                 ) {
@@ -199,7 +199,7 @@ private fun SummaryChip(unlocked: Int, total: Int, score: Int) {
         )
         Text(
             text = uiContext.getString(R.string.common_pts, score),
-            color = scheme.onTertiaryContainer,
+            color = scheme.tertiary,
             style = MaterialTheme.typography.labelSmallEmphasized.copy(fontFeatureSettings = "tnum"),
         )
     }
@@ -229,7 +229,13 @@ private fun AchievementRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(if (a.unlocked) scheme.secondaryContainer else scheme.surfaceContainerLow)
+            .background(
+                when {
+                    focused -> scheme.surfaceContainerHigh
+                    a.unlocked -> scheme.tertiaryContainer
+                    else -> scheme.surfaceContainerLow
+                }
+            )
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = if (focused) scheme.primary else scheme.outlineVariant,
@@ -242,7 +248,7 @@ private fun AchievementRow(
         Column(Modifier.weight(1f).padding(start = Spacing.m)) {
             Text(
                 text = a.title.ifBlank { uiContext.getString(R.string.unknown_symbol) },
-                color = if (a.unlocked) scheme.onSecondaryContainer else scheme.onSurface,
+                color = if (a.unlocked && !focused) scheme.onTertiaryContainer else scheme.onSurface,
                 style = MaterialTheme.typography.titleSmallEmphasized,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -258,7 +264,7 @@ private fun AchievementRow(
                 Spacer(Modifier.size(Spacing.s))
                 LinearProgressIndicator(
                     progress = { a.percent / 100f },
-                    color = scheme.secondary,
+                    color = scheme.tertiary,
                     trackColor = scheme.surfaceContainerHighest,
                     modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
                 )
@@ -277,12 +283,12 @@ private fun AchievementRow(
             Icon(
                 imageVector = if (a.unlocked) Icons.Rounded.CheckCircle else Icons.Rounded.Lock,
                 contentDescription = null,
-                tint = if (a.unlocked) scheme.secondary else scheme.onSurfaceVariant,
+                tint = if (a.unlocked) scheme.tertiary else scheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
             )
             Text(
                 text = uiContext.getString(R.string.number_value, a.points),
-                color = scheme.onTertiaryContainer,
+                color = if (a.unlocked && !focused) scheme.onTertiaryContainer else scheme.tertiary,
                 style = MaterialTheme.typography.labelMediumEmphasized.copy(fontFeatureSettings = "tnum"),
                 modifier = Modifier.padding(top = Spacing.xs),
             )
@@ -335,17 +341,17 @@ private fun AchievementDetailDialog(a: RaAchievement, onDismiss: () -> Unit) {
                 Icon(
                     imageVector = if (a.unlocked) Icons.Rounded.CheckCircle else Icons.Rounded.Lock,
                     contentDescription = null,
-                    tint = if (a.unlocked) scheme.secondary else scheme.onSurfaceVariant,
+                    tint = if (a.unlocked) scheme.tertiary else scheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
                 )
                 Text(
                     text = if (a.unlocked) uiContext.getString(R.string.achievements_unlocked) else uiContext.getString(R.string.achievements_locked),
-                    color = if (a.unlocked) scheme.secondary else scheme.onSurfaceVariant,
+                    color = if (a.unlocked) scheme.tertiary else scheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelMediumEmphasized,
                 )
                 Text(
                     text = uiContext.getString(R.string.common_pts_2, a.points),
-                    color = scheme.onTertiaryContainer,
+                    color = scheme.tertiary,
                     style = MaterialTheme.typography.labelMediumEmphasized.copy(fontFeatureSettings = "tnum"),
                 )
             }
@@ -353,7 +359,7 @@ private fun AchievementDetailDialog(a: RaAchievement, onDismiss: () -> Unit) {
                 Spacer(Modifier.size(Spacing.m))
                 LinearProgressIndicator(
                     progress = { a.percent / 100f },
-                    color = scheme.secondary,
+                    color = scheme.tertiary,
                     trackColor = scheme.surfaceContainerHighest,
                     modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
                 )
@@ -437,10 +443,10 @@ private fun RaCard(
             }
             Column(Modifier.padding(start = Spacing.m)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(eyebrowIcon, null, tint = scheme.onTertiaryContainer, modifier = Modifier.size(16.dp))
+                    Icon(eyebrowIcon, null, tint = scheme.tertiary, modifier = Modifier.size(16.dp))
                     Text(
                         text = eyebrow,
-                        color = scheme.onTertiaryContainer,
+                        color = scheme.tertiary,
                         style = MaterialTheme.typography.labelSmallEmphasized.copy(fontFeatureSettings = "tnum"),
                         modifier = Modifier.padding(start = Spacing.s),
                     )
@@ -525,7 +531,7 @@ private fun ChallengeBadge(id: Int, ch: RaChallenge) {
     val shape = MaterialTheme.shapes.small
     val ring by animateColorAsState(
         when (ch.phase) {
-            1 -> scheme.secondary
+            1 -> scheme.tertiary
             2 -> scheme.error
             else -> scheme.inverseOnSurface
         },
@@ -672,10 +678,10 @@ private fun MasteryCard(m: RaMastery) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.WorkspacePremium, null, tint = scheme.onTertiaryContainer, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.WorkspacePremium, null, tint = scheme.tertiary, modifier = Modifier.size(20.dp))
                 Text(
                     text = if (m.isSubset) uiContext.getString(R.string.achievements_subset_completed) else uiContext.getString(R.string.achievements_game_completed),
-                    color = scheme.onTertiaryContainer,
+                    color = scheme.tertiary,
                     style = MaterialTheme.typography.labelMediumEmphasized,
                     modifier = Modifier.padding(start = Spacing.s),
                 )

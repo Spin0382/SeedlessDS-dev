@@ -139,7 +139,7 @@ fun LeaderboardsScreen(onBack: () -> Unit) {
                     else -> LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize()
-                            .verticalScrollbar(listState, scheme.secondary),
+                            .verticalScrollbar(listState, scheme.outline),
                         contentPadding = PaddingValues(start = Spacing.l, top = Spacing.xs, end = Spacing.l, bottom = Spacing.xl),
                         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                     ) {
@@ -211,12 +211,12 @@ private fun LeaderboardRow(
         if (lb.trackerValue.isNotBlank() && lb.state in 1..2) {
             Text(
                 text = lb.trackerValue,
-                color = scheme.onSecondaryContainer,
+                color = scheme.onTertiaryContainer,
                 style = MaterialTheme.typography.labelMediumEmphasized.copy(fontFeatureSettings = "tnum"),
                 modifier = Modifier
                     .padding(start = Spacing.s)
                     .clip(MaterialTheme.shapes.extraSmall)
-                    .background(scheme.secondaryContainer)
+                    .background(scheme.tertiaryContainer)
                     .padding(horizontal = Spacing.s, vertical = Spacing.xs),
             )
         }
@@ -285,7 +285,7 @@ private fun LeaderboardEntries(lb: RaLeaderboard, onBack: () -> Unit) {
                     else -> LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize()
-                            .verticalScrollbar(listState, scheme.secondary),
+                            .verticalScrollbar(listState, scheme.outline),
                         contentPadding = PaddingValues(start = Spacing.l, top = Spacing.xs, end = Spacing.l, bottom = Spacing.xl),
                         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                     ) {
@@ -325,13 +325,19 @@ private fun EntryRow(e: RaLbEntry, shape: Shape, selected: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = 56.dp)
             .clip(shape)
-            .background(if (e.isYou) scheme.secondaryContainer else scheme.surfaceContainerLow)
+            .background(
+                when {
+                    selected -> scheme.surfaceContainerHigh
+                    e.isYou -> scheme.tertiaryContainer
+                    else -> scheme.surfaceContainerLow
+                }
+            )
             .let {
                 when {
                     selected -> it.border(2.dp, scheme.primary, shape)
-                    e.isYou -> it.border(1.dp, scheme.secondary, shape)
+                    e.isYou -> it.border(1.dp, scheme.tertiary, shape)
                     else -> it
                 }
             }
@@ -339,14 +345,14 @@ private fun EntryRow(e: RaLbEntry, shape: Shape, selected: Boolean) {
     ) {
         Text(
             text = uiContext.getString(R.string.leaderboard_rank, e.rank),
-            color = if (e.isYou) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
+            color = if (e.isYou && !selected) scheme.onTertiaryContainer else if (e.isYou) scheme.tertiary else scheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelMediumEmphasized.copy(fontFeatureSettings = "tnum"),
             modifier = Modifier.width(48.dp),
         )
         Avatar(e.avatarUrl, 32.dp)
         Text(
             text = e.user,
-            color = if (e.isYou) scheme.onSecondaryContainer else scheme.onSurface,
+            color = if (e.isYou && !selected) scheme.onTertiaryContainer else scheme.onSurface,
             style = if (e.isYou) MaterialTheme.typography.titleSmallEmphasized else MaterialTheme.typography.titleSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -354,7 +360,7 @@ private fun EntryRow(e: RaLbEntry, shape: Shape, selected: Boolean) {
         )
         Text(
             text = e.display,
-            color = if (e.isYou) scheme.onSecondaryContainer else scheme.onSurface,
+            color = if (e.isYou && !selected) scheme.onTertiaryContainer else if (e.isYou) scheme.tertiary else scheme.onSurface,
             style = MaterialTheme.typography.titleMediumEmphasized.copy(fontFeatureSettings = "tnum"),
         )
     }
