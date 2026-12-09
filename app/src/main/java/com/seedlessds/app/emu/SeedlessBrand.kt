@@ -132,6 +132,7 @@ fun SeedlessScreenScaffold(
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
+    val titleEffects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     Scaffold(
         modifier = modifier,
         containerColor = scheme.background,
@@ -139,22 +140,29 @@ fun SeedlessScreenScaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text(
-                            text = title,
-                            color = scheme.onSurface,
-                            style = MaterialTheme.typography.titleLargeEmphasized,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        if (subtitle != null) {
+                    AnimatedContent(
+                        targetState = title to subtitle,
+                        transitionSpec = { fadeIn(titleEffects) togetherWith fadeOut(titleEffects) },
+                        contentAlignment = Alignment.CenterStart,
+                        label = "scaffoldTitle",
+                    ) { (t, sub) ->
+                        Column {
                             Text(
-                                text = subtitle,
-                                color = scheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodySmall,
+                                text = t,
+                                color = scheme.onSurface,
+                                style = MaterialTheme.typography.titleLargeEmphasized,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
+                            if (sub != null) {
+                                Text(
+                                    text = sub,
+                                    color = scheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
                     }
                 },

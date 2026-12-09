@@ -64,6 +64,31 @@ class DirectionTest {
     }
 
     @Test
+    fun externalKindKeysByPageAndSelection() {
+        assertEquals("permission", multiplayerExternalKind(MultiplayerPage.PERMISSION, null, null))
+        assertEquals("lobby", multiplayerExternalKind(MultiplayerPage.LOBBY, null, null))
+        assertEquals("join", multiplayerExternalKind(MultiplayerPage.JOIN, MultiplayerFocus.Code("12"), null))
+        assertEquals("connecting", multiplayerExternalKind(MultiplayerPage.CONNECTING, null, null))
+        assertEquals("fail", multiplayerExternalKind(MultiplayerPage.DIRECT_FAIL, null, null))
+        assertEquals("profile", multiplayerExternalKind(MultiplayerPage.PROFILE, null, null))
+    }
+
+    @Test
+    fun externalKindHubRoomVsProfile() {
+        assertEquals("room:abc", multiplayerExternalKind(MultiplayerPage.HUB, null, "abc"))
+        assertEquals("profile", multiplayerExternalKind(MultiplayerPage.HUB, null, null))
+    }
+
+    @Test
+    fun externalKindIgnoresCodePayload() {
+        // Typing more digits must not change the transition identity.
+        assertEquals(
+            multiplayerExternalKind(MultiplayerPage.JOIN, MultiplayerFocus.Code("1"), null),
+            multiplayerExternalKind(MultiplayerPage.JOIN, MultiplayerFocus.Code("1234"), null),
+        )
+    }
+
+    @Test
     fun pageSlideDirectionFollowsKeyOrder() {
         assertEquals(1, pageSlideDirection(-1, 0))
         assertEquals(1, pageSlideDirection(3, 103))

@@ -1,5 +1,9 @@
 package com.seedlessds.app.emu
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -57,28 +61,72 @@ sealed interface MultiplayerFocus {
     data class Code(val code: String) : MultiplayerFocus
 }
 
+/** Crossfade identity for the external MP screen: page + selection kind.
+ *  Payloads that change in place (typed code, lobby members) are excluded so
+ *  polls and keystrokes update content without retriggering the transition. */
+internal fun multiplayerExternalKind(
+    page: MultiplayerPage,
+    focus: MultiplayerFocus?,
+    roomKey: String?,
+): String = when (page) {
+    MultiplayerPage.PERMISSION -> "permission"
+    MultiplayerPage.HUB -> roomKey?.let { "room:$it" } ?: "profile"
+    MultiplayerPage.CREATE, MultiplayerPage.EDIT -> when (focus) {
+        is MultiplayerFocus.Mode -> "mode:${focus.play}"
+        is MultiplayerFocus.Game -> "game:${focus.rom.uri}"
+        else -> "profile"
+    }
+    MultiplayerPage.LOBBY -> "lobby"
+    MultiplayerPage.JOIN -> "join"
+    MultiplayerPage.CONNECTING -> "connecting"
+    MultiplayerPage.DIRECT_FAIL -> "fail"
+    MultiplayerPage.PROFILE -> "profile"
+}
+
+private class MpExternalSnapshot(
+    val page: MultiplayerPage,
+    val focus: MultiplayerFocus?,
+    val roomKey: String?,
+    val kind: String,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is MpExternalSnapshot && page == other.page && kind == other.kind && roomKey == other.roomKey
+
+    override fun hashCode(): Int = 31 * (31 * page.hashCode() + kind.hashCode()) + roomKey.hashCode()
+}
+
 @Composable
 fun MultiplayerExternalInfo(viewModel: MultiplayerViewModel) {
     val page by viewModel.page.collectAsState()
     val focus by viewModel.focus.collectAsState()
     val profile by viewModel.profile.collectAsState()
+    val nearby by viewModel.nearby.collectAsState()
     val title = stringResource(R.string.multiplayer_title)
-    run {
-        when (page) {
+    val hubRoom = (focus as? MultiplayerFocus.Room)?.let { focused ->
+        nearby.firstOrNull { it.key == focused.room.key }
+    }
+    val snapshot = MpExternalSnapshot(page, focus, hubRoom?.key, multiplayerExternalKind(page, focus, hubRoom?.key))
+    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    AnimatedContent(
+        targetState = snapshot,
+        transitionSpec = { fadeIn(effects) togetherWith fadeOut(effects) },
+        contentAlignment = Alignment.TopStart,
+        label = "mpExternal",
+    ) { snap ->
+        when (snap.page) {
             MultiplayerPage.PERMISSION -> ExternalCrumbInfo(title, stringResource(R.string.mp_perm_title),
                 stringResource(R.string.mp_perm_body, stringResource(R.string.mp_perm_nearby)), Icons.Filled.Wifi)
             MultiplayerPage.HUB -> {
-                val nearby by viewModel.nearby.collectAsState()
-                val room = (focus as? MultiplayerFocus.Room)?.let { focused -> nearby.firstOrNull { it.key == focused.room.key } }
+                val room = snap.roomKey?.let { key -> nearby.firstOrNull { it.key == key } }
                 if (room != null) ExternalRoom(viewModel, room) else ExternalProfile(profile)
             }
-            MultiplayerPage.CREATE, MultiplayerPage.EDIT -> when (val value = focus) {
+            MultiplayerPage.CREATE, MultiplayerPage.EDIT -> when (val value = snap.focus) {
                 is MultiplayerFocus.Mode -> ExternalMode(value)
                 is MultiplayerFocus.Game -> ExternalGame(viewModel, value)
                 else -> ExternalProfile(profile)
             }
             MultiplayerPage.LOBBY -> ExternalLobby(viewModel)
-            MultiplayerPage.JOIN -> ExternalCode(viewModel, (focus as? MultiplayerFocus.Code)?.code.orEmpty())
+            MultiplayerPage.JOIN -> ExternalCode(viewModel, (snap.focus as? MultiplayerFocus.Code)?.code.orEmpty())
             MultiplayerPage.CONNECTING -> ExternalConnecting(viewModel)
             MultiplayerPage.DIRECT_FAIL -> ExternalCrumbInfo(title, stringResource(R.string.mp_fail_title),
                 stringResource(R.string.mp_fail_wifi), Icons.Filled.WifiOff)
