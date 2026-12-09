@@ -221,7 +221,7 @@ fun ExternalLibraryGameInfo(
         Box(
             Modifier.fillMaxSize().background(
                 Brush.horizontalGradient(
-                    listOf(Color.Black.copy(alpha = 0.74f), Color.Black.copy(alpha = 0.34f)),
+                    listOf(scheme.scrim.copy(alpha = 0.74f), scheme.scrim.copy(alpha = 0.34f)),
                 )
             )
         )
@@ -418,7 +418,7 @@ fun ExternalAchievementInfo(
         )
         Text(
             text = (if (unlocked) uiContext.getString(R.string.external_unlocked) else uiContext.getString(R.string.external_locked)) + uiContext.getString(R.string.common_pts_2, points),
-            color = if (unlocked) scheme.secondary else scheme.onSurfaceVariant,
+            color = if (unlocked) scheme.tertiary else scheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelSmall.copy(
                 fontFamily = SeedlessMono, fontSize = 10.sp, letterSpacing = 0.8.sp,
             ),

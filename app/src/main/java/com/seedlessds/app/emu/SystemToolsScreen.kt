@@ -197,9 +197,9 @@ fun SystemToolsScreen(onBack: () -> Unit) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
     // Real state is told by icon + word, never colour alone: present is
-    // secondary/green, missing is error — previously both were red.
-    val container = if (present) scheme.secondaryContainer else scheme.errorContainer
-    val onContainer = if (present) scheme.onSecondaryContainer else scheme.onErrorContainer
+    // tertiary/green, missing is error — previously both were red.
+    val container = if (present) scheme.tertiaryContainer else scheme.errorContainer
+    val iconTint = if (present) scheme.tertiary else scheme.onErrorContainer
     Row(
         Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
@@ -210,7 +210,7 @@ fun SystemToolsScreen(onBack: () -> Unit) {
         ) {
             Icon(
                 if (present) Icons.Rounded.CheckCircle else Icons.Rounded.ErrorOutline, null,
-                tint = onContainer, modifier = Modifier.size(Spacing.xl),
+                tint = iconTint, modifier = Modifier.size(Spacing.xl),
             )
         }
         Column(Modifier.weight(1f).padding(start = Spacing.m)) {

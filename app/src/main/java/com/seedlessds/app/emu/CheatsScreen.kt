@@ -199,14 +199,14 @@ fun CheatsScreen(onBack: () -> Unit) {
                         .padding(Spacing.xl)
                         .size(56.dp)
                         .clip(MaterialTheme.shapes.medium)
-                        .background(MaterialTheme.colorScheme.secondary)
+                        .background(MaterialTheme.colorScheme.primary)
                         .semantics {
                             role = Role.Button
                             contentDescription = uiContext.getString(R.string.cheats_add_cheat)
                         }
                         .clickable { editing = -1 },
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.onSecondary, modifier = Modifier.size(Spacing.xl)) }
+                ) { Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(Spacing.xl)) }
             }
         }
     }
@@ -235,14 +235,14 @@ fun SeedlessSegmented(
                     .weight(1f)
                     .heightIn(min = 48.dp)
                     .clip(MaterialTheme.shapes.extraSmall)
-                    .background(if (active) scheme.secondary else scheme.surfaceContainerLow)
+                    .background(if (active) scheme.surfaceContainerHighest else scheme.surfaceContainerLow)
                     .selectable(selected = active, role = Role.RadioButton) { onSelect(index) }
                     .padding(horizontal = Spacing.m, vertical = Spacing.s),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = label,
-                    color = if (active) scheme.onSecondary else scheme.onSurfaceVariant,
+                    color = if (active) scheme.onSurface else scheme.onSurfaceVariant,
                     style = if (active) MaterialTheme.typography.labelLargeEmphasized
                     else MaterialTheme.typography.labelLarge,
                 )
@@ -341,9 +341,9 @@ private fun CustomCheatRow(
 private fun IconBox(icon: androidx.compose.ui.graphics.vector.ImageVector) {
     val scheme = MaterialTheme.colorScheme
     Box(
-        Modifier.size(40.dp).clip(MaterialTheme.shapes.extraSmall).background(scheme.secondaryContainer),
+        Modifier.size(40.dp).clip(MaterialTheme.shapes.extraSmall).background(scheme.surfaceContainerHigh),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(20.dp)) }
+    ) { Icon(icon, null, tint = scheme.onSurface, modifier = Modifier.size(20.dp)) }
 }
 
 @Composable
@@ -354,7 +354,7 @@ private fun FolderHeader(name: String, hint: String?) {
         Modifier.fillMaxWidth().padding(start = Spacing.l, end = Spacing.l, top = Spacing.l, bottom = Spacing.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Rounded.Folder, null, tint = scheme.secondary, modifier = Modifier.size(16.dp))
+        Icon(Icons.Rounded.Folder, null, tint = scheme.onSurface, modifier = Modifier.size(16.dp))
         Text(
             text = name,
             color = scheme.onSurfaceVariant,
@@ -363,7 +363,7 @@ private fun FolderHeader(name: String, hint: String?) {
         )
         if (hint != null) Text(
             text = uiContext.getString(R.string.detail_suffix, hint),
-            color = scheme.onTertiaryContainer,
+            color = scheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
             modifier = Modifier.padding(start = Spacing.s),
         )

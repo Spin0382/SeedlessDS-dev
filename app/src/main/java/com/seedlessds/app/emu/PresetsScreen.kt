@@ -89,13 +89,12 @@ fun PresetsScreen(
                                     if (i == settings.dualScreenPreset) {
                                         Icon(
                                             Icons.Rounded.Check, null,
-                                            tint = MaterialTheme.colorScheme.secondary,
+                                            tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(20.dp),
                                         )
                                     }
                                 }
                             }
-                            Spacer(Modifier.height(Spacing.m))
                             SeedlessSectionLabel(uiContext.getString(R.string.common_scaling))
                             SeedlessToggleRow(
                                 label = uiContext.getString(R.string.common_keep_ds_ratio),
@@ -155,7 +154,6 @@ fun PresetsScreen(
                                 enabled = fillEnabled,
                                 onToggle = { onChange(settings.copy(dsIntFillH = it)) },
                             )
-                            Spacer(Modifier.height(Spacing.m))
                             SeedlessSectionLabel(uiContext.getString(R.string.common_external_display))
                             SeedlessToggleRow(
                                 label = uiContext.getString(R.string.common_fill_width),
@@ -175,7 +173,6 @@ fun PresetsScreen(
                             AlignRows(settings.dsIntAlign, alignEnabled) {
                                 onChange(settings.copy(dsIntAlign = it))
                             }
-                            Spacer(Modifier.height(Spacing.m))
                             SeedlessSectionLabel(uiContext.getString(R.string.common_external_display))
                             AlignRows(settings.dsExtAlign, alignEnabled) {
                                 onChange(settings.copy(dsExtAlign = it))
@@ -227,7 +224,7 @@ private fun AlignRows(selected: Int, enabled: Boolean, onSelect: (Int) -> Unit) 
         ) {
             RowLabel(label, Modifier.weight(1f), emphasized = i == selected)
             if (i == selected) {
-                Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             }
         }
     }
