@@ -128,12 +128,13 @@ fun SeedlessSwitch(
 fun SeedlessSectionLabel(
     text: String,
     modifier: Modifier = Modifier,
+    top: Dp = Spacing.xl,
 ) {
     Text(
         text = text,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.labelLarge,
-        modifier = modifier.padding(start = Spacing.xs, top = Spacing.xl, bottom = Spacing.s),
+        modifier = modifier.padding(start = Spacing.xs, top = top, bottom = Spacing.s),
     )
 }
 
