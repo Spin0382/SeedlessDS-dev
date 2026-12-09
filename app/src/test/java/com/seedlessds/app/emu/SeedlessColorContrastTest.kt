@@ -54,4 +54,16 @@ class SeedlessColorContrastTest {
         // Regression lock: F43F5E gave 3.67:1 with white onError text.
         assertPair("dark onError/error", DarkSeedlessColors.onError, DarkSeedlessColors.error)
     }
+
+    @Test
+    fun tertiaryAccentTextPassesOnBackground() {
+        assertPair("dark tertiary/background", DarkSeedlessColors.green, DarkSeedlessColors.bg)
+        assertPair("light tertiary/background", LightSeedlessColors.green, LightSeedlessColors.bg)
+    }
+
+    @Test
+    fun secondaryAccentGraphicsPassOnSurface() {
+        assertPair("dark taupe/surface", DarkSeedlessColors.taupe, DarkSeedlessColors.surface, 3.0f)
+        assertPair("light taupe/surface", LightSeedlessColors.taupe, LightSeedlessColors.surface, 3.0f)
+    }
 }

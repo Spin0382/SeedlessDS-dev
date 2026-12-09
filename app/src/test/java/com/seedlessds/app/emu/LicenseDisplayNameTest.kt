@@ -40,4 +40,14 @@ class LicenseDisplayNameTest {
         assertEquals("", licenseDisplayName(".txt"))
         assertEquals("", licenseDisplayName("00-.txt"))
     }
+
+    @Test
+    fun withoutExtensionStillStripsPrefix() {
+        assertEquals("Mit", licenseDisplayName("00-mit"))
+    }
+
+    @Test
+    fun doubleHyphenBecomesDoubleSpace() {
+        assertEquals("A  b", licenseDisplayName("a--b.txt"))
+    }
 }

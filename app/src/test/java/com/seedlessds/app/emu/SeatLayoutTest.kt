@@ -64,4 +64,21 @@ class SeatLayoutTest {
     fun radiusNeverGoesNegative() {
         assertEquals(0f, seatRadiusPx(40f, 56f, 4f), 0.001f)
     }
+
+    @Test
+    fun twoSeatsSitAtArcEndpoints() {
+        assertEquals(-160f, seatAngleDegrees(0, 2), 0.001f)
+        assertEquals(-20f, seatAngleDegrees(1, 2), 0.001f)
+        val left = seatOffset(0, 2, 100f)
+        val right = seatOffset(1, 2, 100f)
+        assertEquals(-93.97f, left.x, 0.1f)
+        assertEquals(-34.20f, left.y, 0.1f)
+        assertEquals(93.97f, right.x, 0.1f)
+        assertEquals(-34.20f, right.y, 0.1f)
+    }
+
+    @Test
+    fun radiusClampsWhenPaddingExceedsHalfContainer() {
+        assertEquals(0f, seatRadiusPx(100f, 56f, 50f), 0.001f)
+    }
 }
