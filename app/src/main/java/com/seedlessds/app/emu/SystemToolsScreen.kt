@@ -22,7 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Upload
@@ -109,7 +108,6 @@ fun SystemToolsScreen(onBack: () -> Unit) {
 
     SeedlessScreenScaffold(
         title = uiContext.getString(R.string.common_system_tools),
-        subtitle = uiContext.getString(R.string.tools_bios_and_backup),
         onBack = onBack,
         modifier = Modifier.fillMaxSize(),
     ) { pad ->
@@ -136,7 +134,6 @@ fun SystemToolsScreen(onBack: () -> Unit) {
                 onClick = { biosPicker.launch(arrayOf("*/*")) }
             )
 
-            Group(uiContext.getString(R.string.tools_data_backup))
             Text(
                 uiContext.getString(R.string.tools_export_your_save_states_cheats_config_and),
                 style = MaterialTheme.typography.bodyMedium,
@@ -151,7 +148,6 @@ fun SystemToolsScreen(onBack: () -> Unit) {
             )
 
             status?.let {
-                Group(uiContext.getString(R.string.common_status))
                 val scheme = MaterialTheme.colorScheme
                 Card(
                     Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.xs),
@@ -165,13 +161,10 @@ fun SystemToolsScreen(onBack: () -> Unit) {
                         Modifier.fillMaxWidth().padding(Spacing.m),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Rounded.Download, null, tint = scheme.onPrimaryContainer,
-                            modifier = Modifier.size(20.dp))
                         Text(
                             it,
                             color = scheme.onSurface,
                             style = MaterialTheme.typography.bodyLargeEmphasized,
-                            modifier = Modifier.padding(start = Spacing.m),
                         )
                     }
                 }
@@ -241,11 +234,7 @@ fun SystemToolsScreen(onBack: () -> Unit) {
         shape = MaterialTheme.shapes.medium,
     ) {
         Row(Modifier.fillMaxWidth().padding(Spacing.m), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(40.dp).clip(MaterialTheme.shapes.small)
-                    .background(scheme.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) { Icon(icon, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(Spacing.xl)) }
+            Icon(icon, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(Spacing.xl))
             Column(Modifier.weight(1f).padding(start = Spacing.m)) {
                 Text(title, style = MaterialTheme.typography.titleMediumEmphasized, color = scheme.onSurface)
                 Text(desc, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)

@@ -321,10 +321,7 @@ fun ExternalCrumbInfo(
         Spacer(Modifier.height(18.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
-                Box(
-                    Modifier.size(52.dp).clip(MaterialTheme.shapes.small).background(tint.copy(alpha = 0.16f)),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(icon, null, tint = tint, modifier = Modifier.size(27.dp)) }
+                Icon(icon, null, tint = tint, modifier = Modifier.size(27.dp))
                 Spacer(Modifier.width(18.dp))
             }
             Text(

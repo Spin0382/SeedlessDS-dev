@@ -1,7 +1,6 @@
 package com.seedlessds.app.emu
 
 import com.seedlessds.app.R
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,7 +34,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -48,7 +46,6 @@ fun HelpScreen(onBack: () -> Unit) {
     androidx.activity.compose.BackHandler { onBack() }
     SeedlessScreenScaffold(
         title = uiContext.getString(R.string.common_help),
-        subtitle = uiContext.getString(R.string.help_user_guide_and_about),
         onBack = onBack,
         modifier = Modifier.fillMaxSize(),
     ) { pad ->
@@ -97,11 +94,7 @@ private fun HelpCard(icon: ImageVector, title: String, body: String) {
     ) {
         Column(Modifier.fillMaxWidth().padding(Spacing.l)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(40.dp).clip(MaterialTheme.shapes.small)
-                        .background(scheme.primaryContainer),
-                    contentAlignment = Alignment.Center
-                ) { Icon(icon, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(Spacing.xl)) }
+                Icon(icon, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(Spacing.xl))
                 Text(
                     title,
                     style = MaterialTheme.typography.titleMediumEmphasized,

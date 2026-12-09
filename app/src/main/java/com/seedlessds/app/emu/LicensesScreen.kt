@@ -37,6 +37,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.seedlessds.app.R
 import kotlinx.coroutines.Dispatchers
@@ -108,6 +109,11 @@ fun LicensesScreen(onBack: () -> Unit) {
                     itemsIndexed(documents.orEmpty(), key = { _, file -> file }) { index, file ->
                         val segmented = ListItemDefaults.segmentedShapes(index, documents.orEmpty().size)
                         SeedlessRow(
+                            modifier = Modifier.animateItem(
+                                fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>(),
+                                placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>(),
+                                fadeOutSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>(),
+                            ),
                             shape = segmented.shape,
                             selected = cursor.index == index,
                             onClick = { cursor.select(index); selected = file },

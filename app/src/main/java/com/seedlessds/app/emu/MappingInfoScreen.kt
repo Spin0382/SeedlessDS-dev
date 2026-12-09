@@ -2,8 +2,6 @@ package com.seedlessds.app.emu
 
 import com.seedlessds.app.R
 import android.os.Build
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -37,7 +35,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 
 enum class ControllerMapping(@androidx.annotation.StringRes val title: Int, val rows: List<Pair<Int, Int>>) {
@@ -133,15 +130,9 @@ fun MappingInfoScreen(onBack: () -> Unit) {
                     ) {
                         Row(Modifier.fillMaxWidth().padding(Spacing.m),
                             verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                Modifier.size(40.dp).clip(MaterialTheme.shapes.small)
-                                    .background(scheme.primaryContainer),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(Icons.Rounded.SportsEsports, null,
-                                    tint = scheme.onPrimaryContainer,
-                                    modifier = Modifier.size(Spacing.xl))
-                            }
+                            Icon(Icons.Rounded.SportsEsports, null,
+                                tint = scheme.onSurfaceVariant,
+                                modifier = Modifier.size(Spacing.xl))
                             Column(Modifier.weight(1f).padding(start = Spacing.m)) {
                                 Text(
                                     uiContext.getString(m.title),

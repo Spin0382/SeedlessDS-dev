@@ -1,6 +1,7 @@
 package com.seedlessds.app.emu
 
 import com.seedlessds.app.R
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.SportsEsports
-import androidx.compose.material.icons.rounded.VideogameAsset
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -42,8 +42,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
@@ -113,10 +114,6 @@ fun KeyMapperScreen(onBack: () -> Unit) {
                     }
                 }
 
-                SeedlessSectionLabel(
-                    uiContext.getString(R.string.keymap_device),
-                    Modifier.padding(horizontal = Spacing.m),
-                )
                 IconCard(
                     icon = Icons.Rounded.SportsEsports,
                     title = uiContext.getString(R.string.keymap_profile_device),
@@ -138,6 +135,11 @@ fun KeyMapperScreen(onBack: () -> Unit) {
                 @Suppress("UNUSED_EXPRESSION") refresh
                 val kc = KeyMap.keyCodeOf(ctx, b.index)
                 ButtonMapCard(
+                    modifier = Modifier.animateItem(
+                        fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>(),
+                        placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>(),
+                        fadeOutSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>(),
+                    ),
                     label = uiContext.getString(R.string.keymap_ds_button, uiContext.getString(b.label)),
                     keyName = KeyMap.keyName(uiContext, kc),
                     assigned = kc >= 0,
@@ -158,6 +160,11 @@ fun KeyMapperScreen(onBack: () -> Unit) {
                 @Suppress("UNUSED_EXPRESSION") refresh
                 val kc = KeyMap.specialKeyCodeOf(ctx, sp.fn)
                 ButtonMapCard(
+                    modifier = Modifier.animateItem(
+                        fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>(),
+                        placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>(),
+                        fadeOutSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>(),
+                    ),
                     label = uiContext.getString(sp.label),
                     keyName = if (kc >= 0) KeyMap.keyName(uiContext, kc) else uiContext.getString(R.string.keymap_unassigned_2),
                     assigned = kc >= 0,
@@ -202,11 +209,7 @@ private fun IconCard(
             Modifier.fillMaxWidth().padding(Spacing.m),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                Modifier.size(40.dp).clip(MaterialTheme.shapes.small)
-                    .background(scheme.primaryContainer),
-                contentAlignment = Alignment.Center
-            ) { Icon(icon, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(Spacing.xl)) }
+            Icon(icon, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(Spacing.xl))
             Column(Modifier.weight(1f).padding(start = Spacing.m)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall,
@@ -224,30 +227,29 @@ private fun ButtonMapCard(
     assigned: Boolean,
     selected: Boolean,
     onMap: () -> Unit,
-    onClear: () -> Unit
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
+    val bg by animateColorAsState(
+        targetValue = if (selected) scheme.surfaceContainerHigh else scheme.surfaceContainerLow,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(), label = "mapCardBg")
+    val borderColor by animateColorAsState(
+        targetValue = if (selected) scheme.primary else Color.Transparent,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(), label = "mapCardBorder")
     Surface(
         shape = MaterialTheme.shapes.medium,
-        color = if (selected) scheme.surfaceContainerHigh else scheme.surfaceContainerLow,
+        color = bg,
         contentColor = scheme.onSurface,
-        border = if (selected) androidx.compose.foundation.BorderStroke(2.dp, scheme.primary) else null,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.s)
+        border = androidx.compose.foundation.BorderStroke(2.dp, borderColor),
+        modifier = modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.s)
     ) {
         Row(
             Modifier.fillMaxWidth().padding(Spacing.m),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                Modifier.size(40.dp).clip(MaterialTheme.shapes.small)
-                    .background(scheme.primaryContainer),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Rounded.VideogameAsset, null,
-                    tint = scheme.onPrimaryContainer, modifier = Modifier.size(Spacing.xl))
-            }
-            Column(Modifier.weight(1f).padding(start = Spacing.m, end = Spacing.s)) {
+            Column(Modifier.weight(1f).padding(end = Spacing.s)) {
                 Text(label, style = MaterialTheme.typography.titleMedium)
                 Text(
                     keyName,
@@ -347,15 +349,9 @@ private fun CaptureOverlay(label: String, onCancel: () -> Unit, onKey: (Int) -> 
                 Modifier.padding(Spacing.xl).fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(
-                    Modifier.size(64.dp).clip(MaterialTheme.shapes.medium)
-                        .background(scheme.primaryContainer),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Rounded.Keyboard, null,
-                        tint = scheme.onPrimaryContainer,
-                        modifier = Modifier.size(Spacing.xxl))
-                }
+                Icon(Icons.Rounded.Keyboard, null,
+                    tint = scheme.onSurfaceVariant,
+                    modifier = Modifier.size(Spacing.xxl))
                 Text(
                     uiContext.getString(R.string.keymap_press_a_key),
                     style = MaterialTheme.typography.headlineSmallEmphasized,

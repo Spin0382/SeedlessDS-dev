@@ -3,6 +3,7 @@ package com.seedlessds.app.emu
 import com.seedlessds.app.R
 import com.seedlessds.core.SeedlessCore
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,8 +30,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -51,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -230,12 +230,15 @@ fun SeedlessSegmented(
     ) {
         options.forEachIndexed { index, label ->
             val active = index == selected
+            val segBg by animateColorAsState(
+                targetValue = if (active) scheme.surfaceContainerHighest else scheme.surfaceContainerLow,
+                animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(), label = "segmentBg")
             Box(
                 Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
                     .clip(MaterialTheme.shapes.extraSmall)
-                    .background(if (active) scheme.surfaceContainerHighest else scheme.surfaceContainerLow)
+                    .background(segBg)
                     .selectable(selected = active, role = Role.RadioButton) { onSelect(index) }
                     .padding(horizontal = Spacing.m, vertical = Spacing.s),
                 contentAlignment = Alignment.Center,
@@ -316,8 +319,7 @@ private fun CustomCheatRow(
         selected = selected,
         onClick = { onToggle(!c.enabled) },
     ) {
-        IconBox(Icons.Rounded.Code)
-        Column(Modifier.weight(1f).padding(start = Spacing.m, end = Spacing.s)) {
+        Column(Modifier.weight(1f).padding(end = Spacing.s)) {
             Text(
                 text = c.name.ifEmpty { uiContext.getString(R.string.cheats_unnamed_cheat) },
                 color = MaterialTheme.colorScheme.onSurface,
@@ -335,15 +337,6 @@ private fun CustomCheatRow(
         }
         SeedlessSwitch(checked = c.enabled, onCheckedChange = null)
     }
-}
-
-@Composable
-private fun IconBox(icon: androidx.compose.ui.graphics.vector.ImageVector) {
-    val scheme = MaterialTheme.colorScheme
-    Box(
-        Modifier.size(40.dp).clip(MaterialTheme.shapes.extraSmall).background(scheme.surfaceContainerHigh),
-        contentAlignment = Alignment.Center,
-    ) { Icon(icon, null, tint = scheme.onSurface, modifier = Modifier.size(20.dp)) }
 }
 
 @Composable
@@ -495,9 +488,8 @@ private fun CheatEditorScreen(editIdx: Int, onDone: () -> Unit, onBack: () -> Un
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
             )
 
-            Group(uiContext.getString(R.string.common_status))
             Row(
-                Modifier.fillMaxWidth()
+                Modifier.fillMaxWidth().padding(top = Spacing.m)
                     .clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
@@ -510,8 +502,7 @@ private fun CheatEditorScreen(editIdx: Int, onDone: () -> Unit, onBack: () -> Un
                     .padding(Spacing.m),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconBox(Icons.Rounded.Bolt)
-                Column(Modifier.weight(1f).padding(start = Spacing.m, end = Spacing.m)) {
+                Column(Modifier.weight(1f).padding(end = Spacing.m)) {
                     Text(uiContext.getString(R.string.cheats_enable_cheat),
                         color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.titleMedium)
