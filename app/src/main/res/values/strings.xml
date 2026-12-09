@@ -2,8 +2,8 @@
 <resources>
     <string name="achievement_count_ratio" translatable="false">"%1$d/%2$d"</string>
     <string name="achievement_menu_progress" translatable="false">" %1$d/%2$d"</string>
-    <string name="achievements_achievement_unlocked">"ACHIEVEMENT UNLOCKED  ·  +%1$d"</string>
-    <string name="achievements_achievement_unlocked_2">"ACHIEVEMENT UNLOCKED"</string>
+    <string name="achievements_achievement_unlocked">Achievement unlocked +%1$d</string>
+    <string name="achievements_achievement_unlocked_2">Achievement unlocked</string>
     <plurals name="achievements_achievements_casual">
         <item quantity="one">"%1$d / %2$d achievement  ·  Casual"</item>
         <item quantity="other">"%1$d / %2$d achievements  ·  Casual"</item>
@@ -14,10 +14,10 @@
         <item quantity="other">"All %1$d achievements earned  ·  Casual"</item>
     </plurals>
     <string name="achievements_casual_mode">"Casual mode"</string>
-    <string name="achievements_game_completed">"GAME COMPLETED"</string>
-    <string name="achievements_leaderboard">"LEADERBOARD"</string>
-    <string name="achievements_locked">"  LOCKED"</string>
-    <string name="achievements_now_playing">"NOW PLAYING"</string>
+    <string name="achievements_game_completed">Game completed</string>
+    <string name="achievements_leaderboard">Leaderboard</string>
+    <string name="achievements_locked">Locked</string>
+    <string name="achievements_now_playing">Now playing</string>
     <string name="achievements_player">"player"</string>
     <plurals name="achievements_points_casual">
         <item quantity="one">"%1$d point  ·  Casual"</item>
@@ -26,10 +26,10 @@
     <string name="achievements_rank_of">"Rank #%1$d of %2$d  ·  %3$s"</string>
     <string name="achievements_result_submitted">"Result submitted"</string>
     <string name="achievements_sign_in_at_settings_retroachievements_to_see">"Sign in at Settings → RetroAchievements to see your achievements."</string>
-    <string name="achievements_subset_completed">"SUBSET COMPLETED"</string>
+    <string name="achievements_subset_completed">Subset completed</string>
     <string name="achievements_this_game_has_no_achievements">"This game has no achievements."</string>
     <string name="achievements_this_game_isn_t_identified_in_retroachievements">"This game isn\'t identified in RetroAchievements."</string>
-    <string name="achievements_unlocked">"  UNLOCKED"</string>
+    <string name="achievements_unlocked">Unlocked</string>
     <string name="achievements_welcome">"Welcome, %1$s!"</string>
     <string name="app_name" translatable="false">"SeedlessDS"</string>
     <string name="birthday_month_day" translatable="false">"%1$s %2$d"</string>
@@ -47,7 +47,7 @@
     <string name="cheats_add_your_own_cheats_with_the_button">"Add your own cheats with the + button."</string>
     <string name="cheats_apply_this_code_to_the_game">"Apply this code to the game."</string>
     <string name="cheats_cheat_details">"Cheat details"</string>
-    <string name="cheats_cheats_apply_when_you_resume">"CHEATS APPLY WHEN YOU RESUME"</string>
+    <string name="cheats_cheats_apply_when_you_resume">Cheats apply when you resume</string>
     <string name="cheats_code_xxxxxxxx_yyyyyyyy">"Code (XXXXXXXX YYYYYYYY)"</string>
     <string name="cheats_couldn_t_add_the_cheat">"Couldn\'t add the cheat."</string>
     <string name="cheats_couldn_t_save_the_cheat">"Couldn\'t save the cheat."</string>
@@ -74,7 +74,7 @@
     <string name="common_achievements_2">"%1$s: %2$s/%3$s achievements"</string>
     <string name="common_active">"Active: %1$d"</string>
     <string name="common_active_2">"(Active)"</string>
-    <string name="common_active_3">"ACTIVE"</string>
+    <string name="common_active_3">Active</string>
     <string name="common_active_4">"Active"</string>
     <string name="common_all">"All"</string>
     <string name="common_back">"Back"</string>
@@ -94,7 +94,7 @@
     <string name="common_ds" translatable="false">"DS"</string>
     <string name="common_dsiware" translatable="false">"DSiWARE"</string>
     <string name="common_dual_screen_presets">"Dual screen presets"</string>
-    <string name="common_dual_screen_presets_2">"DUAL SCREEN PRESETS"</string>
+    <string name="common_dual_screen_presets_2">Dual screen presets</string>
     <string name="common_each_screen_holds_256_192_inside_its_panel">"Each screen holds 256:192 inside its panel instead of stretching."</string>
     <string name="common_empty">"EMPTY"</string>
     <string name="common_external_display">"External display"</string>
@@ -130,13 +130,14 @@
     <string name="common_navigate">"Navigate"</string>
     <string name="common_no_game_identified">"No game identified"</string>
     <string name="common_none">"None"</string>
+    <string name="common_not_available" translatable="false">"—"</string>
     <string name="common_ok">"OK"</string>
     <string name="common_only_for">"Only for: %1$s  ·  %2$s"</string>
     <string name="common_open">"Open"</string>
     <string name="common_play">"Play"</string>
     <string name="common_preset">"Preset"</string>
-    <string name="common_pts">"%1$d PTS"</string>
-    <string name="common_pts_2">"  ·  %1$d PTS"</string>
+    <string name="common_pts">%1$d pts</string>
+    <string name="common_pts_2">" · %1$d pts"</string>
     <string name="common_quick">"  QUICK"</string>
     <string name="common_quick_load">"Quick load"</string>
     <string name="common_quick_load_2">"Quick-Load"</string>
@@ -144,7 +145,7 @@
     <string name="common_quick_save_2">"Quick-Save"</string>
     <string name="common_refresh">"Refresh"</string>
     <string name="common_reset">"Reset"</string>
-    <string name="common_retroachievements" translatable="false">"RETROACHIEVEMENTS"</string>
+    <string name="common_retroachievements" translatable="false">RetroAchievements</string>
     <string name="common_retroachievements_2" translatable="false">"RetroAchievements"</string>
     <string name="common_right">"Right"</string>
     <string name="common_save">"Save"</string>
@@ -158,8 +159,7 @@
     <string name="common_settings_2">"Settings · "</string>
     <string name="common_start">"START"</string>
     <string name="common_start_2">"Start"</string>
-    <string name="common_status">"Status"</string>
-    <string name="common_swap_layouts_1_2">"Swap layouts 1·2"</string>
+        <string name="common_swap_layouts_1_2">"Swap layouts 1·2"</string>
     <string name="common_swap_screens">"Swap screens"</string>
     <string name="common_system_tools">"System tools"</string>
     <string name="common_this_device">"This device"</string>
@@ -184,7 +184,7 @@
     <string name="emu_load_error_description">"The ROM may be corrupt or in an unsupported format. If it\'s an encrypted ROM, it needs the real Nintendo BIOS (install it in Settings › System tools)."</string>
     <string name="external_continue_from_slot">"  ·  continue from slot %1$d"</string>
     <string name="external_detail_suffix" translatable="false">"  ·  %1$s"</string>
-    <string name="external_empty_press_to_save">"EMPTY - PRESS TO SAVE"</string>
+    <string name="external_empty_press_to_save">Empty</string>
     <string name="external_locked">"LOCKED"</string>
     <string name="external_unlocked">"UNLOCKED"</string>
     <string name="help_about">"About"</string>
@@ -198,10 +198,8 @@
     <string name="help_save_states">"Save states"</string>
     <string name="help_save_states_body">"Menu › Save/Load state: 10 slots with thumbnail. Slot 10 is the quick save/autosave slot."</string>
     <string name="help_settings_body">"Video, Screens, Virtual gamepad, Audio, System (DS firmware), General and Advanced. Changes are applied instantly."</string>
-    <string name="help_user_guide_and_about">"User guide and about"</string>
-    <string name="help_what_s_new">"What\'s new"</string>
-    <string name="keymap_device">"Device"</string>
-    <string name="keymap_down">"Down"</string>
+        <string name="help_what_s_new">"What\'s new"</string>
+        <string name="keymap_down">"Down"</string>
     <string name="keymap_ds_button">"DS button: %1$s"</string>
     <string name="keymap_ds_buttons">"DS buttons"</string>
     <string name="keymap_emulator_functions">"Emulator functions"</string>
@@ -237,8 +235,7 @@
     <string name="leaderboards_sign_in_at_settings_retroachievements_to_see">"Sign in at Settings → RetroAchievements to see leaderboards."</string>
     <string name="leaderboards_this_game_has_no_leaderboards">"This game has no leaderboards."</string>
     <string name="library_a_z" translatable="false">"A-Z"</string>
-    <string name="library_add_a_folder_with_nds_roms_or_open_one_directly">"Add a folder with .nds ROMs, or open one directly."</string>
-    <string name="library_add_folder">"Add folder"</string>
+        <string name="library_add_folder">"Add folder"</string>
     <string name="library_add_this_game_to_the_home_screen">"Add this game to the home screen."</string>
     <string name="library_all_games">"All games"</string>
     <string name="library_already_exists">"Already exists"</string>
@@ -297,8 +294,7 @@
     <string name="library_start_game">"Start game"</string>
     <string name="library_this_removes_its_settings_and_key_mappings_it">"This removes its settings and key mappings. It can\'t be undone."</string>
     <string name="library_user_profile">"User profile"</string>
-    <string name="library_user_profile_current">"User profile · %1$s"</string>
-    <string name="library_with_achievements">"With achievements"</string>
+        <string name="library_with_achievements">"With achievements"</string>
     <string name="library_your_library_is_empty">"Your library is empty"</string>
     <string name="mappinginfoscreen_a_cancel">"A, cancel"</string>
     <string name="mappinginfoscreen_a_cancel_in_menus">"A, cancel in menus"</string>
@@ -329,7 +325,7 @@
     <string name="mappinginfoscreen_r3_l1" translatable="false">"R3+L1"</string>
     <string name="mappinginfoscreen_r3_r1" translatable="false">"R3+R1"</string>
     <string name="mappinginfoscreen_r_trigger">"R trigger"</string>
-    <string name="mappinginfoscreen_read_only_known_controllers">"Read-only · known controllers"</string>
+    <string name="mappinginfoscreen_read_only_known_controllers">Read-only</string>
     <string name="mappinginfoscreen_select_l" translatable="false">"Select+L"</string>
     <string name="mappinginfoscreen_select_r" translatable="false">"Select+R"</string>
     <string name="mappinginfoscreen_select_x" translatable="false">"Select+X"</string>
@@ -349,15 +345,13 @@
     <string name="menu_external_screen_2">"EXTERNAL\nSCREEN"</string>
     <string name="menu_ff" translatable="false">"FF"</string>
     <string name="menu_global">"(global)"</string>
-    <string name="menu_global_2">"GLOBAL"</string>
-    <string name="menu_global_settings">" · GLOBAL SETTINGS"</string>
+        <string name="menu_global_settings">Global settings</string>
     <string name="menu_hide">"Hide"</string>
     <string name="menu_hide_controls">"Hide controls"</string>
     <string name="menu_mic" translatable="false">"MIC"</string>
     <string name="menu_move_toolbar">"Move toolbar"</string>
     <string name="menu_open_lid">"Open lid"</string>
-    <string name="menu_paused">"PAUSED"</string>
-    <string name="menu_per_game_settings">" · PER-GAME SETTINGS"</string>
+        <string name="menu_per_game_settings">Per-game settings</string>
     <string name="menu_ql" translatable="false">"QL"</string>
     <string name="menu_qs" translatable="false">"QS"</string>
     <string name="menu_reset_the_game">"Reset the game?"</string>
@@ -377,7 +371,7 @@
     <string name="presets_bottom_here_top_on_tv">"Bottom here · top on TV"</string>
     <string name="presets_bottom_screen_on_the_device_top_screen_on_the">"Bottom screen on the device, top screen on the external display."</string>
     <string name="presets_centre">"Centre"</string>
-    <string name="presets_disabled">"DISABLED"</string>
+    <string name="presets_disabled">Disabled</string>
     <string name="presets_disabled_manual_layout">"Off: the layout settings apply as they are"</string>
     <string name="presets_fill_area">"Fill area"</string>
     <string name="presets_filling_needs_keep_ratio_or_integer_scale_on">"Filling needs keep-ratio or integer scale on"</string>
@@ -787,26 +781,22 @@
     <string name="state_dd_mm_yyyy_hh_mm">"dd/MM/yyyy HH:mm"</string>
     <string name="state_deleted">"Deleted %1$s"</string>
     <string name="state_empty_or_corrupt_slot">"Empty or corrupt slot: %1$s"</string>
-    <string name="state_empty_press_to_save">"EMPTY · PRESS TO SAVE"</string>
+    <string name="state_empty_press_to_save">Empty</string>
     <string name="state_kb" translatable="false">"%1$d KB"</string>
     <string name="state_kb_2">"%1$s · %2$d KB"</string>
     <string name="state_load">"Load"</string>
     <string name="state_loaded_from">"Loaded from %1$s"</string>
-    <string name="state_pick_a_slot">"Pick a slot"</string>
-    <string name="state_pick_a_state">"Pick a state"</string>
-    <string name="state_saved_to">"Saved to %1$s"</string>
+            <string name="state_saved_to">"Saved to %1$s"</string>
     <string name="state_screenshot">"Screenshot"</string>
     <string name="state_slot">"Slot %1$d"</string>
     <string name="state_slot_10">"Slot 10"</string>
     <string name="state_this_permanently_deletes_the_savestate_in">"This permanently deletes the savestate in this slot. It can\'t be undone."</string>
     <string name="swap_screens_symbol" translatable="false">"⇅"</string>
     <string name="toggle_controls_symbol" translatable="false">"◻"</string>
-    <string name="tools_bios_and_backup">"BIOS and backup"</string>
-    <string name="tools_bios_description">"The emulator boots with its built-in HLE BIOS. The real BIOS is only needed for encrypted ROMs. Copy nds_bios_arm7.bin (16384), nds_bios_arm9.bin (4096) and nds_firmware.bin (262144)."</string>
+        <string name="tools_bios_description">"The emulator boots with its built-in HLE BIOS. The real BIOS is only needed for encrypted ROMs. Copy nds_bios_arm7.bin (16384), nds_bios_arm9.bin (4096) and nds_firmware.bin (262144)."</string>
     <string name="tools_choose_the_3_bios_files_they_are_validated_by">"Choose the 3 BIOS files. They are validated by size."</string>
     <string name="tools_copies_the_emulator_s_data_tree_to_the_folder">"Copies the emulator\'s data tree to the folder you choose."</string>
-    <string name="tools_data_backup">"Data backup"</string>
-    <string name="tools_export_data_to_a_folder">"Export data to a folder"</string>
+        <string name="tools_export_data_to_a_folder">"Export data to a folder"</string>
     <string name="tools_export_your_save_states_cheats_config_and">"Export your save states, cheats, config and profiles to a folder."</string>
     <plurals name="tools_exported_files">
         <item quantity="one">"Exported %1$d file."</item>
