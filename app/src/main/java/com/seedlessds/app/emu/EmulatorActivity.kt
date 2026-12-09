@@ -18,7 +18,6 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -631,7 +630,6 @@ open class EmulatorActivity : ComponentActivity() {
                     AnimatedContent(
                         targetState = block,
                         transitionSpec = { fadeIn(effects) togetherWith fadeOut(effects) },
-                        sizeTransform = { SizeTransform(clip = false) },
                         contentAlignment = Alignment.TopStart,
                         label = "externalInfo",
                     ) { b -> if (b != null) b() else ExternalIdleInfo() }
