@@ -54,6 +54,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -144,11 +148,27 @@ fun LibraryFilterRow(
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val sideMargin = Spacing.screenMargin(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600)
+    val fadeColor = MaterialTheme.colorScheme.background
     Row(modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Fade the cut edge instead of ending a chip mid-word: the row reads
+        // as scrollable, not broken.
+        Box(
+            Modifier.weight(1f).height(48.dp).drawWithContent {
+                drawContent()
+                drawRect(
+                    Brush.horizontalGradient(
+                        0f to Color.Transparent,
+                        1f to fadeColor,
+                    ),
+                    topLeft = Offset(size.width * 0.9f, 0f),
+                    size = androidx.compose.ui.geometry.Size(size.width * 0.1f, size.height),
+                )
+            },
+        ) {
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
             contentPadding = PaddingValues(start = sideMargin, end = Spacing.s),
-            modifier = Modifier.weight(1f).height(48.dp),
+            modifier = Modifier.fillMaxWidth().height(48.dp),
         ) {
             item {
                 LibraryFilterChip(uiContext.getString(R.string.common_all), selected == RomLibrary.Filter.ALL) { onSelect(RomLibrary.Filter.ALL) }
@@ -161,6 +181,7 @@ fun LibraryFilterRow(
             item {
                 LibraryFilterChip(uiContext.getString(R.string.library_ra_filter), selected == RomLibrary.Filter.RETRO_ACHIEVEMENTS) { onSelect(RomLibrary.Filter.RETRO_ACHIEVEMENTS) }
             }
+        }
         }
         Box(Modifier.padding(end = sideMargin)) { trailing() }
     }

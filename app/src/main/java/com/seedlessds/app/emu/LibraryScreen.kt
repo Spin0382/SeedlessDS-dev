@@ -1025,7 +1025,8 @@ private fun ContinuePlayingHero(
                 indication = null,
                 onClick = onPlay,
                 onLongClick = onMenu,
-            ),
+            )
+            .padding(vertical = Spacing.s),
     ) {
         Box(
             Modifier
@@ -1490,9 +1491,11 @@ private fun ProfilesDialog(onDismiss: () -> Unit, onChanged: () -> Unit) {
             text = uiContext.getString(R.string.library_user_profile),
             color = scheme.onSurface,
             style = MaterialTheme.typography.headlineSmallEmphasized,
-            modifier = Modifier.padding(start = Spacing.xl, end = Spacing.xl, top = Spacing.xl, bottom = Spacing.m),
+            modifier = Modifier.padding(start = Spacing.l, end = Spacing.l, top = Spacing.xl, bottom = Spacing.m),
         )
-        Column(Modifier.padding(horizontal = Spacing.m)) {
+        // One inset for title, rows, field and note: the stepladder of
+        // 24/12/16 read as three unrelated columns.
+        Column(Modifier.padding(horizontal = Spacing.l)) {
             profiles.forEach { name ->
                 SeedlessRow(
                     modifier = Modifier.padding(vertical = Spacing.xs),
@@ -1514,7 +1517,7 @@ private fun ProfilesDialog(onDismiss: () -> Unit, onChanged: () -> Unit) {
                         style = if (name == current) MaterialTheme.typography.labelLargeEmphasized else MaterialTheme.typography.labelLarge,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).padding(start = Spacing.m),
+                        modifier = Modifier.weight(1f).padding(start = Spacing.s),
                     )
                     if (name != Profiles.DEFAULT) {
                         Box(
@@ -1525,7 +1528,7 @@ private fun ProfilesDialog(onDismiss: () -> Unit, onChanged: () -> Unit) {
                 }
             }
             Row(
-                verticalAlignment = Alignment.Top,
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.m),
             ) {
                 OutlinedTextField(
@@ -1551,7 +1554,6 @@ private fun ProfilesDialog(onDismiss: () -> Unit, onChanged: () -> Unit) {
                     text = uiContext.getString(R.string.library_create),
                     accent = scheme.primary,
                     enabled = canCreate,
-                    modifier = Modifier.padding(top = Spacing.xs),
                     onClick = { Profiles.create(ctx, trimmed); newName = ""; tick++; onChanged() },
                 )
             }
