@@ -882,7 +882,7 @@ private fun ContinuePlayingHero(
         ) {
             Text(
                 text = entry.title,
-                color = scheme.onPrimary,
+                color = Color.White,
                 style = MaterialTheme.typography.headlineSmallEmphasized,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

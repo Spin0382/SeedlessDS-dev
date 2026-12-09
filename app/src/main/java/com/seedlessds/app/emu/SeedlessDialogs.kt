@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -90,7 +91,13 @@ fun SeedlessButton(
     fillWidth: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val content = if (accent.luminance() > 0.45f) scheme.onSurface else Color.White
+    val roleContent = scheme.contentColorFor(accent)
+    val content = when {
+        !enabled -> scheme.onSurfaceVariant
+        roleContent != Color.Unspecified -> roleContent
+        accent.luminance() > 0.45f -> Color(0xFF1B1A1F)
+        else -> Color.White
+    }
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     Button(

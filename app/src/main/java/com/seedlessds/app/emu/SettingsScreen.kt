@@ -67,6 +67,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.toShape
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -875,6 +876,7 @@ fun SettingsScreen(
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable private fun CategoryCard(
     c: Cat,
     index: Int,
@@ -897,7 +899,7 @@ fun SettingsScreen(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = Spacing.s)
+            .padding(top = 2.dp)
             .heightIn(min = 56.dp)
             .clip(shape)
             .background(if (focused) scheme.surfaceContainerHigh else scheme.surfaceContainerLow)
@@ -905,16 +907,31 @@ fun SettingsScreen(
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
             .padding(horizontal = Spacing.l, vertical = Spacing.m),
     ) {
+        val tileShapes = listOf(
+            androidx.compose.material3.MaterialShapes.Cookie4Sided,
+            androidx.compose.material3.MaterialShapes.Circle,
+            androidx.compose.material3.MaterialShapes.Square,
+            androidx.compose.material3.MaterialShapes.Cookie6Sided,
+            androidx.compose.material3.MaterialShapes.Oval,
+            androidx.compose.material3.MaterialShapes.Diamond,
+            androidx.compose.material3.MaterialShapes.Arch,
+            androidx.compose.material3.MaterialShapes.Pentagon,
+            androidx.compose.material3.MaterialShapes.Cookie9Sided,
+            androidx.compose.material3.MaterialShapes.Gem,
+        )
         Box(
             Modifier
                 .size(Spacing.xxxl)
-                .clip(MaterialTheme.shapes.small)
-                .background(if (focused) scheme.primary else scheme.surfaceContainerHigh),
+                .clip(
+                    if (focused) androidx.compose.material3.MaterialShapes.Pill.toShape()
+                    else tileShapes[index.mod(tileShapes.size)].toShape(),
+                )
+                .background(if (focused) scheme.primaryContainer else scheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 c.icon, null,
-                tint = if (focused) scheme.onPrimary else scheme.onSurfaceVariant,
+                tint = if (focused) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
             )
         }
@@ -1064,7 +1081,7 @@ fun SettingsScreen(
             .fillMaxWidth()
             .then(switchSemantics)
             .centerScrollTarget(center, focused && rows != null)
-            .padding(bottom = Spacing.s)
+            .padding(bottom = 2.dp)
             .heightIn(min = 48.dp)
             .clip(shape)
             .background(if (focused) scheme.surfaceContainerHigh else scheme.surfaceContainerLow)
