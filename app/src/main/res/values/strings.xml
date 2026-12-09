@@ -125,6 +125,7 @@
     <string name="common_loading">"Loading"</string>
     <string name="common_mb" translatable="false">"%1$d MB"</string>
     <string name="common_microphone_noise">"Microphone noise"</string>
+    <string name="common_more_options">"More options"</string>
     <string name="common_name">"Name"</string>
     <string name="common_navigate">"Navigate"</string>
     <string name="common_no_game_identified">"No game identified"</string>
@@ -296,6 +297,7 @@
     <string name="library_start_game">"Start game"</string>
     <string name="library_this_removes_its_settings_and_key_mappings_it">"This removes its settings and key mappings. It can\'t be undone."</string>
     <string name="library_user_profile">"User profile"</string>
+    <string name="library_user_profile_current">"User profile · %1$s"</string>
     <string name="library_with_achievements">"With achievements"</string>
     <string name="library_your_library_is_empty">"Your library is empty"</string>
     <string name="mappinginfoscreen_a_cancel">"A, cancel"</string>

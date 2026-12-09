@@ -30,13 +30,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.ViewList
@@ -52,7 +52,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -69,48 +68,51 @@ fun LibraryFilterChip(
     val scheme = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    // Stadium in every state (CircleShape = 50% corners); min width keeps
-    // short labels ("All", "DS") pills instead of collapsing into circles.
-    // MaterialShapes.Pill.toShape() distorts on wide bounds (tilted oval).
-    val shape = CircleShape
+    // Text tab, no container: 44dp row, selected = onSurface emphasized
+    // plus a 3dp primary indicator; focus only steps to surfaceContainerHigh.
     val bg by animateColorAsState(
-        targetValue = if (active) scheme.secondaryContainer else scheme.surfaceContainerLow,
+        targetValue = if (focused) scheme.surfaceContainerHigh else Color.Transparent,
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(), label = "chipBg")
-    val chipBorder by animateColorAsState(
-        targetValue = when { focused -> scheme.primary; active -> scheme.secondaryContainer; else -> scheme.outlineVariant },
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(), label = "chipBorder")
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+    Box(
         modifier = Modifier
-            .widthIn(min = 72.dp)
-            .heightIn(min = 48.dp)
-            .clip(shape)
+            .height(44.dp)
+            .clip(MaterialTheme.shapes.small)
             .background(bg)
-            .let {
-                when {
-                    focused -> it.border(2.dp, chipBorder, shape)
-                    active -> it
-                    else -> it.border(1.dp, chipBorder, shape)
-                }
-            }
-            .selectable(interactionSource = interactionSource, indication = null, selected = active, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = Spacing.m, vertical = Spacing.s),
+            .selectable(interactionSource = interactionSource, indication = null, selected = active, role = Role.RadioButton, onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (active) scheme.onSecondaryContainer else (iconTint ?: scheme.onSurfaceVariant),
-                modifier = Modifier.size(16.dp),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(horizontal = Spacing.m),
+        ) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = if (active) scheme.onSurface else (iconTint ?: scheme.onSurfaceVariant),
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(Spacing.xs))
+            }
+            Text(
+                text = label,
+                color = if (active) scheme.onSurface else scheme.onSurfaceVariant,
+                style = if (active) MaterialTheme.typography.labelLargeEmphasized else MaterialTheme.typography.labelLarge,
+                maxLines = 1,
             )
-            Spacer(Modifier.width(Spacing.xs))
         }
-        Text(
-            text = label,
-            color = if (active) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
-            style = if (active) MaterialTheme.typography.labelLargeEmphasized else MaterialTheme.typography.labelLarge,
-        )
+        if (active) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = Spacing.xs)
+                    .height(3.dp)
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .background(scheme.primary),
+            )
+        }
     }
 }
 
@@ -122,11 +124,12 @@ fun LibraryFilterRow(
     trailing: @Composable () -> Unit = {},
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    val sideMargin = Spacing.screenMargin(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600)
+    Row(modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-            contentPadding = PaddingValues(start = Spacing.l),
-            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+            contentPadding = PaddingValues(start = sideMargin, end = Spacing.s),
+            modifier = Modifier.weight(1f).height(44.dp),
         ) {
             item {
                 LibraryFilterChip(uiContext.getString(R.string.common_all), selected == RomLibrary.Filter.ALL) { onSelect(RomLibrary.Filter.ALL) }
@@ -140,7 +143,7 @@ fun LibraryFilterRow(
                 LibraryFilterChip(uiContext.getString(R.string.library_ra_filter), selected == RomLibrary.Filter.RETRO_ACHIEVEMENTS) { onSelect(RomLibrary.Filter.RETRO_ACHIEVEMENTS) }
             }
         }
-        Box(Modifier.padding(end = Spacing.l)) { trailing() }
+        Box(Modifier.padding(end = sideMargin)) { trailing() }
     }
 }
 
@@ -163,12 +166,11 @@ fun VirtualFolderChip(
         modifier = Modifier
             .heightIn(min = 48.dp)
             .clip(shape)
-            .background(if (active) scheme.secondaryContainer else scheme.surfaceContainerLow)
+            .background(if (active) scheme.surfaceContainerHighest else scheme.surfaceContainerLow)
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = when {
                     focused -> scheme.primary
-                    active -> scheme.secondary
                     else -> scheme.outlineVariant
                 },
                 shape = shape,
@@ -176,100 +178,27 @@ fun VirtualFolderChip(
             .combinedClickable(interactionSource = interactionSource, indication = null, onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = Spacing.m, vertical = Spacing.s),
     ) {
-        Icon(Icons.Rounded.Folder, null, tint = if (active) scheme.onSecondaryContainer else scheme.secondary, modifier = Modifier.size(20.dp))
-        Column(Modifier.padding(start = Spacing.s)) {
-            Text(
-                text = folder.name,
-                color = scheme.onSurface,
-                style = MaterialTheme.typography.titleSmallEmphasized,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = uiContext.resources.getQuantityString(R.plurals.common_games, folder.gameCount, folder.gameCount),
-                color = scheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
-            )
-        }
-    }
-}
-
-/**
- * Sort as one connected segmented group (single container, no loose text):
- * the selected segment is a solid secondaryContainer pill with emphasized
- * type; unselected segments stay transparent until focus/press. Built with
- * the existing selectable+interactionSource pattern so D-pad focus behaves
- * exactly like the previous chips (no ToggleButton/ButtonGroup migration).
- */
-@Composable
-fun LibrarySortGroup(
-    labels: List<String>,
-    selectedIndex: Int,
-    descending: Boolean,
-    ascendingSuffix: String,
-    descendingSuffix: String,
-    onSelect: (Int) -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val shape = MaterialTheme.shapes.medium
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        modifier = Modifier
-            .clip(shape)
-            .background(scheme.surfaceContainerLow)
-            .border(1.dp, scheme.outlineVariant, shape)
-            .padding(2.dp),
-    ) {
-        labels.forEachIndexed { index, label ->
-            SortSegment(
-                label = label,
-                active = index == selectedIndex,
-                descending = descending,
-                ascendingSuffix = ascendingSuffix,
-                descendingSuffix = descendingSuffix,
-                onClick = { onSelect(index) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun SortSegment(
-    label: String,
-    active: Boolean,
-    descending: Boolean,
-    ascendingSuffix: String,
-    descendingSuffix: String,
-    onClick: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val interactionSource = remember { MutableInteractionSource() }
-    val focused by interactionSource.collectIsFocusedAsState()
-    val shape = MaterialTheme.shapes.small
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .heightIn(min = 36.dp)
-            .clip(shape)
-            .background(if (active) scheme.secondaryContainer else Color.Transparent)
-            .let { if (focused) it.border(2.dp, scheme.primary, shape) else it }
-            .selectable(interactionSource = interactionSource, indication = null, selected = active, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = Spacing.s, vertical = Spacing.xs),
-    ) {
+        Icon(Icons.Rounded.Folder, null, tint = if (active) scheme.onSurface else scheme.secondary, modifier = Modifier.size(20.dp))
         Text(
-            text = label,
-            color = if (active) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
-            style = if (active) MaterialTheme.typography.labelMediumEmphasized else MaterialTheme.typography.labelMedium,
+            text = folder.name,
+            color = scheme.onSurface,
+            style = if (active) MaterialTheme.typography.titleSmallEmphasized else MaterialTheme.typography.titleSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = Spacing.s),
+        )
+        Text(
+            text = uiContext.resources.getQuantityString(R.plurals.common_games, folder.gameCount, folder.gameCount),
+            color = scheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
+            maxLines = 1,
+            modifier = Modifier.padding(start = Spacing.xs),
         )
         if (active) {
-            Text(
-                text = if (descending) descendingSuffix else ascendingSuffix,
-                color = scheme.onSecondaryContainer,
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontFamily = SeedlessMono,
-                    fontWeight = FontWeight.Bold,
-                ),
+            Icon(
+                Icons.Rounded.Check, null,
+                tint = scheme.primary,
+                modifier = Modifier.padding(start = Spacing.xs).size(16.dp),
             )
         }
     }
@@ -278,7 +207,7 @@ private fun SortSegment(
 /**
  * Grid/list selector as two connected segments. No own container: it lives
  * inside the library action toolbar, so dropping it keeps one container.
- * Selected = solid secondaryContainer; D-pad focus gains a primary border
+ * Selected = surfaceContainerHighest plus a primary indicator; focus gains a primary border
  * (same interactionSource pattern as the filter chips).
  */
 @Composable
@@ -315,11 +244,11 @@ private fun ViewModeSegment(
     val focused by interactionSource.collectIsFocusedAsState()
     val shape = MaterialTheme.shapes.medium
     val bg by animateColorAsState(
-        targetValue = if (active) scheme.secondaryContainer else Color.Transparent,
+        targetValue = if (active) scheme.surfaceContainerHighest else Color.Transparent,
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(), label = "viewModeBg")
     Box(
         Modifier
-            .size(40.dp)
+            .size(48.dp)
             .clip(shape)
             .background(bg)
             .let { if (focused) it.border(2.dp, scheme.primary, shape) else it }
@@ -329,9 +258,20 @@ private fun ViewModeSegment(
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = if (active) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
+            tint = if (active) scheme.onSurface else scheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp),
         )
+        if (active) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = Spacing.xs)
+                    .width(16.dp)
+                    .height(3.dp)
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .background(scheme.primary),
+            )
+        }
     }
 }
 
@@ -351,7 +291,7 @@ fun LibraryToolbarAction(
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(), label = "toolbarBg")
     Box(
         Modifier
-            .size(44.dp)
+            .size(48.dp)
             .clip(shape)
             .background(bg)
             .let { if (focused) it.border(2.dp, scheme.primary, shape) else it }
@@ -384,7 +324,7 @@ fun LibraryToolbarLabeledAction(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .heightIn(min = 44.dp)
+            .heightIn(min = 48.dp)
             .clip(shape)
             .background(bg)
             .let { if (focused) it.border(2.dp, scheme.primary, shape) else it }
