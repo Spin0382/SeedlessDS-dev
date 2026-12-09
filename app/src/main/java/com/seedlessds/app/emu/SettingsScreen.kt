@@ -287,8 +287,9 @@ fun SettingsScreen(
                 prevPageKey = pageKey
             }
         }
+        val pageSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
         LaunchedEffect(pageKey) {
-            pageEnter.animateTo(1f, MaterialTheme.motionScheme.defaultSpatialSpec<Float>())
+            pageEnter.animateTo(1f, pageSpec)
         }
         Box(Modifier.fillMaxSize().padding(pad)) {
             Column(

@@ -603,7 +603,8 @@ fun LibraryScreen(
                     .fillMaxSize()
                     .verticalScrollbar(gridState, scheme.outline),
                 contentPadding = PaddingValues(
-                    horizontal = Spacing.screenMargin(LocalConfiguration.current.screenWidthDp < 600),
+                    start = Spacing.screenMargin(LocalConfiguration.current.screenWidthDp < 600),
+                    end = Spacing.screenMargin(LocalConfiguration.current.screenWidthDp < 600),
                     top = Spacing.l,
                     // Outer Row already applies padding(pad); adding the bottom
                     // inset here too would double-count it at the scroll end.
