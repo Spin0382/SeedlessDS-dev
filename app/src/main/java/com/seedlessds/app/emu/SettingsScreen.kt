@@ -1,5 +1,8 @@
 package com.seedlessds.app.emu
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import com.seedlessds.app.R
 import com.seedlessds.app.LauncherIcon
 import androidx.compose.runtime.rememberCoroutineScope
@@ -10,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.draw.alpha
@@ -78,7 +82,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -87,6 +94,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
@@ -152,6 +160,23 @@ private fun settingsCategories(uiContext: android.content.Context) = listOf(
 )
 
 private val SettingsMaxWidth = 680.dp
+
+/**
+ * Orderable key for the settings page ladder: home (-1) < categories
+ * (0..n) < sub-pages (100 + openCat). Only the relative order matters.
+ */
+internal fun settingsPageKey(openCat: Int, subPage: String?): Int = when {
+    openCat < 0 -> -1
+    subPage != null -> 100 + openCat
+    else -> openCat
+}
+
+/** 1 when moving forward ([to] > [from]), -1 when moving back, 0 when unchanged. */
+internal fun pageSlideDirection(from: Int, to: Int): Int = when {
+    to > from -> 1
+    to < from -> -1
+    else -> 0
+}
 
 @Composable
 fun SettingsScreen(
@@ -246,12 +271,35 @@ fun SettingsScreen(
         val center = remember { CenterScroll() }
         val sideMargin = if (LocalConfiguration.current.screenWidthDp >= 600) Spacing.xl else Spacing.l
         androidx.compose.runtime.LaunchedEffect(openCat) { if (openCat >= 0) scroll.scrollTo(0) }
+        // Entry slide over the single content composition (no AnimatedContent:
+        // it would double-compose the shared cursor/scroll registration).
+        // Forward enters from End, back returns from Start; alpha rides along.
+        // The new page starts at progress 0 (remember(pageKey)), so the frame
+        // before SideEffect updates the direction is invisible (alpha = 0).
+        val pageKey = settingsPageKey(openCat, subPage)
+        var prevPageKey by remember { mutableIntStateOf(pageKey) }
+        var pageDirState by remember { mutableIntStateOf(0) }
+        val pageDir = pageDirState
+        val pageEnter = remember(pageKey) { Animatable(0f) }
+        SideEffect {
+            if (prevPageKey != pageKey) {
+                pageDirState = pageSlideDirection(prevPageKey, pageKey)
+                prevPageKey = pageKey
+            }
+        }
+        LaunchedEffect(pageKey) {
+            pageEnter.animateTo(1f, MaterialTheme.motionScheme.defaultSpatialSpec<Float>())
+        }
         Box(Modifier.fillMaxSize().padding(pad)) {
             Column(
                 Modifier
                     .widthIn(max = SettingsMaxWidth)
                     .fillMaxWidth()
                     .align(Alignment.TopCenter)
+                    .graphicsLayer {
+                        alpha = pageEnter.value
+                        translationX = (1f - pageEnter.value) * pageDir * 48.dp.toPx()
+                    }
                     .verticalScrollbar(scroll, MaterialTheme.colorScheme.outline)
                     .centerScrollViewport(center)
                     .verticalScroll(scroll)
@@ -888,6 +936,11 @@ fun SettingsScreen(
     val interactionSource = remember { MutableInteractionSource() }
     val focusedByPointer by interactionSource.collectIsFocusedAsState()
     val focused = selected || focusedByPointer
+    // Touch press feedback only: gamepad focus (selected) never scales.
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) 0.98f else 1f,
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>(), label = "catPress")
     val shape = MaterialTheme.shapes.medium
     val bg by androidx.compose.animation.animateColorAsState(
         targetValue = if (focused) scheme.surfaceContainerHigh else scheme.surfaceContainerLow,
@@ -913,6 +966,7 @@ fun SettingsScreen(
             .clip(shape)
             .background(bg)
             .border(if (focused) 2.dp else 1.dp, cardBorder, shape)
+            .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
             .padding(horizontal = Spacing.l, vertical = Spacing.m),
     ) {
@@ -1062,6 +1116,13 @@ fun SettingsScreen(
     } else {
         MaterialTheme.shapes.small
     }
+    // Focus colors animate like CategoryCard; the border width stays a cut.
+    val slabBg by animateColorAsState(
+        targetValue = if (focused) scheme.surfaceContainerHigh else scheme.surfaceContainerLow,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(), label = "slabBg")
+    val slabBorder by animateColorAsState(
+        targetValue = if (focused) scheme.primary else scheme.outlineVariant,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(), label = "slabBorder")
     // Switch rows: the slab is the single toggle target (Role.Switch) and the
     // inner switch stays visual-only, mirroring SeedlessToggleRow. The slab
     // still registers in SettingsRowCursor, unlike SeedlessRow/LocalRowCursor.
@@ -1083,8 +1144,8 @@ fun SettingsScreen(
             .padding(bottom = 2.dp)
             .heightIn(min = 48.dp)
             .clip(shape)
-            .background(if (focused) scheme.surfaceContainerHigh else scheme.surfaceContainerLow)
-            .border(if (focused) 2.dp else 1.dp, if (focused) scheme.primary else scheme.outlineVariant, shape)
+            .background(slabBg)
+            .border(if (focused) 2.dp else 1.dp, slabBorder, shape)
             .let {
                 if (onClick != null) {
                     it.clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
