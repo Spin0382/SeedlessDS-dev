@@ -693,9 +693,10 @@ private fun SearchingCanvas(modifier: Modifier = Modifier, emptyText: String) {
         label = "ringPhase",
     )
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        val maxRadius = with(LocalDensity.current) { minOf(maxWidth, maxHeight).toPx() * 0.46f }
-        val radius = with(LocalDensity.current) { 56.dp.toPx() }
-        val outer = maxRadius.coerceAtLeast(radius + 24.dp.toPx())
+        val density = LocalDensity.current
+        val maxRadius = with(density) { minOf(maxWidth, maxHeight).toPx() * 0.46f }
+        val radius = with(density) { 56.dp.toPx() }
+        val outer = maxRadius.coerceAtLeast(radius + with(density) { 24.dp.toPx() })
         (0 until 3).forEach { index ->
             val p = (phase + index / 3f) % 1f
             val ringRadius = with(LocalDensity.current) { (radius + (outer - radius) * p).toDp() }
