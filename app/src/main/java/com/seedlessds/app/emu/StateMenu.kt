@@ -169,7 +169,6 @@ fun StateMenu(
 
     SeedlessScreenScaffold(
         title = if (saving) uiContext.getString(R.string.common_save_state) else uiContext.getString(R.string.common_load_state),
-        subtitle = if (saving) uiContext.getString(R.string.state_pick_a_slot) else uiContext.getString(R.string.state_pick_a_state),
         onBack = onBack,
         hints = listOf(
             GamepadHint(null, uiContext.getString(R.string.common_navigate)),
@@ -292,7 +291,7 @@ private fun SlotRow(
                 enabled = enabled,
                 onClick = onClick,
             )
-            .padding(Spacing.m),
+            .padding(horizontal = Spacing.m, vertical = if (sv.thumb != null) Spacing.m else Spacing.s),
     ) {
         SlotThumb(sv.thumb, sv.occupied, mode, quick)
         Column(Modifier.weight(1f).padding(start = Spacing.m)) {
@@ -335,22 +334,19 @@ private fun SlotRow(
 private fun SlotThumb(bmp: Bitmap?, occupied: Boolean, mode: StateMode, quick: Boolean) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
-    // 84dp wide is thumbnail content geometry (4:3), not UI spacing.
-    val mod = Modifier.width(84.dp).aspectRatio(256f / 192f).clip(MaterialTheme.shapes.small)
     if (bmp != null) {
+        // 72dp wide is thumbnail content geometry (4:3), not UI spacing.
         Image(
             bmp.asImageBitmap(), uiContext.getString(R.string.state_screenshot),
-            mod.background(SeedlessColors.emulationBg),
+            Modifier.width(72.dp).aspectRatio(256f / 192f).clip(MaterialTheme.shapes.small).background(SeedlessColors.emulationBg),
             contentScale = ContentScale.Fit
         )
     } else {
-        Box(mod.background(scheme.surfaceContainerHigh), Alignment.Center) {
-            val icon = when {
-                quick -> Icons.Rounded.Bolt
-                mode == StateMode.SAVE -> Icons.Rounded.SaveAs
-                else -> Icons.Rounded.Download
-            }
-            Icon(icon, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
+        val icon = when {
+            quick -> Icons.Rounded.Bolt
+            mode == StateMode.SAVE -> Icons.Rounded.SaveAs
+            else -> Icons.Rounded.Download
         }
+        Icon(icon, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
     }
 }

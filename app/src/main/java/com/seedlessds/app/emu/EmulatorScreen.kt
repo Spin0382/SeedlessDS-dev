@@ -4,6 +4,12 @@ import com.seedlessds.app.R
 import com.seedlessds.core.SeedlessCore
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -393,8 +399,20 @@ fun EmulatorScreen(
             }
         }
 
-        when (overlay) {
-            Overlay.MENU -> GameMenu(
+        AnimatedVisibility(
+            visible = overlay == Overlay.MENU,
+            enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                slideInVertically(
+                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                    initialOffsetY = { it / 8 },
+                ),
+            exit = fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                slideOutVertically(
+                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                    targetOffsetY = { it / 8 },
+                ),
+        ) {
+            GameMenu(
                 gameTitle = gameTitle,
                 onResume = { overlay = Overlay.NONE },
                 onSaveState = { overlay = Overlay.STATE_SAVE },
@@ -428,6 +446,10 @@ fun EmulatorScreen(
                 lidClosed = lidClosed,
                 onExit = onExit,
             )
+        }
+
+        when (overlay) {
+            Overlay.MENU -> {}
             Overlay.ACHIEVEMENTS -> Surface(Modifier.fillMaxSize()) {
                 AchievementsScreen { overlay = Overlay.MENU }
             }
@@ -729,7 +751,7 @@ private fun GameMenu(
         add(MenuOption(Icons.Rounded.PlayArrow, uiContext.getString(R.string.menu_resume), onResume, highlighted = true))
         add(MenuOption(Icons.Rounded.Settings, uiContext.getString(R.string.common_settings), onSettings))
         add(MenuOption(Icons.Rounded.Tune, uiContext.getString(R.string.common_game_settings), onGameSettings,
-            trailing = if (perGameActive) uiContext.getString(R.string.common_active_3) else uiContext.getString(R.string.menu_global_2)))
+            trailing = if (perGameActive) uiContext.getString(R.string.common_active_3) else null))
         add(MenuOption(Icons.Rounded.Save, uiContext.getString(R.string.common_save_state), onSaveState))
         add(MenuOption(Icons.Rounded.FolderOpen, uiContext.getString(R.string.common_load_state), onLoadState))
         add(MenuOption(Icons.Rounded.Bolt, uiContext.getString(R.string.common_cheats), onCheats))
@@ -775,7 +797,9 @@ private fun GameMenu(
             }
             true
         }
-        onDispose { MenuKeyRouter.handler = null }
+        val installedHandler = MenuKeyRouter.handler
+        // Exit animation can outlive a successor screen: don't clear its handler.
+        onDispose { if (MenuKeyRouter.handler === installedHandler) MenuKeyRouter.handler = null }
     }
     androidx.compose.runtime.LaunchedEffect(selected) {
         runCatching { menuGrid.animateScrollToItem(selected) }
@@ -807,19 +831,11 @@ private fun GameMenu(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = uiContext.getString(if (MultiplayerSession.active) R.string.achievements_now_playing else R.string.menu_paused),
-                            color = scheme.primary,
-                            style = MaterialTheme.typography.labelSmallEmphasized.copy(fontFamily = SeedlessMono),
-                        )
-                        Text(
-                            text = if (perGameActive) uiContext.getString(R.string.menu_per_game_settings) else uiContext.getString(R.string.menu_global_settings),
-                            color = scheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
-                            modifier = Modifier.padding(start = Spacing.s),
-                        )
-                    }
+                    Text(
+                        text = if (perGameActive) uiContext.getString(R.string.menu_per_game_settings) else uiContext.getString(R.string.menu_global_settings),
+                        color = scheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = SeedlessMono),
+                    )
                 }
                 if (achievementsEnabled && ra.achTotal.value > 0) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -895,11 +911,16 @@ private fun MenuTile(option: MenuOption, selected: Boolean, onFocus: () -> Unit)
     // its fill under gamepad focus (focus border switches to onPrimary).
     // Other tiles: focus only steps the surface up + primary border.
     val isPrimaryFill = option.highlighted
-    val container = when {
+    val containerTarget = when {
         isPrimaryFill -> scheme.primary
         selected -> scheme.surfaceContainerHigh
         else -> scheme.surfaceContainerLow
     }
+    val container by animateColorAsState(
+        targetValue = containerTarget,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>(),
+        label = "menuTileBg",
+    )
     val onContainer = when {
         isPrimaryFill -> scheme.onPrimary
         else -> scheme.onSurface
