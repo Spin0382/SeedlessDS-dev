@@ -46,7 +46,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -368,7 +368,7 @@ fun MultiplayerLobby(
             }
         }
         }
-        AnimatedVisibility(toast != null, enter = slideInVertically { -it } + fadeIn(), exit = slideOutVertically { -it } + fadeOut(),
+        AnimatedVisibility(toast != null, enter = slideInVertically(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()) { -it } + fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()), exit = slideOutVertically(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()) { -it } + fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
             modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp)) {
             val value = toast ?: lastToast ?: return@AnimatedVisibility
             Row(
@@ -436,7 +436,7 @@ private fun SeatsPanel(
     val scheme = MaterialTheme.colorScheme
     BoxWithConstraints(modifier.panel()) {
         val radar = rememberInfiniteTransition(label = "radar")
-        val wave by radar.animateFloat(0f, 1f, infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Restart), label = "wave")
+        val wave by radar.animateFloat(0f, 1f, infiniteRepeatable(MaterialTheme.motionScheme.slowEffectsSpec<Float>(), RepeatMode.Restart), label = "wave")
         Canvas(Modifier.matchParentSize()) {
             val unit = 1.dp.toPx()
             listOf(wave, (wave + 0.5f) % 1f).forEach { phase ->
@@ -459,7 +459,7 @@ private fun SeatView(seat: MultiplayerViewModel.Seat, ring: androidx.compose.ui.
     val connecting = seat.status == 3
     val gone = seat.status == 4
     val transition = rememberInfiniteTransition(label = "seat")
-    val breathe by transition.animateFloat(0.45f, 1f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "breathe")
+    val breathe by transition.animateFloat(0.45f, 1f, infiniteRepeatable(MaterialTheme.motionScheme.defaultEffectsSpec<Float>(), RepeatMode.Reverse), label = "breathe")
     val pop = remember(seat.key) { Animatable(0.2f) }
     val burst = remember(seat.key) { Animatable(1f) }
     val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
@@ -509,7 +509,7 @@ private fun SeatView(seat: MultiplayerViewModel.Seat, ring: androidx.compose.ui.
 private fun FreeSeat(ring: androidx.compose.ui.unit.Dp, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
     val transition = rememberInfiniteTransition(label = "free")
-    val breathe by transition.animateFloat(0.45f, 1f, infiniteRepeatable(tween(2400), RepeatMode.Reverse), label = "breathe")
+    val breathe by transition.animateFloat(0.45f, 1f, infiniteRepeatable(MaterialTheme.motionScheme.slowEffectsSpec<Float>(), RepeatMode.Reverse), label = "breathe")
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(
             Modifier.size(ring).alpha(breathe).drawBehind {
@@ -734,6 +734,7 @@ fun MultiplayerConnecting(viewModel: MultiplayerViewModel, onCancel: () -> Unit)
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ProgressStep(title: String, meta: String, done: Boolean, active: Boolean) {
     val scheme = MaterialTheme.colorScheme
@@ -751,7 +752,7 @@ private fun ProgressStep(title: String, meta: String, done: Boolean, active: Boo
                 done -> Box(Modifier.size(26.dp).clip(CircleShape).background(scheme.secondary), contentAlignment = Alignment.Center) {
                     Icon(Icons.Filled.Check, null, tint = Color(0xFF141317), modifier = Modifier.size(16.dp))
                 }
-                active -> CircularProgressIndicator(Modifier.size(24.dp), color = scheme.primary, strokeWidth = 3.dp, trackColor = scheme.primaryContainer)
+                active -> CircularWavyProgressIndicator(modifier = Modifier.size(24.dp), color = scheme.primary, trackColor = scheme.primaryContainer)
                 else -> Box(Modifier.size(26.dp).border(2.dp, scheme.outline, CircleShape))
             }
         }

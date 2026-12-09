@@ -2,7 +2,6 @@ package com.seedlessds.app.emu
 
 import com.seedlessds.app.R
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -49,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import kotlinx.coroutines.delay
 
@@ -68,13 +68,13 @@ fun DsBootOverlay(
     var introDone by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        intro.animateTo(1f, tween(durationMillis = 820, easing = FastOutSlowInEasing))
+        intro.animateTo(1f, MaterialTheme.motionScheme.defaultSpatialSpec<Float>())
         introDone = true
     }
     LaunchedEffect(romReady, introDone) {
         if (romReady && introDone) {
             delay(90)
-            exit.animateTo(1f, tween(durationMillis = 420, easing = FastOutSlowInEasing))
+            exit.animateTo(1f, MaterialTheme.motionScheme.fastEffectsSpec<Float>())
             onFinished()
         }
     }
@@ -318,7 +318,7 @@ private fun PowerLed(lit: Float, modifier: Modifier = Modifier) {
     val breathe by infinite.animateFloat(
         initialValue = 0.75f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1300, easing = LinearEasing), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(MaterialTheme.motionScheme.defaultEffectsSpec<Float>(), RepeatMode.Reverse),
         label = "dsBootLedBreathe",
     )
     val green = seedless.green

@@ -300,7 +300,7 @@ private fun SlotRow(
                 Text(
                     text = slotLabel(uiContext, sv.slot),
                     color = scheme.onSurface,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMediumEmphasized,
                 )
                 if (quick) {
                     Text(

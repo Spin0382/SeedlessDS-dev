@@ -493,7 +493,7 @@
     <string name="settings_drops_the_3d_resolution_one_step_when_the_game_falls_behind_and_raises_it_b">"Needs an internal resolution above 2x."</string>
     <string name="settings_ds_firmware">"DS firmware"</string>
     <string name="settings_ds_system">"DS system"</string>
-    <string name="settings_dualscreen_presets_config">"Dual screen presets"</string>
+    <string name="settings_dualscreen_presets_config">"Configure preset"</string>
     <string name="settings_dynamic_3d_resolution">"Dynamic 3D resolution"</string>
     <string name="settings_enable_cheats">"Enable cheats"</string>
     <string name="settings_enable_lua_scripts">"Enable Lua scripts"</string>
@@ -521,7 +521,7 @@
     <string name="settings_fps_mode">"FPS mode"</string>
     <string name="settings_fps_with_transparent_background">"FPS with transparent background"</string>
     <string name="settings_framerate_stabilizer">"Framerate stabilizer"</string>
-    <string name="settings_frames">"frames"</string>
+    <string name="settings_frames">" frames"</string>
     <string name="settings_frames_to_hold_back_the_built_in_screen_so_it_lines_up_with_a_tv_monitor_th">"0 = off. The built-in screen shows the frame from N frames ago."</string>
     <string name="settings_frameskip">"Frameskip"</string>
     <string name="settings_frameskip_fast_forward_3d_render_fps">"Frameskip, fast-forward, 3D render, FPS"</string>

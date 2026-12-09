@@ -23,6 +23,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -91,24 +93,24 @@ fun SeedlessButton(
     val content = if (accent.luminance() > 0.45f) scheme.onSurface else Color.White
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    val shape = MaterialTheme.shapes.medium
-    Row(
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        interactionSource = interactionSource,
+        shapes = ButtonDefaults.shapesFor(48.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = accent,
+            contentColor = content,
+            disabledContainerColor = scheme.surfaceContainerHighest,
+            disabledContentColor = scheme.onSurfaceVariant,
+        ),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+            horizontal = Spacing.xl, vertical = Spacing.m,
+        ),
         modifier = modifier
             .let { if (fillWidth) it.fillMaxWidth() else it }
             .heightIn(min = 48.dp)
-            .clip(shape)
-            .alpha(if (enabled) 1f else 0.4f)
-            .background(accent)
-            .let { if (focused) it.border(2.dp, scheme.onSurface, shape) else it }
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                enabled = enabled,
-                onClick = onClick,
-            )
-            .padding(horizontal = Spacing.xl, vertical = Spacing.m),
+            .let { if (focused) it.border(2.dp, scheme.onSurface, MaterialTheme.shapes.large) else it },
     ) {
         if (icon != null) {
             Icon(icon, null, tint = content, modifier = Modifier.size(18.dp))

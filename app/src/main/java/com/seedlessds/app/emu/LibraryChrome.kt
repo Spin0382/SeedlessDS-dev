@@ -67,7 +67,9 @@ fun LibraryFilterChip(
     val scheme = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    val shape = MaterialTheme.shapes.medium
+    // Same pill shape in every state: selection changes fill/text role only,
+    // never geometry (selected must not morph into a different circle).
+    val shape = CircleShape
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -181,14 +183,55 @@ fun VirtualFolderChip(
     }
 }
 
+/**
+ * Sort as one connected segmented group (single container, no loose text):
+ * the selected segment is a solid secondaryContainer pill with emphasized
+ * type; unselected segments stay transparent until focus/press. Built with
+ * the existing selectable+interactionSource pattern so D-pad focus behaves
+ * exactly like the previous chips (no ToggleButton/ButtonGroup migration).
+ */
 @Composable
-fun SortChip(
+fun LibrarySortGroup(
+    labels: List<String>,
+    selectedIndex: Int,
+    descending: Boolean,
+    ascendingSuffix: String,
+    descendingSuffix: String,
+    onSelect: (Int) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.medium
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = Modifier
+            .clip(shape)
+            .background(scheme.surfaceContainerLow)
+            .border(1.dp, scheme.outlineVariant, shape)
+            .padding(2.dp),
+    ) {
+        labels.forEachIndexed { index, label ->
+            SortSegment(
+                label = label,
+                active = index == selectedIndex,
+                descending = descending,
+                ascendingSuffix = ascendingSuffix,
+                descendingSuffix = descendingSuffix,
+                onClick = { onSelect(index) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SortSegment(
     label: String,
     active: Boolean,
     descending: Boolean,
+    ascendingSuffix: String,
+    descendingSuffix: String,
     onClick: () -> Unit,
 ) {
-    val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
@@ -196,7 +239,7 @@ fun SortChip(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .heightIn(min = 40.dp)
+            .heightIn(min = 36.dp)
             .clip(shape)
             .background(if (active) scheme.secondaryContainer else Color.Transparent)
             .let { if (focused) it.border(2.dp, scheme.primary, shape) else it }
@@ -206,11 +249,11 @@ fun SortChip(
         Text(
             text = label,
             color = if (active) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMediumEmphasized,
+            style = if (active) MaterialTheme.typography.labelMediumEmphasized else MaterialTheme.typography.labelMedium,
         )
         if (active) {
             Text(
-                text = if (descending) uiContext.getString(R.string.sort_descending_suffix) else uiContext.getString(R.string.sort_ascending_suffix),
+                text = if (descending) descendingSuffix else ascendingSuffix,
                 color = scheme.onSecondaryContainer,
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontFamily = SeedlessMono,
@@ -221,39 +264,123 @@ fun SortChip(
     }
 }
 
+/**
+ * Grid/list selector as two connected segments. No own container: it lives
+ * inside the library action toolbar, so dropping it keeps one container.
+ * Selected = solid secondaryContainer; D-pad focus gains a primary border
+ * (same interactionSource pattern as the filter chips).
+ */
 @Composable
 fun ViewModeToggle(mode: RomLibrary.ViewMode, onSelect: (RomLibrary.ViewMode) -> Unit) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        ViewModeSegment(
+            value = RomLibrary.ViewMode.GRID,
+            icon = Icons.Rounded.GridView,
+            contentDescription = uiContext.getString(R.string.library_grid_view),
+            active = mode == RomLibrary.ViewMode.GRID,
+            onSelect = onSelect,
+        )
+        ViewModeSegment(
+            value = RomLibrary.ViewMode.LIST,
+            icon = Icons.Rounded.ViewList,
+            contentDescription = uiContext.getString(R.string.library_list_view),
+            active = mode == RomLibrary.ViewMode.LIST,
+            onSelect = onSelect,
+        )
+    }
+}
+
+@Composable
+private fun ViewModeSegment(
+    value: RomLibrary.ViewMode,
+    icon: ImageVector,
+    contentDescription: String,
+    active: Boolean,
+    onSelect: (RomLibrary.ViewMode) -> Unit,
+) {
     val scheme = MaterialTheme.colorScheme
-    val containerShape = MaterialTheme.shapes.small
-    Row(
-        modifier = Modifier
-            .clip(containerShape)
-            .background(scheme.surfaceContainerLow)
-            .border(1.dp, scheme.outlineVariant, containerShape)
-            .padding(2.dp),
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
+    val shape = MaterialTheme.shapes.medium
+    Box(
+        Modifier
+            .size(40.dp)
+            .clip(shape)
+            .background(if (active) scheme.secondaryContainer else Color.Transparent)
+            .let { if (focused) it.border(2.dp, scheme.primary, shape) else it }
+            .selectable(interactionSource = interactionSource, indication = null, selected = active, role = Role.RadioButton) { onSelect(value) },
+        contentAlignment = Alignment.Center,
     ) {
-        listOf(
-            RomLibrary.ViewMode.GRID to Icons.Rounded.GridView,
-            RomLibrary.ViewMode.LIST to Icons.Rounded.ViewList,
-        ).forEach { (value, icon) ->
-            val active = value == mode
-            Box(
-                Modifier
-                    .size(40.dp)
-                    .clip(MaterialTheme.shapes.extraSmall)
-                    .background(if (active) scheme.secondaryContainer else Color.Transparent)
-                    .selectable(selected = active, role = Role.RadioButton) { onSelect(value) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = if (value == RomLibrary.ViewMode.GRID) uiContext.getString(R.string.library_grid_view) else uiContext.getString(R.string.library_list_view),
-                    tint = if (active) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = if (active) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+/** Icon-only segment of the connected library toolbar; labelled [contentDescription]. */
+@Composable
+fun LibraryToolbarAction(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
+    val shape = MaterialTheme.shapes.medium
+    Box(
+        Modifier
+            .size(44.dp)
+            .clip(shape)
+            .background(if (focused) scheme.surfaceContainerHighest else Color.Transparent)
+            .let { if (focused) it.border(2.dp, scheme.primary, shape) else it }
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = if (focused) scheme.onSurface else scheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+/** Labelled segment of the connected library toolbar (multiplayer, firmware). */
+@Composable
+fun LibraryToolbarLabeledAction(
+    label: String,
+    icon: ImageVector? = null,
+    onClick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
+    val shape = MaterialTheme.shapes.medium
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .heightIn(min = 44.dp)
+            .clip(shape)
+            .background(if (focused) scheme.surfaceContainerHighest else Color.Transparent)
+            .let { if (focused) it.border(2.dp, scheme.primary, shape) else it }
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+            .padding(horizontal = Spacing.m),
+    ) {
+        if (icon != null) {
+            Icon(icon, null, tint = scheme.secondary, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(Spacing.s))
         }
+        Text(
+            text = label,
+            color = scheme.onSurface,
+            style = MaterialTheme.typography.labelLargeEmphasized,
+            maxLines = 1,
+        )
     }
 }
 

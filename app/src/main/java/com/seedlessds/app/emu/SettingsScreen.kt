@@ -28,10 +28,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.EmojiEvents
@@ -47,7 +51,6 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.platform.LocalContext
@@ -63,6 +66,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -80,6 +85,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
@@ -780,7 +786,7 @@ fun SettingsScreen(
                 RaField(pass, { pass = it }, uiContext.getString(R.string.settings_password), password = true)
                 SeedlessButton(
                     text = uiContext.getString(R.string.settings_sign_in),
-                    accent = scheme.secondary,
+                    accent = scheme.primary,
                     onClick = { RetroAchievements.login(user.trim(), pass) },
                     enabled = user.isNotBlank() && pass.isNotBlank(),
                     fillWidth = true,
@@ -822,31 +828,52 @@ fun SettingsScreen(
         st.showRichPresence) { save(st.copy(showRichPresence = it)) }
 }
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable private fun RaField(
     value: String, onChange: (String) -> Unit, label: String, password: Boolean = false
 ) {
     val scheme = MaterialTheme.colorScheme
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        label = { Text(label, style = MaterialTheme.typography.labelMedium) },
-        singleLine = true,
-        shape = MaterialTheme.shapes.small,
-        visualTransformation = if (password) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
-        textStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface),
-        colors = androidx.compose.material3.TextFieldDefaults.colors(
-            focusedTextColor = scheme.onSurface,
-            unfocusedTextColor = scheme.onSurface,
-            focusedContainerColor = scheme.surfaceContainerHigh,
-            unfocusedContainerColor = scheme.surfaceContainerHigh,
-            cursorColor = scheme.secondary,
-            focusedIndicatorColor = scheme.secondary,
-            unfocusedIndicatorColor = scheme.outlineVariant,
-            focusedLabelColor = scheme.secondary,
-            unfocusedLabelColor = scheme.onSurfaceVariant,
-        ),
-        modifier = Modifier.fillMaxWidth(),
+    // State-based fields (material3 1.5): the String callback contract is
+    // kept by reporting edits and re-syncing if the caller replaces value.
+    val state = rememberTextFieldState(initialText = value)
+    androidx.compose.runtime.LaunchedEffect(state.text) {
+        val text = state.text.toString()
+        if (text != value) onChange(text)
+    }
+    androidx.compose.runtime.LaunchedEffect(value) {
+        if (state.text.toString() != value) state.setTextAndPlaceCursorAtEnd(value)
+    }
+    val colors = androidx.compose.material3.TextFieldDefaults.colors(
+        focusedTextColor = scheme.onSurface,
+        unfocusedTextColor = scheme.onSurface,
+        focusedContainerColor = scheme.surfaceContainerHigh,
+        unfocusedContainerColor = scheme.surfaceContainerHigh,
+        cursorColor = scheme.secondary,
+        focusedIndicatorColor = scheme.secondary,
+        unfocusedIndicatorColor = scheme.outlineVariant,
+        focusedLabelColor = scheme.secondary,
+        unfocusedLabelColor = scheme.onSurfaceVariant,
     )
+    if (password) {
+        OutlinedSecureTextField(
+            state = state,
+            label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+            shape = MaterialTheme.shapes.small,
+            textStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface),
+            colors = colors,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    } else {
+        OutlinedTextField(
+            state = state,
+            label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+            singleLine = true,
+            shape = MaterialTheme.shapes.small,
+            textStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface),
+            colors = colors,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 @Composable private fun CategoryCard(
@@ -874,7 +901,7 @@ fun SettingsScreen(
             .padding(top = Spacing.s)
             .heightIn(min = 56.dp)
             .clip(shape)
-            .background(if (focused) scheme.primaryContainer else scheme.surfaceContainerLow)
+            .background(if (focused) scheme.surfaceContainerHigh else scheme.surfaceContainerLow)
             .border(if (focused) 2.dp else 1.dp, if (focused) scheme.primary else scheme.outlineVariant, shape)
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
             .padding(horizontal = Spacing.l, vertical = Spacing.m),
@@ -894,14 +921,9 @@ fun SettingsScreen(
         }
         Text(
             text = c.title,
-            color = if (focused) scheme.onPrimaryContainer else scheme.onSurface,
+            color = scheme.onSurface,
             style = MaterialTheme.typography.titleMediumEmphasized,
             modifier = Modifier.weight(1f).padding(start = Spacing.m, end = Spacing.s),
-        )
-        Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight, null,
-            tint = if (focused) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp),
         )
     }
 }
@@ -1012,7 +1034,19 @@ fun SettingsScreen(
             if (focused) ExternalInfoBus.show(external)
         }
     }
-    val shape = MaterialTheme.shapes.small
+    // Segmented corners follow the slab's position in the page (myIndex/total
+    // from SettingsRowCursor); the focused slab morphs to the focused shape
+    // (all corners large) instead of filling with primaryContainer.
+    val segmented = if (rows != null && myIndex >= 0) {
+        ListItemDefaults.segmentedShapes(myIndex, rows.total.coerceAtLeast(myIndex + 1))
+    } else {
+        null
+    }
+    val shape = if (segmented != null) {
+        if (focused) segmented.focusedShape else segmented.shape
+    } else {
+        MaterialTheme.shapes.small
+    }
     // Switch rows: the slab is the single toggle target (Role.Switch) and the
     // inner switch stays visual-only, mirroring SeedlessToggleRow. The slab
     // still registers in SettingsRowCursor, unlike SeedlessRow/LocalRowCursor.
@@ -1034,7 +1068,7 @@ fun SettingsScreen(
             .padding(bottom = Spacing.s)
             .heightIn(min = 48.dp)
             .clip(shape)
-            .background(if (focused) scheme.primaryContainer else scheme.surfaceContainerLow)
+            .background(if (focused) scheme.surfaceContainerHigh else scheme.surfaceContainerLow)
             .border(if (focused) 2.dp else 1.dp, if (focused) scheme.primary else scheme.outlineVariant, shape)
             .let {
                 if (onClick != null) {
@@ -1121,7 +1155,7 @@ private val LocalSettingsRows = androidx.compose.runtime.compositionLocalOf<Sett
             RowText(title, desc, Modifier.weight(1f).padding(end = Spacing.m))
             Text(
                 text = uiContext.getString(R.string.slider_value_unit, value, unit),
-                color = scheme.secondary,
+                color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMediumEmphasized.copy(fontFamily = SeedlessMono),
             )
         }
@@ -1131,8 +1165,8 @@ private val LocalSettingsRows = androidx.compose.runtime.compositionLocalOf<Sett
             valueRange = min.toFloat()..max.toFloat(),
             steps = (max - min - 1).coerceAtLeast(0),
             colors = androidx.compose.material3.SliderDefaults.colors(
-                thumbColor = scheme.secondary,
-                activeTrackColor = scheme.secondary,
+                thumbColor = scheme.primary,
+                activeTrackColor = scheme.primary,
                 inactiveTrackColor = scheme.surfaceContainerHighest,
                 activeTickColor = Color.Transparent,
                 inactiveTickColor = Color.Transparent,
@@ -1151,18 +1185,28 @@ private val LocalSettingsRows = androidx.compose.runtime.compositionLocalOf<Sett
     SettingSlab(external = externalFor(title, desc)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             RowText(title, desc, Modifier.weight(1f).padding(end = Spacing.m))
+            // Connected stepper: minus, value and plus share one
+            // surfaceContainerHighest strip; outer corners are large,
+            // inner corners use the small token.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                StepperButton(Icons.Rounded.Remove, uiContext.getString(R.string.settings_decrease), value > min) {
+                StepperButton(Icons.Rounded.Remove, uiContext.getString(R.string.settings_decrease), value > min, leading = true) {
                     onChange((value - step).coerceIn(min, max))
                 }
-                Text(
-                    text = uiContext.getString(R.string.slider_value_unit, value, unit),
-                    color = scheme.onSurface,
-                    style = MaterialTheme.typography.labelMediumEmphasized.copy(fontFamily = SeedlessMono),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.width(56.dp),
-                )
-                StepperButton(Icons.Rounded.Add, uiContext.getString(R.string.settings_increase), value < max) {
+                Box(
+                    Modifier
+                        .width(56.dp)
+                        .height(48.dp)
+                        .background(scheme.surfaceContainerHighest),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = uiContext.getString(R.string.slider_value_unit, value, unit),
+                        color = scheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMediumEmphasized.copy(fontFamily = SeedlessMono),
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                StepperButton(Icons.Rounded.Add, uiContext.getString(R.string.settings_increase), value < max, leading = false) {
                     onChange((value + step).coerceIn(min, max))
                 }
             }
@@ -1170,15 +1214,25 @@ private val LocalSettingsRows = androidx.compose.runtime.compositionLocalOf<Sett
     }
 }
 
+private fun cornerOf(shape: Shape, fallback: androidx.compose.ui.unit.Dp): CornerSize =
+    (shape as? RoundedCornerShape)?.topStart ?: CornerSize(fallback)
+
 @Composable private fun StepperButton(
-    icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit
+    icon: ImageVector, label: String, enabled: Boolean, leading: Boolean, onClick: () -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
+    val outer = cornerOf(MaterialTheme.shapes.large, 16.dp)
+    val inner = cornerOf(MaterialTheme.shapes.extraSmall, 4.dp)
+    val shape = if (leading) {
+        RoundedCornerShape(topStart = outer, bottomStart = outer, topEnd = inner, bottomEnd = inner)
+    } else {
+        RoundedCornerShape(topStart = inner, bottomStart = inner, topEnd = outer, bottomEnd = outer)
+    }
     Box(
         Modifier
             .size(48.dp)
-            .clip(MaterialTheme.shapes.extraSmall)
-            .background(scheme.surfaceContainerHigh)
+            .clip(shape)
+            .background(scheme.surfaceContainerHighest)
             .alpha(if (enabled) 1f else 0.4f)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -1203,17 +1257,12 @@ private val LocalSettingsRows = androidx.compose.runtime.compositionLocalOf<Sett
             RowText(title, desc, Modifier.weight(1f).padding(end = Spacing.m))
             Text(
                 text = options[idx],
-                color = scheme.secondary,
+                color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelLargeEmphasized,
                 textAlign = TextAlign.End,
                 maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 modifier = Modifier.widthIn(max = 128.dp),
-            )
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight, null,
-                tint = scheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp).padding(start = Spacing.xs),
             )
         }
     }
@@ -1230,19 +1279,32 @@ private val LocalSettingsRows = androidx.compose.runtime.compositionLocalOf<Sett
     SettingSlab(onClick = onClick, external = externalFor(title, desc)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             RowText(title, desc, Modifier.weight(1f).padding(end = Spacing.m))
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight, null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp),
-            )
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable private fun TextFieldRow(title: String, desc: String, value: String, maxLen: Int, onChange: (String) -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
-    var field by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(value, androidx.compose.ui.text.TextRange(value.length))) }
-    androidx.compose.runtime.LaunchedEffect(value) { if (field.text != value) field = field.copy(text = value) }
+    // State-based field keeping the old contract: edits go through
+    // onChange(String), the length cap reverts to the last valid text, and
+    // external replacements are synced into the field.
+    // TODO(1.5): restore clearFocus on IME Done via onKeyboardAction
+    // (KeyboardActionHandler semantics unconfirmed in alpha23).
+    val state = rememberTextFieldState(initialText = value)
+    var lastValid by remember { mutableStateOf(value) }
+    androidx.compose.runtime.LaunchedEffect(state.text) {
+        val text = state.text.toString()
+        if (text.length <= maxLen) {
+            lastValid = text
+            if (text != value) onChange(text)
+        } else {
+            state.setTextAndPlaceCursorAtEnd(lastValid)
+        }
+    }
+    androidx.compose.runtime.LaunchedEffect(value) {
+        if (state.text.toString() != value) state.setTextAndPlaceCursorAtEnd(value)
+    }
     SettingSlab {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -1250,14 +1312,10 @@ private val LocalSettingsRows = androidx.compose.runtime.compositionLocalOf<Sett
         ) {
             RowText(title, desc, Modifier.weight(1f))
             OutlinedTextField(
-                value = field,
-                onValueChange = { if (it.text.length <= maxLen || it.text.length < field.text.length) { field = it; onChange(it.text) } },
+                state = state,
                 singleLine = true,
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                     imeAction = androidx.compose.ui.text.input.ImeAction.Done,
-                ),
-                keyboardActions = androidx.compose.foundation.text.KeyboardActions(
-                    onDone = { focusManager.clearFocus() },
                 ),
                 shape = MaterialTheme.shapes.small,
                 textStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface),
@@ -1294,7 +1352,7 @@ private fun daysInMonth(m: Int) = when (m) { 2 -> 29; 4, 6, 9, 11 -> 30; else ->
             RowText(title, desc, Modifier.weight(1f).padding(end = Spacing.m))
             Text(
                 uiContext.getString(R.string.birthday_month_day, monthNames[mCur - 1], day),
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelLargeEmphasized,
                 textAlign = TextAlign.End, modifier = Modifier.width(120.dp),
             )
@@ -1397,7 +1455,7 @@ private fun daysInMonth(m: Int) = when (m) { 2 -> 29; 4, 6, 9, 11 -> 30; else ->
             RowText(title, desc, Modifier.weight(1f).padding(end = Spacing.m))
             Text(
                 label,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelLargeEmphasized,
                 textAlign = TextAlign.End, modifier = Modifier.width(120.dp),
             )

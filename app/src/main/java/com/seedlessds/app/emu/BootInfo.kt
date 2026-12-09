@@ -2,7 +2,6 @@ package com.seedlessds.app.emu
 
 import com.seedlessds.app.R
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -22,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -65,7 +65,7 @@ fun BootInfoOverlay(
     }
     LaunchedEffect(romReady, minTimeElapsed) {
         if (romReady && minTimeElapsed) {
-            exit.animateTo(1f, tween(durationMillis = 380, easing = FastOutSlowInEasing))
+            exit.animateTo(1f, MaterialTheme.motionScheme.fastEffectsSpec<Float>())
             onFinished()
         }
     }

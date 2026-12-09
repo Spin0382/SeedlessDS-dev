@@ -1,24 +1,31 @@
 package com.seedlessds.app.emu
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,8 +77,8 @@ fun LicensesScreen(onBack: () -> Unit) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     SeedlessScreenScaffold(
-        title = selected?.removeSuffix(".txt") ?: stringResource(R.string.licenses_title),
-        subtitle = stringResource(R.string.licenses_title),
+        title = selected?.let { licenseDisplayName(it) } ?: stringResource(R.string.licenses_title),
+        subtitle = null,
         onBack = close,
         modifier = Modifier.fillMaxSize().focusRequester(focus)
             .onPreviewKeyEvent { event ->
@@ -89,11 +96,11 @@ fun LicensesScreen(onBack: () -> Unit) {
                         .align(Alignment.TopCenter)
                         .verticalScrollbar(listState, MaterialTheme.colorScheme.outline),
                     contentPadding = PaddingValues(Spacing.l),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                 ) {
                     if (documents == null) item {
                         Box(Modifier.fillMaxWidth().padding(Spacing.xl), Alignment.Center) {
-                            CircularProgressIndicator()
+                            LoadingIndicator()
                         }
                     } else if (documents!!.isEmpty()) item {
                         Text(
@@ -103,15 +110,30 @@ fun LicensesScreen(onBack: () -> Unit) {
                         )
                     }
                     itemsIndexed(documents.orEmpty(), key = { _, file -> file }) { index, file ->
-                        SeedlessRow(
-                            selected = cursor.index == index,
-                            onClick = { cursor.select(index); selected = file },
-                        ) { focused ->
+                        val focused = cursor.index == index
+                        val scheme = MaterialTheme.colorScheme
+                        val shape = ListItemDefaults.segmentedShapes(index, documents.orEmpty().size).shape
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .clip(shape)
+                                .background(if (focused) scheme.surfaceContainerHigh else scheme.surfaceContainerLow)
+                                .border(
+                                    width = if (focused) 2.dp else 1.dp,
+                                    color = if (focused) scheme.primary else scheme.outlineVariant,
+                                    shape = shape,
+                                )
+                                .clickable { cursor.select(index); selected = file }
+                                .padding(horizontal = Spacing.l, vertical = Spacing.m),
+                        ) {
                             Text(
-                                file.removeSuffix(".txt"),
-                                color = MaterialTheme.colorScheme.onSurface,
+                                licenseDisplayName(file),
+                                color = scheme.onSurface,
                                 style = if (focused) MaterialTheme.typography.titleMediumEmphasized
                                 else MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.weight(1f),
                             )
                         }
                     }
@@ -133,7 +155,7 @@ fun LicensesScreen(onBack: () -> Unit) {
                     ) {
                         if (paragraphs == null) item {
                             Box(Modifier.fillMaxWidth().padding(Spacing.xl), Alignment.Center) {
-                                CircularProgressIndicator()
+                                LoadingIndicator()
                             }
                         }
                         items(paragraphs.orEmpty()) { paragraph ->
@@ -149,4 +171,14 @@ fun LicensesScreen(onBack: () -> Unit) {
             }
         }
     }
+}
+
+// "00-SeedlessDS-notices.txt" -> "SeedlessDS notices": drop the numeric
+// prefix, hyphens become spaces, capitalize only the first character.
+private fun licenseDisplayName(file: String): String {
+    val spaced = file.removeSuffix(".txt")
+        .replace(Regex("^\\d+-"), "")
+        .replace('-', ' ')
+        .trim()
+    return if (spaced.isEmpty()) spaced else spaced[0].uppercaseChar() + spaced.substring(1)
 }

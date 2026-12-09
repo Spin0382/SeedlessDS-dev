@@ -23,7 +23,6 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
@@ -340,7 +339,7 @@ private fun PermissionPoint(yes: Boolean, title: String, detail: String) {
 @Composable
 private fun Waves(modifier: Modifier) {
     val transition = rememberInfiniteTransition(label = "waves")
-    val first by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(2400), RepeatMode.Restart), label = "first")
+    val first by transition.animateFloat(0f, 1f, infiniteRepeatable(MaterialTheme.motionScheme.slowEffectsSpec<Float>(), RepeatMode.Restart), label = "first")
     val samples = listOf(
         MultiplayerProfile("Mara", "", 8, "diamond", 1, 1),
         MultiplayerProfile("Leo", "", 11, "bolt", 1, 1),
@@ -503,7 +502,7 @@ fun MultiplayerHub(
 @Composable
 fun Pulse() {
     val transition = rememberInfiniteTransition(label = "pulse")
-    val phase by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(1800), RepeatMode.Restart), label = "phase")
+    val phase by transition.animateFloat(0f, 1f, infiniteRepeatable(MaterialTheme.motionScheme.defaultEffectsSpec<Float>(), RepeatMode.Restart), label = "phase")
     Box(Modifier.size(8.dp), contentAlignment = Alignment.Center) {
         Box(Modifier.size(8.dp).scale(1f + phase * 1.6f).alpha(0.75f * (1f - phase)).clip(CircleShape).background(MaterialTheme.colorScheme.secondary))
         Box(Modifier.size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondary))
