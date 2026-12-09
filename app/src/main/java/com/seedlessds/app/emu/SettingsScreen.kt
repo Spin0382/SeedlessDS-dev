@@ -921,7 +921,7 @@ fun SettingsScreen(
             Modifier
                 .size(Spacing.xxxl)
                 .clip(tileShape)
-                .background(tileBg)
+                .background(tileBg),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
