@@ -525,7 +525,7 @@ fun LibraryScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxSize()
-                    .verticalScrollbar(gridState, scheme.secondary),
+                    .verticalScrollbar(gridState, scheme.outline),
                 contentPadding = PaddingValues(horizontal = Spacing.screenMargin(LocalConfiguration.current.screenWidthDp < 600), vertical = Spacing.l),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.m),
                 verticalArrangement = Arrangement.spacedBy(if (viewMode == RomLibrary.ViewMode.GRID) Spacing.m else Spacing.s),
@@ -1391,11 +1391,11 @@ private fun ProfilesDialog(onDismiss: () -> Unit, onChanged: () -> Unit) {
                 ) {
                     Box(
                         Modifier.size(20.dp).clip(CircleShape)
-                            .border(2.dp, if (name == current) scheme.secondary else scheme.outline, CircleShape),
+                            .border(2.dp, if (name == current) scheme.primary else scheme.outline, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (name == current) {
-                            Box(Modifier.size(10.dp).clip(CircleShape).background(scheme.secondary))
+                            Box(Modifier.size(10.dp).clip(CircleShape).background(scheme.primary))
                         }
                     }
                     Text(

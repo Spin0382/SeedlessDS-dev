@@ -81,7 +81,7 @@ fun SeedlessWordmark(
     Text(
         text = buildAnnotatedString {
             withStyle(SpanStyle(color = scheme.onSurface)) { append(uiContext.getString(R.string.boot_seedless)) }
-            withStyle(SpanStyle(color = scheme.secondary)) { append(uiContext.getString(R.string.common_ds)) }
+            withStyle(SpanStyle(color = scheme.tertiary)) { append(uiContext.getString(R.string.common_ds)) }
         },
         style = MaterialTheme.typography.headlineMediumEmphasized.copy(fontSize = fontSize),
         maxLines = 1,
