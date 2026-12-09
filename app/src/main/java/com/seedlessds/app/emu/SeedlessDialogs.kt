@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -118,7 +119,7 @@ fun SeedlessButton(
         modifier = modifier
             .let { if (fillWidth) it.fillMaxWidth() else it }
             .heightIn(min = height)
-            .let { if (focused) it.border(2.dp, scheme.onSurface, MaterialTheme.shapes.large) else it },
+            .let { if (focused) it.border(2.dp, scheme.onSurface, RoundedCornerShape(50)) else it },
     ) {
         if (icon != null) {
             Icon(icon, null, tint = content, modifier = Modifier.size(18.dp))
@@ -152,7 +153,7 @@ fun SeedlessConfirmDialog(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (destructive) scheme.error else scheme.secondary,
+                tint = if (destructive) scheme.error else scheme.primary,
                 modifier = Modifier.size(34.dp),
             )
             Spacer(Modifier.padding(top = Spacing.m))
@@ -173,7 +174,7 @@ fun SeedlessConfirmDialog(
                 SeedlessButton(cancelLabel, scheme.surfaceContainerHigh, onDismiss, Modifier.weight(1f), fillWidth = true)
                 SeedlessButton(
                     text = confirmLabel,
-                    accent = if (destructive) scheme.error else scheme.secondary,
+                    accent = if (destructive) scheme.error else scheme.primary,
                     onClick = onConfirm,
                     modifier = Modifier.weight(1f),
                     fillWidth = true,
@@ -209,11 +210,11 @@ fun SeedlessChoiceDialog(
                 ) {
                     Box(
                         Modifier.size(20.dp).clip(CircleShape)
-                            .border(2.dp, if (index == selectedIndex) scheme.secondary else scheme.outline, CircleShape),
+                            .border(2.dp, if (index == selectedIndex) scheme.primary else scheme.outline, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (index == selectedIndex) {
-                            Box(Modifier.size(10.dp).clip(CircleShape).background(scheme.secondary))
+                            Box(Modifier.size(10.dp).clip(CircleShape).background(scheme.primary))
                         }
                     }
                     Column(Modifier.weight(1f).padding(start = Spacing.m)) {

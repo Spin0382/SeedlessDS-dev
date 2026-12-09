@@ -17,10 +17,8 @@ data class SeedlessColors(
     val text3: Color,
     val red: Color,
     val onRed: Color,
-    val redGlow: Color,
     val green: Color,
     val onGreen: Color,
-    val greenDim: Color,
     val taupe: Color,
     val onTaupe: Color,
     val taupeContainer: Color,
@@ -32,19 +30,13 @@ data class SeedlessColors(
     val greenContainer: Color,
     val onGreenContainer: Color,
     val greenFixedDim: Color,
-    val goldContainer: Color,
-    val onGoldContainer: Color,
-    val goldFixedDim: Color,
     val error: Color,
     val onError: Color,
     val errorContainer: Color,
     val onErrorContainer: Color,
-    val switchOff: Color,
     val shadow: Color,
 ) {
     companion object {
-        val gold = Color(0xFFD4A017)
-        val externalEdit = Color(0xFFFFC107)
         val emulationBg = Color(0xFF0B0A0D)
         val tvBg = Color(0xFF121116)
     }
@@ -62,10 +54,8 @@ val DarkSeedlessColors = SeedlessColors(
     text3 = Color(0xFFA08A93),
     red = Color(0xFFFF8A70),
     onRed = Color(0xFF40130A),
-    redGlow = Color(0x59FF8A70),
     green = Color(0xFFA9D97C),
     onGreen = Color(0xFF1E3D05),
-    greenDim = Color(0x2EA9D97C),
     taupe = Color(0xFFE7B8AA),
     onTaupe = Color(0xFF3D231B),
     taupeContainer = Color(0xFF5F4038),
@@ -77,14 +67,11 @@ val DarkSeedlessColors = SeedlessColors(
     greenContainer = Color(0xFF2C4A17),
     onGreenContainer = Color(0xFFCDEBA8),
     greenFixedDim = Color(0xFF7BC950),
-    goldContainer = Color(0xFF3A2E08),
-    onGoldContainer = Color(0xFFD4A017),
-    goldFixedDim = Color(0xFFBE8F16),
-    error = Color(0xFFF43F5E),
+    // Darker than F43F5E so white onError text reaches 4.5:1 (was 3.67:1).
+    error = Color(0xFFE11D48),
     onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFF4A1420),
     onErrorContainer = Color(0xFFFF8FA3),
-    switchOff = Color(0x29FFFFFF),
     shadow = Color(0x73000000),
 )
 
@@ -100,10 +87,8 @@ val LightSeedlessColors = SeedlessColors(
     text3 = Color(0xFF6E5A63),
     red = Color(0xFFC81E12),
     onRed = Color(0xFFFFFFFF),
-    redGlow = Color(0x47C81E12),
     green = Color(0xFF43761F),
     onGreen = Color(0xFFFFFFFF),
-    greenDim = Color(0x2143761F),
     taupe = Color(0xFF8A5648),
     onTaupe = Color(0xFFFFFFFF),
     taupeContainer = Color(0xFFF7DFD4),
@@ -115,14 +100,10 @@ val LightSeedlessColors = SeedlessColors(
     greenContainer = Color(0xFFCDEBA8),
     onGreenContainer = Color(0xFF1E3D05),
     greenFixedDim = Color(0xFF43761F),
-    goldContainer = Color(0xFFF9E8B8),
-    onGoldContainer = Color(0xFF7A5806),
-    goldFixedDim = Color(0xFFBE8F16),
     error = Color(0xFFC41E33),
     onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFF9D8DE),
     onErrorContainer = Color(0xFF730E24),
-    switchOff = Color(0x29000000),
     shadow = Color(0x24000000),
 )
 

@@ -203,8 +203,10 @@ fun SeedlessRow(
             .alpha(if (enabled) 1f else 0.4f)
             .background(
                 when {
-                    isFocused -> scheme.primaryContainer
-                    selected -> scheme.surfaceContainerHigh
+                    // Focus is the primary border; the fill only steps one surface up.
+                    // Selected steps one more, so focus and selection never look alike.
+                    isFocused -> scheme.surfaceContainerHigh
+                    selected -> scheme.surfaceContainerHighest
                     else -> Color.Transparent
                 }
             )

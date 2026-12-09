@@ -16,15 +16,18 @@ import androidx.compose.ui.unit.dp
 val seedless: SeedlessColors
     @Composable get() = LocalSeedlessColors.current
 
+// Hierarchy in shape: only dialogs/hero containers get large radii.
+// Cards 16, rows/fields 8, segmented inners 4 — stadium is reserved for
+// actual pills (chips/buttons come from their own defaults, not shapes).
 val SeedlessShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(32.dp),
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(28.dp),
     largeIncreased = RoundedCornerShape(20.dp),
-    extraLargeIncreased = RoundedCornerShape(32.dp),
-    extraExtraLarge = RoundedCornerShape(48.dp),
+    extraLargeIncreased = RoundedCornerShape(28.dp),
+    extraExtraLarge = RoundedCornerShape(32.dp),
 )
 
 private fun seedlessColorScheme(c: SeedlessColors): ColorScheme {

@@ -143,7 +143,7 @@ fun SeedlessScreenScaffold(
                         Text(
                             text = title,
                             color = scheme.onSurface,
-                            style = MaterialTheme.typography.headlineSmallEmphasized,
+                            style = MaterialTheme.typography.titleLargeEmphasized,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
