@@ -89,6 +89,7 @@ fun SeedlessButton(
     icon: ImageVector? = null,
     enabled: Boolean = true,
     fillWidth: Boolean = false,
+    height: Dp = 48.dp,
 ) {
     val scheme = MaterialTheme.colorScheme
     val roleContent = scheme.contentColorFor(accent)
@@ -104,7 +105,7 @@ fun SeedlessButton(
         onClick = onClick,
         enabled = enabled,
         interactionSource = interactionSource,
-        shapes = ButtonDefaults.shapesFor(48.dp),
+        shapes = ButtonDefaults.shapesFor(height),
         colors = ButtonDefaults.buttonColors(
             containerColor = accent,
             contentColor = content,
@@ -116,7 +117,7 @@ fun SeedlessButton(
         ),
         modifier = modifier
             .let { if (fillWidth) it.fillMaxWidth() else it }
-            .heightIn(min = 48.dp)
+            .heightIn(min = height)
             .let { if (focused) it.border(2.dp, scheme.onSurface, MaterialTheme.shapes.large) else it },
     ) {
         if (icon != null) {

@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 
 package com.seedlessds.app.emu
 
@@ -42,6 +42,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.filled.Star
@@ -66,6 +67,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.HorizontalFloatingToolbar
+import androidx.compose.material3.MediumFlexibleTopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -297,12 +304,42 @@ fun LibraryScreen(
         }
     }
 
+    val appBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
+
     Scaffold(
         modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)),
         containerColor = scheme.background,
         topBar = {
             Column(Modifier.background(scheme.background).statusBarsPadding()) {
-                Row(
+                if (!searchOpen && openFolder == null) {
+                    MediumFlexibleTopAppBar(
+                        title = {
+                            Text(
+                                text = androidx.compose.ui.text.buildAnnotatedString {
+                                    append("seedless")
+                                    withStyle(androidx.compose.ui.text.SpanStyle(color = scheme.tertiary)) { append("DS") }
+                                },
+                                color = scheme.onSurface,
+                                style = MaterialTheme.typography.headlineSmallEmphasized,
+                            )
+                        },
+                        subtitle = {
+                            Text(
+                                text = uiContext.resources.getQuantityString(R.plurals.common_games, games.size, games.size),
+                                color = scheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelMedium.copy(fontFamily = SeedlessMono),
+                            )
+                        },
+                        actions = {
+                            FilledTonalIconButton(onClick = { searchOpen = true }) {
+                                Icon(Icons.Rounded.Search, uiContext.getString(R.string.library_search))
+                            }
+                            Spacer(Modifier.width(Spacing.xs))
+                            ProfileChip(profile) { profileDialog = true }
+                        },
+                        scrollBehavior = appBarScrollBehavior,
+                    )
+                } else Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -424,19 +461,6 @@ fun LibraryScreen(
                 }
                 if (!searchOpen) {
                     MultiplayerNearbyWatch()
-                    LibraryToolbarRow(
-                        onMultiplayer = { onOpenMultiplayer(null) },
-                        viewMode = viewMode,
-                        onViewMode = {
-                            viewMode = it
-                            RomLibrary.setViewMode(ctx, it)
-                        },
-                        onOpenSingle = onOpenSingle,
-                        onAddFolder = onAddFolder,
-                        onRemoveFolder = { foldersDialog = true },
-                        onBootFirmware = onBootFirmware,
-                        onGlobalSettings = onGlobalSettings,
-                    )
                 }
                 LibraryFilterRow(
                     selected = filter,
@@ -452,6 +476,22 @@ fun LibraryScreen(
             }
         },
         bottomBar = {
+            Column {
+                if (!searchOpen) {
+                    LibraryToolbarRow(
+                        onMultiplayer = { onOpenMultiplayer(null) },
+                        viewMode = viewMode,
+                        onViewMode = {
+                            viewMode = it
+                            RomLibrary.setViewMode(ctx, it)
+                        },
+                        onOpenSingle = onOpenSingle,
+                        onAddFolder = onAddFolder,
+                        onRemoveFolder = { foldersDialog = true },
+                        onBootFirmware = onBootFirmware,
+                        onGlobalSettings = onGlobalSettings,
+                    )
+                }
             GamepadHintsFooter(
                 modifier = Modifier.background(scheme.background).navigationBarsPadding(),
                 hintSpacing = if (LocalConfiguration.current.screenWidthDp < 600) Spacing.s else Spacing.l,
@@ -464,6 +504,7 @@ fun LibraryScreen(
                     GamepadHint(uiContext.getString(R.string.library_lb), uiContext.getString(R.string.library_filter)),
                 ),
             )
+            }
         },
     ) { pad ->
         if (scanned && folders.isEmpty() && allGames.isEmpty()) {
@@ -494,6 +535,7 @@ fun LibraryScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxSize()
+                    .nestedScroll(appBarScrollBehavior.nestedScrollConnection)
                     .verticalScrollbar(gridState, scheme.secondary),
                 contentPadding = PaddingValues(Spacing.l),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -702,21 +744,17 @@ private fun LibraryToolbarRow(
 ) {
     val uiContext = LocalContext.current
     val scheme = MaterialTheme.colorScheme
-    val shape = MaterialTheme.shapes.large
-    Box(
-        Modifier
+    HorizontalFloatingToolbar(
+        expanded = true,
+        modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Spacing.l, vertical = Spacing.xs)
-            .horizontalScroll(rememberScrollState()),
+            .padding(horizontal = Spacing.l, vertical = Spacing.xs),
     ) {
+        Box(Modifier.horizontalScroll(rememberScrollState())) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-            modifier = Modifier
-                .clip(shape)
-                .background(scheme.surfaceContainer)
-                .border(1.dp, scheme.outlineVariant, shape)
-                .padding(Spacing.xs),
+            modifier = Modifier.padding(Spacing.xs),
         ) {
             LibraryToolbarLabeledAction(
                 label = uiContext.getString(R.string.multiplayer_title),
@@ -735,6 +773,7 @@ private fun LibraryToolbarRow(
                 onClick = onBootFirmware,
             )
             LibraryToolbarAction(Icons.Rounded.Settings, uiContext.getString(R.string.common_settings), onGlobalSettings)
+        }
         }
     }
 }
@@ -892,12 +931,12 @@ private fun ContinuePlayingHero(
             Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = Spacing.m, bottom = Spacing.m)
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(scheme.primary),
+                .size(56.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(scheme.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Rounded.PlayArrow, null, tint = scheme.onPrimary, modifier = Modifier.size(24.dp))
+            Icon(Icons.Rounded.PlayArrow, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(28.dp))
         }
     }
 }
@@ -1445,8 +1484,8 @@ private fun EmptyLibrary(onAddFolder: () -> Unit, onOpenSingle: () -> Unit, modi
             modifier = Modifier.padding(top = Spacing.s, bottom = Spacing.xl),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-            SeedlessButton(uiContext.getString(R.string.library_add_folder), scheme.secondary, icon = Icons.Rounded.CreateNewFolder, onClick = onAddFolder)
-            SeedlessButton(uiContext.getString(R.string.library_open_rom), scheme.surfaceContainerHigh, icon = Icons.Rounded.Add, onClick = onOpenSingle)
+            SeedlessButton(uiContext.getString(R.string.library_add_folder), scheme.primary, icon = Icons.Rounded.CreateNewFolder, onClick = onAddFolder, height = 64.dp)
+            SeedlessButton(uiContext.getString(R.string.library_open_rom), scheme.surfaceContainerHigh, icon = Icons.Rounded.Add, onClick = onOpenSingle, height = 64.dp)
         }
     }
 }
