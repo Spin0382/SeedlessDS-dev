@@ -17,6 +17,12 @@ import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.ui.Alignment
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -621,7 +627,14 @@ open class EmulatorActivity : ComponentActivity() {
                     ExternalLoadingInfo(bootTitle)
                 } else {
                     val block = ExternalInfoBus.content.value
-                    if (block != null) block() else ExternalIdleInfo()
+                    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+                    AnimatedContent(
+                        targetState = block,
+                        transitionSpec = { fadeIn(effects) togetherWith fadeOut(effects) },
+                        sizeTransform = { SizeTransform(clip = false) },
+                        contentAlignment = Alignment.TopStart,
+                        label = "externalInfo",
+                    ) { b -> if (b != null) b() else ExternalIdleInfo() }
                 }
             }
         } else if (active == false) {

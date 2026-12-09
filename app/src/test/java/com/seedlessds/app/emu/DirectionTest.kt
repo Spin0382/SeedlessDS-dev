@@ -36,6 +36,34 @@ class DirectionTest {
     }
 
     @Test
+    fun multiplayerDepthsIncreaseAlongFlow() {
+        assertEquals(0, multiplayerPageDepth(MultiplayerPage.PERMISSION))
+        assertEquals(1, multiplayerPageDepth(MultiplayerPage.HUB))
+        assertEquals(2, multiplayerPageDepth(MultiplayerPage.CREATE))
+        assertEquals(2, multiplayerPageDepth(MultiplayerPage.JOIN))
+        assertEquals(3, multiplayerPageDepth(MultiplayerPage.LOBBY))
+        assertEquals(4, multiplayerPageDepth(MultiplayerPage.EDIT))
+    }
+
+    @Test
+    fun multiplayerProfileAlwaysEntersForwardAndLeavesBackward() {
+        assertEquals(1, multiplayerSlideDirection(MultiplayerPage.HUB, MultiplayerPage.PROFILE))
+        assertEquals(1, multiplayerSlideDirection(MultiplayerPage.LOBBY, MultiplayerPage.PROFILE))
+        assertEquals(-1, multiplayerSlideDirection(MultiplayerPage.PROFILE, MultiplayerPage.HUB))
+        assertEquals(-1, multiplayerSlideDirection(MultiplayerPage.PROFILE, MultiplayerPage.LOBBY))
+    }
+
+    @Test
+    fun multiplayerFlowDirections() {
+        assertEquals(1, multiplayerSlideDirection(MultiplayerPage.PERMISSION, MultiplayerPage.HUB))
+        assertEquals(1, multiplayerSlideDirection(MultiplayerPage.HUB, MultiplayerPage.CREATE))
+        assertEquals(1, multiplayerSlideDirection(MultiplayerPage.CREATE, MultiplayerPage.LOBBY))
+        assertEquals(-1, multiplayerSlideDirection(MultiplayerPage.LOBBY, MultiplayerPage.HUB))
+        assertEquals(-1, multiplayerSlideDirection(MultiplayerPage.CREATE, MultiplayerPage.HUB))
+        assertEquals(0, multiplayerSlideDirection(MultiplayerPage.HUB, MultiplayerPage.HUB))
+    }
+
+    @Test
     fun pageSlideDirectionFollowsKeyOrder() {
         assertEquals(1, pageSlideDirection(-1, 0))
         assertEquals(1, pageSlideDirection(3, 103))

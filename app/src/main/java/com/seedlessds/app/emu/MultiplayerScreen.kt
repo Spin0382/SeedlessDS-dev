@@ -16,6 +16,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -67,6 +68,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
@@ -89,6 +91,23 @@ import com.seedlessds.app.R
 private const val PENDING_JOIN_MS = 15_000L
 
 enum class MultiplayerPage { PERMISSION, HUB, CREATE, EDIT, LOBBY, JOIN, CONNECTING, DIRECT_FAIL, PROFILE }
+
+/** Navigation depth for slide direction: deeper pages enter from End. */
+internal fun multiplayerPageDepth(page: MultiplayerPage): Int = when (page) {
+    MultiplayerPage.PERMISSION -> 0
+    MultiplayerPage.HUB -> 1
+    MultiplayerPage.CREATE, MultiplayerPage.JOIN, MultiplayerPage.PROFILE -> 2
+    MultiplayerPage.LOBBY, MultiplayerPage.CONNECTING, MultiplayerPage.DIRECT_FAIL -> 3
+    MultiplayerPage.EDIT -> 4
+}
+
+/** +1 enters from End (forward), -1 returns from Start, 0 fade only. PROFILE is a sheet-like detour from both HUB and LOBBY, so it always enters forward and leaves backward. */
+internal fun multiplayerSlideDirection(from: MultiplayerPage, to: MultiplayerPage): Int = when {
+    from == to -> 0
+    to == MultiplayerPage.PROFILE -> 1
+    from == MultiplayerPage.PROFILE -> -1
+    else -> pageSlideDirection(multiplayerPageDepth(from), multiplayerPageDepth(to))
+}
 
 class MultiplayerActions(
     val exit: () -> Unit,
@@ -172,7 +191,27 @@ fun MultiplayerScreen(viewModel: MultiplayerViewModel, pad: SharedFlow<Int>, act
     }
 
     LaunchedEffect(page) { viewModel.page.value = page }
-    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()) {
+    // Single-composition page slide (same pattern as Settings): the incoming
+    // page slides/fades in from its navigation direction; no second copy is
+    // composed, so focus requesters and the ViewModel are never doubled.
+    var prevSlidePage by remember { mutableStateOf(page) }
+    var slideDirState by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val pageEnter = remember(page) { Animatable(0f) }
+    val pageEnterSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    androidx.compose.runtime.SideEffect {
+        if (prevSlidePage != page) {
+            slideDirState = multiplayerSlideDirection(prevSlidePage, page)
+            prevSlidePage = page
+        }
+    }
+    LaunchedEffect(page) { pageEnter.animateTo(1f, pageEnterSpec) }
+    BoxWithConstraints(
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()
+            .graphicsLayer {
+                alpha = pageEnter.value
+                translationX = (1f - pageEnter.value) * slideDirState * 48.dp.toPx()
+            },
+    ) {
         val wide = maxWidth >= 800.dp && maxWidth / maxHeight > 1.5f
         when (page) {
             MultiplayerPage.PERMISSION -> MultiplayerPermission(
