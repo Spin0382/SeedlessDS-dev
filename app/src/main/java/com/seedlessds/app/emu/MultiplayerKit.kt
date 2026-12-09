@@ -446,8 +446,9 @@ fun MultiplayerHeader(
             leading()
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    title, color = scheme.onSurface, style = MaterialTheme.typography.headlineLarge,
-                    maxLines = if (compact) 3 else 1, overflow = TextOverflow.Ellipsis,
+                    title, color = scheme.onSurface,
+                    style = if (compact) MaterialTheme.typography.headlineSmallEmphasized else MaterialTheme.typography.headlineLarge,
+                    maxLines = if (compact) 2 else 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 if (!compact) tags()

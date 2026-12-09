@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -68,12 +67,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.text.withStyle
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalFloatingToolbar
-import androidx.compose.material3.MediumFlexibleTopAppBar
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTopAppBarState
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -305,40 +302,47 @@ fun LibraryScreen(
         }
     }
 
-    val appBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
 
     Scaffold(
         modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)),
         containerColor = scheme.background,
         topBar = {
-            Column(Modifier.background(scheme.background).statusBarsPadding()) {
+            Column(Modifier.background(scheme.background)) {
                 if (!searchOpen && openFolder == null) {
-                    MediumFlexibleTopAppBar(
+                    TopAppBar(
                         title = {
-                            Text(
-                                text = androidx.compose.ui.text.buildAnnotatedString {
-                                    append("seedless")
-                                    withStyle(androidx.compose.ui.text.SpanStyle(color = scheme.tertiary)) { append("DS") }
-                                },
-                                color = scheme.onSurface,
-                                style = MaterialTheme.typography.headlineSmallEmphasized,
-                            )
-                        },
-                        subtitle = {
-                            Text(
-                                text = uiContext.resources.getQuantityString(R.plurals.common_games, games.size, games.size),
-                                color = scheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.labelMedium.copy(fontFamily = SeedlessMono),
-                            )
+                            Column {
+                                Text(
+                                    text = androidx.compose.ui.text.buildAnnotatedString {
+                                        append("seedless")
+                                        withStyle(androidx.compose.ui.text.SpanStyle(color = scheme.tertiary)) { append("DS") }
+                                    },
+                                    color = scheme.onSurface,
+                                    style = MaterialTheme.typography.headlineSmallEmphasized,
+                                    maxLines = 1,
+                                )
+                                Text(
+                                    text = uiContext.resources.getQuantityString(R.plurals.common_games, games.size, games.size),
+                                    color = scheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = SeedlessMono),
+                                    maxLines = 1,
+                                )
+                            }
                         },
                         actions = {
-                            FilledTonalIconButton(onClick = { searchOpen = true }) {
+                            IconButton(onClick = { searchOpen = true }) {
                                 Icon(Icons.Rounded.Search, uiContext.getString(R.string.library_search))
+                            }
+                            IconButton(onClick = onGlobalSettings) {
+                                Icon(Icons.Rounded.Settings, uiContext.getString(R.string.common_settings))
                             }
                             Spacer(Modifier.width(Spacing.xs))
                             ProfileChip(profile) { profileDialog = true }
                         },
-                        scrollBehavior = appBarScrollBehavior,
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = scheme.background,
+                            scrolledContainerColor = scheme.background,
+                        ),
                     )
                 } else Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -490,7 +494,6 @@ fun LibraryScreen(
                         onAddFolder = onAddFolder,
                         onRemoveFolder = { foldersDialog = true },
                         onBootFirmware = onBootFirmware,
-                        onGlobalSettings = onGlobalSettings,
                     )
                 }
             GamepadHintsFooter(
@@ -536,7 +539,6 @@ fun LibraryScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxSize()
-                    .nestedScroll(appBarScrollBehavior.nestedScrollConnection)
                     .verticalScrollbar(gridState, scheme.secondary),
                 contentPadding = PaddingValues(Spacing.l),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -741,7 +743,6 @@ private fun LibraryToolbarRow(
     onAddFolder: () -> Unit,
     onRemoveFolder: () -> Unit,
     onBootFirmware: () -> Unit,
-    onGlobalSettings: () -> Unit,
 ) {
     val uiContext = LocalContext.current
     val scheme = MaterialTheme.colorScheme
@@ -773,7 +774,6 @@ private fun LibraryToolbarRow(
                 label = uiContext.getString(R.string.firmware_boot),
                 onClick = onBootFirmware,
             )
-            LibraryToolbarAction(Icons.Rounded.Settings, uiContext.getString(R.string.common_settings), onGlobalSettings)
         }
         }
     }

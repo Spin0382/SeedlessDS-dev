@@ -39,11 +39,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.ViewList
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.toShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,7 +57,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LibraryFilterChip(
     label: String,
@@ -72,9 +68,10 @@ fun LibraryFilterChip(
     val scheme = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    // Expressive stadium in every state; min width keeps short labels
-    // ("All", "DS") pills instead of collapsing into circles.
-    val shape = MaterialShapes.Pill.toShape()
+    // Stadium in every state (CircleShape = 50% corners); min width keeps
+    // short labels ("All", "DS") pills instead of collapsing into circles.
+    // MaterialShapes.Pill.toShape() distorts on wide bounds (tilted oval).
+    val shape = CircleShape
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,

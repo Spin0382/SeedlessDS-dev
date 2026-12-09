@@ -24,18 +24,17 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -121,7 +120,6 @@ fun SeedlessBrandHeader(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SeedlessScreenScaffold(
     title: String,
@@ -139,38 +137,41 @@ fun SeedlessScreenScaffold(
         containerColor = scheme.background,
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
-            MediumFlexibleTopAppBar(
+            TopAppBar(
                 title = {
-                    Text(
-                        text = title,
-                        color = scheme.onSurface,
-                        style = MaterialTheme.typography.headlineSmallEmphasized,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                subtitle = {
-                    if (subtitle != null) {
+                    Column {
                         Text(
-                            text = subtitle,
-                            color = scheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall,
+                            text = title,
+                            color = scheme.onSurface,
+                            style = MaterialTheme.typography.headlineSmallEmphasized,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
+                        if (subtitle != null) {
+                            Text(
+                                text = subtitle,
+                                color = scheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 },
                 navigationIcon = {
-                    FilledTonalIconButton(onClick = onBack) {
+                    IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = uiContext.getString(R.string.common_back),
+                            tint = scheme.onSurface,
                         )
                     }
                 },
                 actions = { actions?.invoke(RowScopeShim) },
-                expandedHeight = 88.dp,
-                collapsedHeight = 64.dp,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = scheme.background,
+                    scrolledContainerColor = scheme.background,
+                ),
             )
         },
         bottomBar = {

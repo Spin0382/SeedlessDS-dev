@@ -907,25 +907,11 @@ fun SettingsScreen(
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
             .padding(horizontal = Spacing.l, vertical = Spacing.m),
     ) {
-        val tileShapes = listOf(
-            androidx.compose.material3.MaterialShapes.Cookie4Sided,
-            androidx.compose.material3.MaterialShapes.Circle,
-            androidx.compose.material3.MaterialShapes.Square,
-            androidx.compose.material3.MaterialShapes.Cookie6Sided,
-            androidx.compose.material3.MaterialShapes.Oval,
-            androidx.compose.material3.MaterialShapes.Diamond,
-            androidx.compose.material3.MaterialShapes.Arch,
-            androidx.compose.material3.MaterialShapes.Pentagon,
-            androidx.compose.material3.MaterialShapes.Cookie9Sided,
-            androidx.compose.material3.MaterialShapes.Gem,
-        )
+        val tileShape = MaterialTheme.shapes.medium
         Box(
             Modifier
                 .size(Spacing.xxxl)
-                .clip(
-                    if (focused) androidx.compose.material3.MaterialShapes.Pill.toShape()
-                    else tileShapes[index.mod(tileShapes.size)].toShape(),
-                )
+                .clip(tileShape)
                 .background(if (focused) scheme.primaryContainer else scheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center,
         ) {

@@ -255,7 +255,7 @@ fun MultiplayerPermission(onContinue: () -> Unit, onSkip: () -> Unit, onBack: ()
     LaunchedEffect(compact) { runCatching { focus.requestFocus() } }
     val radar: @Composable (Modifier) -> Unit = { modifier ->
         Box(modifier.panel(), contentAlignment = Alignment.Center) {
-            Waves(Modifier.size(if (compact) 116.dp else 220.dp))
+            Waves(Modifier.size(if (compact) 116.dp else 220.dp), compact)
             Mono(stringResource(R.string.mp_perm_radar), Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp), size = 10.sp)
         }
     }
@@ -338,7 +338,7 @@ private fun PermissionPoint(yes: Boolean, title: String, detail: String) {
 }
 
 @Composable
-private fun Waves(modifier: Modifier) {
+private fun Waves(modifier: Modifier, compact: Boolean = false) {
     val transition = rememberInfiniteTransition(label = "waves")
     val first by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(2400), RepeatMode.Restart), label = "first")
     val samples = listOf(
@@ -347,16 +347,18 @@ private fun Waves(modifier: Modifier) {
         MultiplayerProfile("Sofi", "", 5, "flower", 1, 1),
         MultiplayerProfile("", "", 2, "star", 1, 1),
     )
+    val ringSize = if (compact) 104.dp else 220.dp
+    val stillSize = if (compact) 78.dp else 150.dp
     Box(modifier, contentAlignment = Alignment.Center) {
         listOf(first, (first + 0.5f) % 1f).forEach { phase ->
-            Box(Modifier.size(220.dp).scale(0.35f + phase * 0.65f).alpha(1f - phase).clip(CircleShape)
+            Box(Modifier.size(ringSize).scale(0.35f + phase * 0.65f).alpha(1f - phase).clip(CircleShape)
                 .border(2.dp, MaterialTheme.colorScheme.secondary, CircleShape))
         }
-        Box(Modifier.size(150.dp).border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape))
-        MultiplayerAvatar(samples[3], 64.dp)
-        MultiplayerAvatar(samples[0], 36.dp, Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 30.dp))
-        MultiplayerAvatar(samples[1], 32.dp, Modifier.align(Alignment.CenterEnd).padding(end = 14.dp, bottom = 40.dp))
-        MultiplayerAvatar(samples[2], 30.dp, Modifier.align(Alignment.BottomStart).padding(start = 40.dp, bottom = 44.dp))
+        Box(Modifier.size(stillSize).border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape))
+        MultiplayerAvatar(samples[3], if (compact) 40.dp else 64.dp)
+        MultiplayerAvatar(samples[0], if (compact) 22.dp else 36.dp, Modifier.align(Alignment.TopStart).padding(start = if (compact) 14.dp else 22.dp, top = if (compact) 18.dp else 30.dp))
+        MultiplayerAvatar(samples[1], if (compact) 20.dp else 32.dp, Modifier.align(Alignment.CenterEnd).padding(end = if (compact) 10.dp else 14.dp, bottom = if (compact) 24.dp else 40.dp))
+        MultiplayerAvatar(samples[2], if (compact) 18.dp else 30.dp, Modifier.align(Alignment.BottomStart).padding(start = if (compact) 24.dp else 40.dp, bottom = if (compact) 26.dp else 44.dp))
     }
 }
 
