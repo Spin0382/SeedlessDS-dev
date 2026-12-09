@@ -867,7 +867,7 @@ fun SettingsScreen(
         OutlinedTextField(
             state = state,
             label = { Text(label, style = MaterialTheme.typography.labelMedium) },
-            singleLine = true,
+            lineLimits = androidx.compose.foundation.text.input.TextFieldLineLimits.SingleLine,
             shape = MaterialTheme.shapes.small,
             textStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface),
             colors = colors,
@@ -1313,7 +1313,7 @@ private fun cornerOf(shape: Shape, fallback: androidx.compose.ui.unit.Dp): Corne
             RowText(title, desc, Modifier.weight(1f))
             OutlinedTextField(
                 state = state,
-                singleLine = true,
+                lineLimits = androidx.compose.foundation.text.input.TextFieldLineLimits.SingleLine,
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                     imeAction = androidx.compose.ui.text.input.ImeAction.Done,
                 ),

@@ -67,14 +67,16 @@ fun DsBootOverlay(
     val exit = remember { Animatable(0f) }
     var introDone by remember { mutableStateOf(false) }
 
+    val introSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val exitSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     LaunchedEffect(Unit) {
-        intro.animateTo(1f, MaterialTheme.motionScheme.defaultSpatialSpec<Float>())
+        intro.animateTo(1f, introSpec)
         introDone = true
     }
     LaunchedEffect(romReady, introDone) {
         if (romReady && introDone) {
             delay(90)
-            exit.animateTo(1f, MaterialTheme.motionScheme.fastEffectsSpec<Float>())
+            exit.animateTo(1f, exitSpec)
             onFinished()
         }
     }
@@ -318,7 +320,7 @@ private fun PowerLed(lit: Float, modifier: Modifier = Modifier) {
     val breathe by infinite.animateFloat(
         initialValue = 0.75f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(MaterialTheme.motionScheme.defaultEffectsSpec<Float>(), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(tween(1300, easing = LinearEasing), RepeatMode.Reverse),
         label = "dsBootLedBreathe",
     )
     val green = seedless.green

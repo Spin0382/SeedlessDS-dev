@@ -7,6 +7,7 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Spacer
@@ -408,7 +409,7 @@ internal fun ConsoleNeed(play: MultiplayerRoom.Play, index: Int) {
     val scheme = MaterialTheme.colorScheme
     val receives = play == MultiplayerRoom.Play.DOWNLOAD && index > 0
     val transition = rememberInfiniteTransition(label = "receive")
-    val wave by transition.animateFloat(0.45f, 1f, infiniteRepeatable(MaterialTheme.motionScheme.defaultEffectsSpec<Float>(), RepeatMode.Reverse), label = "wave")
+    val wave by transition.animateFloat(0.45f, 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "wave")
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Canvas(Modifier.size(58.dp, 64.dp)) {
             val unit = size.width / 58f

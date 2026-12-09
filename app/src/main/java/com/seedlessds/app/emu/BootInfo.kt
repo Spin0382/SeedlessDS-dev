@@ -63,9 +63,10 @@ fun BootInfoOverlay(
         delay(650)
         minTimeElapsed = true
     }
+    val exitSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     LaunchedEffect(romReady, minTimeElapsed) {
         if (romReady && minTimeElapsed) {
-            exit.animateTo(1f, MaterialTheme.motionScheme.fastEffectsSpec<Float>())
+            exit.animateTo(1f, exitSpec)
             onFinished()
         }
     }

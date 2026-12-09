@@ -436,7 +436,7 @@ private fun SeatsPanel(
     val scheme = MaterialTheme.colorScheme
     BoxWithConstraints(modifier.panel()) {
         val radar = rememberInfiniteTransition(label = "radar")
-        val wave by radar.animateFloat(0f, 1f, infiniteRepeatable(MaterialTheme.motionScheme.slowEffectsSpec<Float>(), RepeatMode.Restart), label = "wave")
+        val wave by radar.animateFloat(0f, 1f, infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Restart), label = "wave")
         Canvas(Modifier.matchParentSize()) {
             val unit = 1.dp.toPx()
             listOf(wave, (wave + 0.5f) % 1f).forEach { phase ->
@@ -459,7 +459,7 @@ private fun SeatView(seat: MultiplayerViewModel.Seat, ring: androidx.compose.ui.
     val connecting = seat.status == 3
     val gone = seat.status == 4
     val transition = rememberInfiniteTransition(label = "seat")
-    val breathe by transition.animateFloat(0.45f, 1f, infiniteRepeatable(MaterialTheme.motionScheme.defaultEffectsSpec<Float>(), RepeatMode.Reverse), label = "breathe")
+    val breathe by transition.animateFloat(0.45f, 1f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "breathe")
     val pop = remember(seat.key) { Animatable(0.2f) }
     val burst = remember(seat.key) { Animatable(1f) }
     val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
@@ -509,7 +509,7 @@ private fun SeatView(seat: MultiplayerViewModel.Seat, ring: androidx.compose.ui.
 private fun FreeSeat(ring: androidx.compose.ui.unit.Dp, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
     val transition = rememberInfiniteTransition(label = "free")
-    val breathe by transition.animateFloat(0.45f, 1f, infiniteRepeatable(MaterialTheme.motionScheme.slowEffectsSpec<Float>(), RepeatMode.Reverse), label = "breathe")
+    val breathe by transition.animateFloat(0.45f, 1f, infiniteRepeatable(tween(2400), RepeatMode.Reverse), label = "breathe")
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(
             Modifier.size(ring).alpha(breathe).drawBehind {
